@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import { useSortBy } from "react-instantsearch"
 
 import FilterRadioGroup from "@modules/common/components/filter-radio-group"
@@ -30,8 +31,22 @@ const SortProducts = ({ currencyCode }: { currencyCode: string }) => {
 }
 
 const StoreRefinements = ({ currencyCode }: { currencyCode: string }) => {
+  // En celular los filtros arrancan cerrados para que se vean los productos.
+  const [open, setOpen] = useState(false)
+
   return (
-    <div className="flex flex-col gap-12 py-4 mb-8 small:px-0 pl-6 small:w-[250px] small:shrink-0 small:ml-[1.675rem]">
+    <div className="mb-4 small:mb-8 small:w-[250px] small:shrink-0 small:ml-[1.675rem]">
+      <button
+        type="button"
+        className="small:hidden w-full h-11 border border-ui-border-base rounded-rounded txt-medium-plus"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {open ? "Ocultar filtros" : "Filtrar y ordenar"}
+      </button>
+      <div
+        className={`${open ? "flex" : "hidden"} small:flex flex-col gap-12 py-4 pl-6 small:px-0`}
+      >
       <SortProducts currencyCode={currencyCode} />
       <CurrentRefinements currencyCode={currencyCode} />
       <OptionRefinements />
@@ -39,6 +54,7 @@ const StoreRefinements = ({ currencyCode }: { currencyCode: string }) => {
       <OnSaleToggle currencyCode={currencyCode} />
       <RefinementGroup attribute={CATEGORY_ATTRIBUTE} title="Categoría" />
       <RefinementGroup attribute={LABELS_ATTRIBUTE} title="Etiquetas" />
+      </div>
     </div>
   )
 }
