@@ -86,3 +86,13 @@ Salen al confirmar un pedido y al usar el botón de arrepentimiento. En `apps/ba
 - [ ] Envíos con correos argentinos
 - [ ] Stripe
 - [ ] Textos de la tienda en español
+
+## Envíos con Correo Argentino
+
+Usa la API MiCorreo: cotiza en el checkout (a domicilio o a sucursal) y carga los pedidos en tu cuenta desde la página **Envíos** del panel. El rótulo se saca desde MiCorreo y el número de seguimiento se carga a mano en el pedido.
+
+1. Completar las variables `MICORREO_*` en `apps/backend/.env` (ver `.env.template`).
+2. Crear las formas de envío, una sola vez: `cd apps/backend && npx medusa exec ./src/scripts/setup-correo.ts`
+3. Cargar peso (gramos) y medidas (cm) en cada variante de producto.
+
+Sin credenciales se puede probar con `node scripts/micorreo-fake.cjs` y `MICORREO_URL=http://localhost:4010`.

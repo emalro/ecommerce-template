@@ -13,6 +13,7 @@ const TrackingSchema = z.object({
   fulfillment_id: z.string().min(1),
   tracking_number: text(100),
 })
+const CorreoImportSchema = z.object({ order_ids: z.array(z.string().min(1)).min(1).max(100) })
 const WithdrawalSchema = z.object({
   name: text(100),
   email: z.string().trim().email().max(200),
@@ -24,6 +25,11 @@ const WithdrawalSchema = z.object({
 // the route narrows it to published products in the key's sales channels.
 export default defineMiddlewares({
   routes: [
+    {
+      method: ['POST'],
+      matcher: '/admin/correo/import',
+      middlewares: [validateAndTransformBody(CorreoImportSchema)],
+    },
     // Cada uno de estos manda un email: se limita para que no puedan llenarle la casilla a nadie.
     {
       method: ['POST'],

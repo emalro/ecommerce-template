@@ -24,7 +24,7 @@ import { getLocale } from "./locale-actions"
 export async function retrieveCart(cartId?: string, fields?: string) {
   const id = cartId || (await getCartId())
   fields ??=
-    "*items, *region, *items.product, *items.variant, *items.thumbnail, *items.metadata, +items.total, *promotions, +shipping_methods.name, *shipping_address"
+    "*items, *region, *items.product, *items.variant, *items.thumbnail, *items.metadata, +items.total, *promotions, *shipping_methods, *shipping_address"
 
   if (!id) {
     return null
@@ -220,16 +220,18 @@ export async function deleteLineItem(lineId: string) {
 export async function setShippingMethod({
   cartId,
   shippingMethodId,
+  data,
 }: {
   cartId: string
   shippingMethodId: string
+  data?: Record<string, unknown>
 }) {
   const headers = {
     ...(await getAuthHeaders()),
   }
 
   return sdk.store.cart
-    .addShippingMethod(cartId, { option_id: shippingMethodId }, {}, headers)
+    .addShippingMethod(cartId, { option_id: shippingMethodId, data }, {}, headers)
     .then(async () => {
       const cartCacheTag = await getCacheTag("carts")
       revalidateTag(cartCacheTag, { expire: 0 })
@@ -303,10 +305,21 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
       phone: field(`${prefix}.phone`),
     })
 
-    const dni = (field("shipping_address.dni") ?? "").replace(/\D/g, "")
+    const extra = (name: string) => (field(`shipping_address.${name}`) ?? "").trim()
+    const metadata = {
+      dni: extra("dni").replace(/\D/g, ""),
+      street_name: extra("street_name"),
+      street_number: extra("street_number"),
+      floor: extra("floor"),
+      apartment: extra("apartment"),
+    }
     const shipping = {
       ...address("shipping_address"),
-      metadata: { dni },
+      address_1: `${metadata.street_name} ${metadata.street_number}`,
+      address_2: [metadata.floor && `Piso ${metadata.floor}`, metadata.apartment && `Depto ${metadata.apartment}`]
+        .filter(Boolean)
+        .join(", "),
+      metadata,
     }
     const data = {
       shipping_address: shipping,
