@@ -4,7 +4,7 @@ import {
   WithdrawalInput,
 } from "../../../workflows/create-withdrawal-request"
 
-// shortcut: sin límite de envíos por IP; sumar uno (o captcha) si aparece spam.
+// shortcut: el límite es por email; sumar captcha si aparece spam con direcciones distintas.
 export async function POST(req: MedusaRequest<WithdrawalInput>, res: MedusaResponse) {
   const { result } = await createWithdrawalRequestWorkflow(req.scope).run({
     input: req.validatedBody,

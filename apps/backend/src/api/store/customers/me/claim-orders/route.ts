@@ -6,7 +6,6 @@ import { getStoreSettings } from "../../../../../lib/store-settings"
 
 // Manda el enlace para vincular las compras de invitado con el email de la cuenta. Nada se mueve
 // hasta que alguien lo acepta desde el enlace que llega a ese correo.
-// shortcut: sin límite de reenvíos; sumar uno antes de publicar si aparece abuso.
 export async function POST(req: AuthenticatedMedusaRequest, res: MedusaResponse) {
   const customerId = req.auth_context.actor_id
   const query = req.scope.resolve(ContainerRegistrationKeys.QUERY)

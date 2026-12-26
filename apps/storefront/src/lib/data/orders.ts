@@ -74,9 +74,12 @@ export const claimGuestOrders = async (): Promise<{
       headers,
     })
     .then(({ sent }) => ({ sent, error: null }))
-    .catch(() => ({
+    .catch((err) => ({
       sent: null,
-      error: "No pudimos buscar tus compras. Probá de nuevo.",
+      error:
+        err.status === 429
+          ? "Ya lo intentaste varias veces. Esperá unos minutos."
+          : "No pudimos buscar tus compras. Probá de nuevo.",
     }))
 }
 

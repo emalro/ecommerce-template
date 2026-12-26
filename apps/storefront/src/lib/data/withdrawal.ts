@@ -21,7 +21,10 @@ export async function createWithdrawal(
       },
     })
     .then(({ code }) => ({ code }))
-    .catch(() => ({
-      error: "No pudimos registrar la solicitud. Revisá los datos y probá de nuevo.",
+    .catch((err) => ({
+      error:
+        err.status === 429
+          ? "Ya recibimos varias solicitudes con este email. Probá de nuevo en una hora."
+          : "No pudimos registrar la solicitud. Revisá los datos y probá de nuevo.",
     }))
 }
