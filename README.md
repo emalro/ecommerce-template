@@ -54,7 +54,9 @@ Panel, Settings > Regions > Argentina > Metadata (se ve en la tienda en un minut
 | Clave | Qué es |
 |---|---|
 | `store_name` | Nombre en el encabezado, pie y títulos |
-| `hero_title`, `hero_subtitle` | Textos de la portada |
+| `hero_title`, `hero_subtitle`, `hero_button` | Textos de la portada |
+| `hero_image` | Foto de la portada: URL, o `/portada.jpg` si el archivo está en `apps/storefront/public` |
+| `accent_color` | Color de botones, en formato `#7a1f4d` |
 | `contact_email`, `contact_whatsapp` | Contacto en el pie y en /contact |
 | `transfer_alias`, `transfer_cbu`, `transfer_holder` | Datos para transferir |
 | `shipping_rate`, `return_window_days`, etc. | Lo que dicen las páginas de envíos y devoluciones |
