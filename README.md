@@ -35,9 +35,17 @@ Usa [`@ia-erp/medusa-payment-mercadopago`](https://www.npmjs.com/package/@ia-erp
 3. Si la base ya existia, habilitar Mercado Pago en el panel: Settings > Regions > Argentina.
 4. Para recibir webhooks, `MEDUSA_BACKEND_URL` tiene que ser https publica.
 
-En produccion, correr `db:migrate` sin `SEED_DEMO`: deja la region Argentina e IVA, sin productos, envios ni pago de prueba. Se decide en la primera migracion de cada base.
+En produccion, correr `db:migrate` sin `SEED_DEMO`: deja la region Argentina e IVA, sin productos, envios ni medios de pago. Se decide en la primera migracion de cada base.
+
+## Transferencia bancaria
+
+Usa el pago manual de Medusa (`pp_system_default`). En el panel, Settings > Regions > Argentina: habilitarlo como medio de pago y cargar en Metadata `transfer_alias`, `transfer_cbu` y `transfer_holder`. El pedido queda autorizado y sin cobrar; cuando entra la plata, se confirma con **Capture payment** en el pedido.
 
 Prueba sin tocar la API real: ver las instrucciones en `scripts/mp_test.py`.
+
+## Ventas facturadas por fuera
+
+Si la factura se emite desde la web de ARCA o la hace un contador, se anota en el pedido (panel, caja **Facturacion**) con letra, punto de venta y numero. El numero no se valida contra ARCA.
 
 ## Para un proyecto nuevo
 
