@@ -7,6 +7,10 @@ import {
 import { z } from '@medusajs/framework/zod'
 
 const text = (max: number) => z.string().trim().min(1).max(max)
+const TrackingSchema = z.object({
+  fulfillment_id: z.string().min(1),
+  tracking_number: text(100),
+})
 const WithdrawalSchema = z.object({
   name: text(100),
   email: z.string().trim().email().max(200),
@@ -18,6 +22,11 @@ const WithdrawalSchema = z.object({
 // the route narrows it to published products in the key's sales channels.
 export default defineMiddlewares({
   routes: [
+    {
+      method: ['POST'],
+      matcher: '/admin/orders/:id/tracking',
+      middlewares: [validateAndTransformBody(TrackingSchema)],
+    },
     {
       method: ['POST'],
       matcher: '/store/customers/me/claim-orders',
