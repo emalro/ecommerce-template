@@ -30,7 +30,7 @@ export const paymentInfoMap: Record<
     icon: <CreditCard />,
   },
   pp_system_default: {
-    title: "Manual Payment",
+    title: "Transferencia bancaria",
     icon: <CreditCard />,
   },
   // Add more payment providers here
