@@ -98,7 +98,10 @@ export default async function initial_data_seed({
           currency_code: "ars",
           countries: ["ar"],
           is_tax_inclusive: true,
-          payment_providers: ["pp_system_default"],
+          payment_providers: [
+            "pp_system_default",
+            ...(process.env.MERCADOPAGO_ACCESS_TOKEN ? ["pp_mercadopago_ar"] : []),
+          ],
           metadata: DEFAULT_REGION_STORE_POLICIES,
         },
       ],

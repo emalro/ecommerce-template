@@ -26,6 +26,19 @@ pnpm storefront:dev                                        # tienda: localhost:8
 python3 scripts/smoke.py                                   # compra de prueba
 ```
 
+## Mercado Pago
+
+Usa [`@ia-erp/medusa-payment-mercadopago`](https://www.npmjs.com/package/@ia-erp/medusa-payment-mercadopago), version fija, **solo el proveedor de pago**. No agregarlo a `plugins`: su conexion por OAuth pasa las llaves por un servidor del autor.
+
+1. Crear una aplicacion en el [panel de desarrolladores](https://www.mercadopago.com.ar/developers/panel/app).
+2. Completar `MERCADOPAGO_ACCESS_TOKEN` (empezar con credenciales de prueba) y `MERCADOPAGO_WEBHOOK_SECRET` en `apps/backend/.env`.
+3. Si la base ya existia, habilitar Mercado Pago en el panel: Settings > Regions > Argentina.
+4. Para recibir webhooks, `MEDUSA_BACKEND_URL` tiene que ser https publica.
+
+En produccion, quitar el pago de prueba (`pp_system_default`) de la region.
+
+Prueba sin tocar la API real: ver las instrucciones en `scripts/mp_test.py`.
+
 ## Para un proyecto nuevo
 
 - Nombre: `apps/storefront/src/lib/brand.ts`
@@ -36,7 +49,7 @@ python3 scripts/smoke.py                                   # compra de prueba
 ## Estado
 
 - [x] Medusa, región Argentina y tienda demo
-- [ ] Mercado Pago (hoy el pago es el de prueba de Medusa)
+- [x] Mercado Pago (Checkout Pro); falta probarlo con credenciales reales
 - [ ] Factura electrónica ARCA
 - [ ] Envíos con correos argentinos
 - [ ] Stripe

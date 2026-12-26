@@ -25,6 +25,10 @@ export const paymentInfoMap: Record<
     title: "PayPal",
     icon: <PayPal />,
   },
+  pp_mercadopago_ar: {
+    title: "Mercado Pago",
+    icon: <CreditCard />,
+  },
   pp_system_default: {
     title: "Manual Payment",
     icon: <CreditCard />,
@@ -94,6 +98,10 @@ export const getMedusaPaymentsAccount = (paymentSession?: {
 // This only checks if it is native stripe or medusa payments for card payments, it ignores the other stripe-based providers
 export const isStripeLike = (providerId?: string) => {
   return providerId?.startsWith("pp_stripe_") || isMedusaPayments(providerId)
+}
+
+export const isMercadoPago = (providerId?: string) => {
+  return !!providerId?.startsWith("pp_mercadopago_")
 }
 
 export const isPaypal = (providerId?: string) => {
