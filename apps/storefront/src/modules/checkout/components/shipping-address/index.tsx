@@ -28,6 +28,7 @@ const ShippingAddress = ({
     "shipping_address.country_code": cart?.shipping_address?.country_code || "",
     "shipping_address.province": cart?.shipping_address?.province || "",
     "shipping_address.phone": cart?.shipping_address?.phone || "",
+    "shipping_address.dni": String(cart?.shipping_address?.metadata?.dni ?? ""),
     email: cart?.email || "",
   })
 
@@ -61,6 +62,10 @@ const ShippingAddress = ({
         "shipping_address.country_code": address?.country_code || "",
         "shipping_address.province": address?.province || "",
         "shipping_address.phone": address?.phone || "",
+        // las direcciones guardadas no traen DNI: no pisar el que ya se escribió
+        "shipping_address.dni": String(
+          address?.metadata?.dni ?? prevState["shipping_address.dni"]
+        ),
       }))
     }
 
@@ -212,6 +217,17 @@ const ShippingAddress = ({
           value={formData["shipping_address.phone"]}
           onChange={handleChange}
           data-testid="shipping-phone-input"
+        />
+        <Input
+          label="DNI"
+          name="shipping_address.dni"
+          inputMode="numeric"
+          pattern="[0-9.]{7,10}"
+          title="Ingresá el DNI, 7 u 8 números."
+          value={formData["shipping_address.dni"]}
+          onChange={handleChange}
+          required
+          data-testid="shipping-dni-input"
         />
       </div>
     </>

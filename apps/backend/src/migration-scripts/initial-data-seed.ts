@@ -276,10 +276,10 @@ export default async function initial_data_seed({
   });
 
   const catalog = [
-    { title: "Remera básica", handle: "remera-basica", image: "remera", category: "Remeras", price: 18000, weight: 250, sizes: ["S", "M", "L", "XL"], colors: ["Negro", "Blanco"] },
-    { title: "Buzo canguro", handle: "buzo-canguro", image: "buzo", category: "Buzos", price: 42000, weight: 700, sizes: ["S", "M", "L", "XL"], colors: ["Azul"] },
-    { title: "Pantalón jogger", handle: "pantalon-jogger", image: "pantalon", category: "Pantalones", price: 35000, weight: 500, sizes: ["S", "M", "L", "XL"], colors: ["Azul"] },
-    { title: "Gorra clásica", handle: "gorra-clasica", image: "gorra", category: "Accesorios", price: 12000, weight: 120, sizes: ["Único"], colors: ["Negro", "Azul"] },
+    { title: "Remera básica", handle: "remera-basica", image: "remera", category: "Remeras", price: 18000, weight: 250, size: [30, 4, 22], sizes: ["S", "M", "L", "XL"], colors: ["Negro", "Blanco"] },
+    { title: "Buzo canguro", handle: "buzo-canguro", image: "buzo", category: "Buzos", price: 42000, weight: 700, size: [35, 10, 28], sizes: ["S", "M", "L", "XL"], colors: ["Azul"] },
+    { title: "Pantalón jogger", handle: "pantalon-jogger", image: "pantalon", category: "Pantalones", price: 35000, weight: 500, size: [32, 6, 25], sizes: ["S", "M", "L", "XL"], colors: ["Azul"] },
+    { title: "Gorra clásica", handle: "gorra-clasica", image: "gorra", category: "Accesorios", price: 12000, weight: 120, size: [20, 12, 16], sizes: ["Único"], colors: ["Negro", "Azul"] },
   ];
 
   const { result: categories } = await createProductCategoriesWorkflow(container).run({
@@ -304,7 +304,11 @@ export default async function initial_data_seed({
         handle: p.handle,
         description: `${p.title} de la tienda de demostración Nimbo.`,
         category_ids: [categories.find((c) => c.name === p.category)!.id],
-        weight: p.weight,
+        weight: p.weight, // gramos
+        // cm: largo, alto, ancho; hacen falta para cotizar envíos
+        length: p.size[0],
+        height: p.size[1],
+        width: p.size[2],
         collection_id: featured.id,
         status: ProductStatus.PUBLISHED,
         shipping_profile_id: shippingProfile.id,
