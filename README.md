@@ -61,6 +61,10 @@ Panel, Settings > Regions > Argentina > Metadata (se ve en la tienda en un minut
 
 Claves, direcciones y base de datos van en variables de entorno (`.env.template` de cada app).
 
+## Botón de arrepentimiento
+
+Obligatorio (Disposición 954/2025). La franja superior lleva a `/arrepentimiento`; el comprador recibe un código en el momento y la solicitud queda en el panel, en **Arrepentimientos**. No avisa por email: hay que revisar esa lista. El reintegro se hace desde el pedido.
+
 ## Para un proyecto nuevo
 
 - Nombre y textos: desde el panel (ver arriba)

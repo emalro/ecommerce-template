@@ -269,6 +269,12 @@ export default async function initial_data_seed({
 
   logger.info("Seeding product data...");
 
+  const {
+    result: [featured],
+  } = await createCollectionsWorkflow(container).run({
+    input: { collections: [{ title: "Destacados", handle: "destacados" }] },
+  });
+
   const catalog = [
     { title: "Remera básica", handle: "remera-basica", image: "remera", category: "Remeras", price: 18000, weight: 250, sizes: ["S", "M", "L", "XL"], colors: ["Negro", "Blanco"] },
     { title: "Buzo canguro", handle: "buzo-canguro", image: "buzo", category: "Buzos", price: 42000, weight: 700, sizes: ["S", "M", "L", "XL"], colors: ["Azul"] },
@@ -299,6 +305,7 @@ export default async function initial_data_seed({
         description: `${p.title} de la tienda de demostración Nimbo.`,
         category_ids: [categories.find((c) => c.name === p.category)!.id],
         weight: p.weight,
+        collection_id: featured.id,
         status: ProductStatus.PUBLISHED,
         shipping_profile_id: shippingProfile.id,
         thumbnail: `${IMAGES_URL}/${p.image}.png`,
