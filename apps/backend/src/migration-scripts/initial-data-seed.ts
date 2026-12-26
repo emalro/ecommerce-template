@@ -36,6 +36,9 @@ export default async function initial_data_seed({
     ModuleRegistrationName.FULFILLMENT
   );
 
+  // Sin SEED_DEMO=true solo se carga la configuración de Argentina (lo seguro para producción).
+  const demo = process.env.SEED_DEMO === "true";
+
   // Datos de la tienda ficticia: cambiar por los del cliente.
   const IMAGES_URL = `${process.env.MEDUSA_BACKEND_URL || "http://localhost:9000"}/static`;
   const ars = (amount: number) => [{ amount, currency_code: "ars" }];
@@ -81,7 +84,7 @@ export default async function initial_data_seed({
     input: {
       stores: [
         {
-          name: "Nimbo",
+          name: demo ? "Nimbo" : "Mi tienda",
           supported_currencies: [{ currency_code: "ars", is_default: true, is_tax_inclusive: true }],
           default_sales_channel_id: defaultSalesChannel.id,
         },
@@ -99,7 +102,7 @@ export default async function initial_data_seed({
           countries: ["ar"],
           is_tax_inclusive: true,
           payment_providers: [
-            "pp_system_default",
+            ...(demo ? ["pp_system_default"] : []),
             ...(process.env.MERCADOPAGO_ACCESS_TOKEN ? ["pp_mercadopago_ar"] : []),
           ],
           metadata: DEFAULT_REGION_STORE_POLICIES,
@@ -178,6 +181,18 @@ export default async function initial_data_seed({
     },
   });
 
+  await linkSalesChannelsToStockLocationWorkflow(container).run({
+    input: {
+      id: stockLocation.id,
+      add: [defaultSalesChannel.id],
+    },
+  });
+
+  if (!demo) {
+    logger.info("Skipping demo data (set SEED_DEMO=true to load it).");
+    return;
+  }
+
   await createShippingOptionsWorkflow(container).run({
     input: [
       {
@@ -240,12 +255,6 @@ export default async function initial_data_seed({
   });
   logger.info("Finished seeding fulfillment data.");
 
-  await linkSalesChannelsToStockLocationWorkflow(container).run({
-    input: {
-      id: stockLocation.id,
-      add: [defaultSalesChannel.id],
-    },
-  });
   logger.info("Finished seeding stock location data.");
 
   logger.info("Seeding product data...");
