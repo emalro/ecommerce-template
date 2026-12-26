@@ -156,6 +156,8 @@ export default function ProductActions({
             value={isValidVariant ? selectedVariant?.id ?? "" : ""}
           />
           <input type="hidden" name="quantity" value="1" />
+          <ProductPrice product={product} variant={selectedVariant} />
+
           <div>
             {(product.variants?.length ?? 0) > 1 && (
               <div className="flex flex-col gap-y-4">
@@ -178,8 +180,6 @@ export default function ProductActions({
               </div>
             )}
           </div>
-
-          <ProductPrice product={product} variant={selectedVariant} />
 
           {selectedVariant && isValidVariant && (
             <p

@@ -73,7 +73,7 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
         </Text>
       ) : (
         <ul
-          className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-6 gap-y-8"
+          className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-1 gap-y-8"
           data-testid="products-list"
         >
           {items.map((hit) =>
@@ -85,7 +85,7 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
                 >
                   <div data-testid="product-wrapper">
                     <Thumbnail thumbnail={hit.thumbnail} size="full" />
-                    <div className="flex txt-compact-medium mt-4 justify-between">
+                    <div className="flex flex-col-reverse txt-compact-medium mt-3 gap-1">
                       <Text
                         className="text-ui-fg-subtle"
                         data-testid="product-title"
