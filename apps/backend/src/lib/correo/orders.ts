@@ -1,6 +1,6 @@
 import { MedusaContainer } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
-import { provinceCode, streetParts } from "./address"
+import { postalCode, provinceCode, streetParts } from "./address"
 import { parcel } from "./client"
 
 const FIELDS = [
@@ -66,7 +66,7 @@ export async function shipmentFor(order: any) {
         apartment: String(address.metadata?.apartment ?? ""),
         city: address.city,
         provinceCode: province,
-        postalCode: address.postal_code,
+        postalCode: postalCode(address.postal_code),
       },
       weight,
       height,

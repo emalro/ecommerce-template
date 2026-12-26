@@ -1,4 +1,6 @@
 // API MiCorreo (manual 2026). Sin usuario de API no hay integración.
+import { postalCode } from "./address"
+
 const env = () => ({
   url: process.env.MICORREO_URL || "https://apitest.correoargentino.com.ar/micorreo/v1",
   user: process.env.MICORREO_USER ?? "",
@@ -104,8 +106,8 @@ export async function quote(items: Item[], destination: string, type: DeliveryTy
   const origin = process.env.MICORREO_ORIGIN_POSTAL_CODE
   const { rates } = await call<{ rates: { productType: string; price: number }[] }>("/rates", {
     customerId: await customerId(),
-    postalCodeOrigin: origin,
-    postalCodeDestination: destination,
+    postalCodeOrigin: postalCode(origin),
+    postalCodeDestination: postalCode(destination),
     deliveredType: type,
     dimensions: await parcel(items),
   })
