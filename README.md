@@ -47,9 +47,23 @@ Prueba sin tocar la API real: ver las instrucciones en `scripts/mp_test.py`.
 
 Si la factura se emite desde la web de ARCA o la hace un contador, se anota en el pedido (panel, caja **Facturacion**) con letra, punto de venta y numero. El numero no se valida contra ARCA.
 
+## Qué se configura y dónde
+
+Panel, Settings > Regions > Argentina > Metadata (se ve en la tienda en un minuto):
+
+| Clave | Qué es |
+|---|---|
+| `store_name` | Nombre en el encabezado, pie y títulos |
+| `hero_title`, `hero_subtitle` | Textos de la portada |
+| `contact_email`, `contact_whatsapp` | Contacto en el pie y en /contact |
+| `transfer_alias`, `transfer_cbu`, `transfer_holder` | Datos para transferir |
+| `shipping_rate`, `return_window_days`, etc. | Lo que dicen las páginas de envíos y devoluciones |
+
+Claves, direcciones y base de datos van en variables de entorno (`.env.template` de cada app).
+
 ## Para un proyecto nuevo
 
-- Nombre: `apps/storefront/src/lib/brand.ts`
+- Nombre y textos: desde el panel (ver arriba)
 - Datos iniciales (región, envíos, productos): `apps/backend/src/migration-scripts/initial-data-seed.ts`
 - Imágenes de demo: `apps/backend/static/`
 - Secretos: cambiar `JWT_SECRET` y `COOKIE_SECRET` antes de publicar

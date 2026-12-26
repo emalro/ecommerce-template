@@ -1,3 +1,4 @@
+import { getStoreConfig } from "@lib/data/store"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { listProducts } from "@lib/data/products"
@@ -10,7 +11,7 @@ import {
   getPricedVariants,
   toJsonLd,
 } from "@lib/util/product-structured-data"
-import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@lib/util/site"
+import { getSiteOrigin, listCountryCodes } from "@lib/util/site"
 
 type Props = {
   params: Promise<{ countryCode: string; handle: string }>
@@ -20,6 +21,7 @@ export const dynamic = "force-static"
 export const revalidate = 60
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { name: storeName } = await getStoreConfig()
   const params = await props.params
   const { handle } = params
   const region = await getRegion(params.countryCode)
@@ -43,20 +45,20 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const description = product.description || product.title
 
   return {
-    title: `${product.title} | ${STORE_NAME}`,
+    title: `${product.title} | ${storeName}`,
     description,
     alternates: {
       canonical: productUrl,
       languages: Object.fromEntries(
         listCountryCodes(regions).map((code) => [
-          `en-${code.toUpperCase()}`,
+          `es-${code.toUpperCase()}`,
           `${origin}/${code}${path}`,
         ])
       ),
       types: { "text/markdown": `${productUrl}.md` },
     },
     openGraph: {
-      title: `${product.title} | ${STORE_NAME}`,
+      title: `${product.title} | ${storeName}`,
       description,
       url: productUrl,
       images: product.thumbnail ? [product.thumbnail] : [],

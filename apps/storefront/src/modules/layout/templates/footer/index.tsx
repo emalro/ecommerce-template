@@ -1,4 +1,4 @@
-import { STORE_NAME } from "@lib/brand"
+import { getStoreConfig } from "@lib/data/store"
 import { listCategories } from "@lib/data/categories";
 import { listCollections } from "@lib/data/collections";
 import { Text, clx } from "@modules/common/components/ui";
@@ -7,6 +7,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import DeveloperCredit from "@modules/layout/components/developer-credit";
 
 export default async function Footer() {
+  const { name, email, whatsapp } = await getStoreConfig()
   const [{ collections }, productCategories] = await Promise.all([
     listCollections({ fields: "id,handle,title" }),
     listCategories({
@@ -24,14 +25,29 @@ export default async function Footer() {
               href="/"
               className="txt-compact-xlarge-plus text-ui-fg-subtle hover:text-ui-fg-base uppercase"
             >
-              {STORE_NAME}
+              {name}
             </LocalizedClientLink>
+            {email && (
+              <a href={`mailto:${email}`} className="block mt-2 txt-small">
+                {email}
+              </a>
+            )}
+            {whatsapp && (
+              <a
+                href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`}
+                target="_blank"
+                rel="noreferrer"
+                className="block mt-2 txt-small"
+              >
+                WhatsApp
+              </a>
+            )}
           </div>
           <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
             {productCategories && productCategories?.length > 0 && (
               <div className="flex flex-col gap-y-2">
                 <span className="txt-small-plus txt-ui-fg-base">
-                  Categories
+                  Categorías
                 </span>
                 <ul
                   className="grid grid-cols-1 gap-2"
@@ -89,7 +105,7 @@ export default async function Footer() {
             {collections && collections.length > 0 && (
               <div className="flex flex-col gap-y-2">
                 <span className="txt-small-plus txt-ui-fg-base">
-                  Collections
+                  Colecciones
                 </span>
                 <ul
                   className={clx(
@@ -114,7 +130,7 @@ export default async function Footer() {
             )}
             <div className="flex flex-col gap-y-2">
               <span className="txt-small-plus txt-ui-fg-base">
-                Customer service
+                Atención al cliente
               </span>
               <ul className="grid grid-cols-1 gap-y-2 text-ui-fg-subtle txt-small">
                 <li>
@@ -122,7 +138,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/shipping"
                   >
-                    Shipping information
+                    Información de envíos
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -130,7 +146,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/returns"
                   >
-                    Return policy
+                    Política de devoluciones
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -138,7 +154,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/terms"
                   >
-                    Terms of service
+                    Términos y condiciones
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -146,7 +162,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/privacy"
                   >
-                    Privacy policy
+                    Política de privacidad
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -154,7 +170,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/contact"
                   >
-                    Contact
+                    Contacto
                   </LocalizedClientLink>
                 </li>
                 <li>
@@ -162,7 +178,7 @@ export default async function Footer() {
                     className="hover:text-ui-fg-base"
                     href="/search"
                   >
-                    Search
+                    Buscar
                   </LocalizedClientLink>
                 </li>
               </ul>
@@ -171,7 +187,7 @@ export default async function Footer() {
         </div>
         <div className="flex w-full mb-16 justify-between text-ui-fg-muted">
           <Text className="txt-compact-small">
-            © {new Date().getFullYear()} {STORE_NAME}. All rights reserved.
+            © {new Date().getFullYear()} {name}. Todos los derechos reservados.
           </Text>
           <DeveloperCredit />
         </div>

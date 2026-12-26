@@ -1,5 +1,5 @@
 import { isManual } from "@lib/constants"
-import { retrieveRegion } from "@lib/data/regions"
+import { getStoreConfig } from "@lib/data/store"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 import { Container, Heading, Text } from "@modules/common/components/ui"
@@ -15,11 +15,11 @@ const TransferInstructions = async ({
     return null
   }
 
-  const region = await retrieveRegion(order.region_id!)
+  const { transferAlias, transferCbu, transferHolder } = await getStoreConfig()
   const rows = [
-    ["Alias", region?.metadata?.transfer_alias],
-    ["CBU/CVU", region?.metadata?.transfer_cbu],
-    ["Titular", region?.metadata?.transfer_holder],
+    ["Alias", transferAlias],
+    ["CBU/CVU", transferCbu],
+    ["Titular", transferHolder],
   ].filter(([, value]) => value)
 
   return (
@@ -29,8 +29,8 @@ const TransferInstructions = async ({
       </Heading>
       {rows.length ? (
         rows.map(([label, value]) => (
-          <Text key={String(label)}>
-            {String(label)}: <strong>{String(value)}</strong>
+          <Text key={label}>
+            {label}: <strong>{value}</strong>
           </Text>
         ))
       ) : (

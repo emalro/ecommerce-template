@@ -1,4 +1,4 @@
-import { STORE_NAME } from "@lib/brand"
+import { getStoreConfig } from "@lib/data/store"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
@@ -19,16 +19,17 @@ type Props = {
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { name: storeName } = await getStoreConfig()
   const params = await props.params
   try {
     const productCategory = await getCategoryByHandle(params.category)
 
-    const title = productCategory.name + " | " + STORE_NAME
+    const title = productCategory.name + " | " + storeName
 
     const description = productCategory.description ?? `${title} category.`
 
     return {
-      title: `${title} | ${STORE_NAME}`,
+      title: `${title} | ${storeName}`,
       description,
       alternates: {
         canonical: `${params.category.join("/")}`,

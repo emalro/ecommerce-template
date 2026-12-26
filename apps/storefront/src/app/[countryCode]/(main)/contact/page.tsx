@@ -1,24 +1,27 @@
 import { Metadata } from "next"
 
-import { STORE_NAME } from "@lib/util/site"
-import { PlaceholderNotice, PolicyPage } from "@modules/policies/templates"
+import { getStoreConfig } from "@lib/data/store"
+import { PolicyPage } from "@modules/policies/templates"
 
 export const dynamic = "force-static"
 export const revalidate = 60
 
 export const metadata: Metadata = {
-  title: "Contact",
-  description: `How to contact ${STORE_NAME}.`,
+  title: "Contacto",
+  description: "Cómo contactarnos.",
 }
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { name, email, whatsapp } = await getStoreConfig()
+
   return (
-    <PolicyPage title="Contact">
-      <PlaceholderNotice />
+    <PolicyPage title="Contacto">
       <p>
-        Questions about an order, shipping or returns? Contact {STORE_NAME}{" "}
-        customer service and include your order number.
+        ¿Consultas por un pedido, un envío o una devolución? Escribí a {name} e
+        incluí tu número de pedido.
       </p>
+      {email && <p>Email: {email}</p>}
+      {whatsapp && <p>WhatsApp: {whatsapp}</p>}
     </PolicyPage>
   )
 }
