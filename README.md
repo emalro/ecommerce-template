@@ -14,7 +14,7 @@ cp apps/backend/.env.template apps/backend/.env            # completar DATABASE_
 cp apps/storefront/.env.template apps/storefront/.env.local
 createdb nimbo
 cd apps/backend
-pnpm exec medusa db:migrate                                # crea tablas y carga la demo
+SEED_DEMO=true pnpm exec medusa db:migrate                 # crea tablas y carga la demo
 pnpm exec medusa user -e admin@example.com -p <contraseña> # usuario del panel
 pnpm dev                                                   # API y panel: localhost:9000/app
 ```
@@ -35,7 +35,7 @@ Usa [`@ia-erp/medusa-payment-mercadopago`](https://www.npmjs.com/package/@ia-erp
 3. Si la base ya existia, habilitar Mercado Pago en el panel: Settings > Regions > Argentina.
 4. Para recibir webhooks, `MEDUSA_BACKEND_URL` tiene que ser https publica.
 
-En produccion, quitar el pago de prueba (`pp_system_default`) de la region.
+En produccion, correr `db:migrate` sin `SEED_DEMO`: deja la region Argentina e IVA, sin productos, envios ni pago de prueba. Se decide en la primera migracion de cada base.
 
 Prueba sin tocar la API real: ver las instrucciones en `scripts/mp_test.py`.
 
