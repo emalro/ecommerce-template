@@ -63,7 +63,11 @@ Claves, direcciones y base de datos van en variables de entorno (`.env.template`
 
 ## Botón de arrepentimiento
 
-Obligatorio (Disposición 954/2025). La franja superior lleva a `/arrepentimiento`; el comprador recibe un código en el momento y la solicitud queda en el panel, en **Arrepentimientos**. No avisa por email: hay que revisar esa lista. El reintegro se hace desde el pedido.
+Obligatorio (Disposición 954/2025). La franja superior lleva a `/arrepentimiento`; el comprador recibe un código en el momento y la solicitud queda en el panel, en **Arrepentimientos**. El comprador recibe el código por email y la tienda un aviso en `contact_email`. El reintegro se hace desde el pedido.
+
+## Emails
+
+Salen al confirmar un pedido y al usar el botón de arrepentimiento. En `apps/backend/.env`: `SMTP_URL` (la da cualquier proveedor de correo) y `EMAIL_FROM` (una dirección que ese proveedor te deje usar). Sin `SMTP_URL` no se envía nada: solo queda en el log.
 
 ## Para un proyecto nuevo
 
