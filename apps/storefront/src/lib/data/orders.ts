@@ -2,7 +2,7 @@
 
 import { sdk } from "@lib/config"
 import medusaError from "@lib/util/medusa-error"
-import { getAuthHeaders, getCacheOptions } from "./cookies"
+import { getAuthHeaders } from "./cookies"
 import { HttpTypes } from "@medusajs/types"
 
 export const retrieveOrder = async (id: string) => {
@@ -34,10 +34,6 @@ export const listOrders = async (
     ...(await getAuthHeaders()),
   }
 
-  const next = {
-    ...(await getCacheOptions("orders")),
-  }
-
   return sdk.client
     .fetch<HttpTypes.StoreOrderListResponse>(`/store/orders`, {
       method: "GET",
@@ -49,44 +45,29 @@ export const listOrders = async (
         ...filters,
       },
       headers,
-      next,
-      cache: "force-cache",
+      // Un pedido puede vincularse desde otro dispositivo: la lista no se cachea.
+      cache: "no-store",
     })
     .then(({ orders }) => orders)
     .catch((err) => medusaError(err))
 }
 
-export const createTransferRequest = async (
-  state: {
-    success: boolean
-    error: string | null
-    order: HttpTypes.StoreOrder | null
-  },
-  formData: FormData
-): Promise<{
-  success: boolean
+export const claimGuestOrders = async (): Promise<{
+  sent: number | null
   error: string | null
-  order: HttpTypes.StoreOrder | null
 }> => {
-  const id = formData.get("order_id") as string
-
-  if (!id) {
-    return { success: false, error: "Order ID is required", order: null }
-  }
-
   const headers = await getAuthHeaders()
 
-  return await sdk.store.order
-    .requestTransfer(
-      id,
-      {},
-      {
-        fields: "id, email",
-      },
-      headers
-    )
-    .then(({ order }) => ({ success: true, error: null, order }))
-    .catch((err) => ({ success: false, error: err.message, order: null }))
+  return sdk.client
+    .fetch<{ sent: number }>("/store/customers/me/claim-orders", {
+      method: "POST",
+      headers,
+    })
+    .then(({ sent }) => ({ sent, error: null }))
+    .catch(() => ({
+      sent: null,
+      error: "No pudimos buscar tus compras. Probá de nuevo.",
+    }))
 }
 
 export const acceptTransferRequest = async (id: string, token: string) => {

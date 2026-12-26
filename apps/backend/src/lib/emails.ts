@@ -67,3 +67,8 @@ export const withdrawalNotice = (request: {
     .map(([label, value]) => `<p>${label}: ${escapeHtml(value)}</p>`)
     .join(""),
 })
+
+export const transferEmail = (storeName: string, displayId: number | string, link: string) => ({
+  subject: `${storeName}: vincular el pedido #${displayId} a tu cuenta`,
+  html: `<p>Alguien pidió vincular el pedido #${escapeHtml(displayId)} a una cuenta con este email.</p><p><a href="${escapeHtml(link)}">Revisar la solicitud</a></p><p>Aceptala solo si fuiste vos. Si no, ignorá este correo.</p>`,
+})

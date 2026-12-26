@@ -4,7 +4,7 @@ import OrderOverview from "@modules/account/components/order-overview"
 import { notFound } from "next/navigation"
 import { listOrders } from "@lib/data/orders"
 import Divider from "@modules/common/components/divider"
-import TransferRequestForm from "@modules/account/components/transfer-request-form"
+import ClaimOrders from "@modules/account/components/claim-orders"
 
 export const metadata: Metadata = {
   title: "Pedidos",
@@ -29,7 +29,7 @@ export default async function Orders() {
       <div>
         <OrderOverview orders={orders} />
         <Divider className="mb-8 mt-8" />
-        <TransferRequestForm />
+        <ClaimOrders />
       </div>
     </div>
   )

@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import { orderEmail, withdrawalNotice, withdrawalReceipt } from "../emails"
+import { orderEmail, transferEmail, withdrawalNotice, withdrawalReceipt } from "../emails"
 
 test("el texto del cliente no entra como HTML", () => {
   const { html } = withdrawalNotice({
@@ -18,4 +18,10 @@ test("los datos de transferencia solo van en pedidos por transferencia", () => {
   expect(orderEmail(order).html).not.toContain("transferí")
   expect(orderEmail({ ...order, transfer: { alias: "mi.alias" } }).html).toContain("mi.alias")
   expect(withdrawalReceipt("T", "ARR-1").html).toContain("ARR-1")
+})
+
+test("el email de vinculación lleva el enlace y la advertencia", () => {
+  const { html } = transferEmail("T", 1, "http://tienda/ar/order/o/transfer/t")
+  expect(html).toContain('href="http://tienda/ar/order/o/transfer/t"')
+  expect(html).toContain("solo si fuiste vos")
 })
