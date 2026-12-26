@@ -7,4 +7,5 @@ export const WithdrawalRequest = model.define("withdrawal_request", {
   email: model.text(),
   order_number: model.text(),
   message: model.text().nullable(),
+  resolved_at: model.dateTime().nullable(),
 })
