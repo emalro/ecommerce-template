@@ -310,7 +310,13 @@ export default async function initial_data_seed({
         shipping_profile_id: shippingProfile.id,
         thumbnail: `${IMAGES_URL}/${p.image}.png`,
         images: [{ url: `${IMAGES_URL}/${p.image}.png` }],
-        options: options.map((o) => ({ id: o.id })),
+        // solo los talles y colores que este producto vende
+        options: options.map((o) => ({
+          id: o.id,
+          value_ids: o.values
+            .filter((v) => (o.title === "Talle" ? p.sizes : p.colors).includes(v.value))
+            .map((v) => v.id),
+        })),
         variants: p.sizes.flatMap((size) =>
           p.colors.map((color) => ({
             title: `${size} / ${color}`,
