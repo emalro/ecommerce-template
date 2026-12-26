@@ -32,7 +32,7 @@ const OrderDetails = ({ order, showStatus }: OrderDetailsProps) => {
   return (
     <div>
       <Text>
-        Enviamos la confirmación del pedido a{" "}
+        Registramos tu pedido con el email{" "}
         <span
           className="text-ui-fg-medium-plus font-semibold"
           data-testid="order-email"
