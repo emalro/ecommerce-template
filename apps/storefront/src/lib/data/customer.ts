@@ -386,7 +386,13 @@ export async function requestPasswordReset(_state: unknown, formData: FormData) 
       identifier: (formData.get("email") as string).trim().toLowerCase(),
     })
     .then(() => ({ success: true, error: null }))
-    .catch(() => ({ success: false, error: "No pudimos enviarlo. Probá de nuevo." }))
+    .catch((err) => ({
+      success: false,
+      error:
+        err.status === 429
+          ? "Ya te enviamos varios. Esperá unos minutos."
+          : "No pudimos enviarlo. Probá de nuevo.",
+    }))
 }
 
 export async function updatePassword(
