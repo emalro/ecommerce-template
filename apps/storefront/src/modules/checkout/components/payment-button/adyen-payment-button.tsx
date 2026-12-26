@@ -105,7 +105,7 @@ const AdyenPaymentButton = ({
         onError: (error) => {
           // Closing a wallet's payment sheet isn't an error worth showing.
           if (error.name !== "CANCEL") {
-            setErrorMessage("Could not process the payment. Please try again.")
+            setErrorMessage("No se pudo procesar el pago. Probá de nuevo.")
           }
         },
       })
@@ -130,7 +130,7 @@ const AdyenPaymentButton = ({
     }
 
     mount().catch(() => {
-      setErrorMessage("Could not load the payment methods.")
+      setErrorMessage("No se pudieron cargar los medios de pago.")
     })
 
     return () => {
@@ -144,7 +144,7 @@ const AdyenPaymentButton = ({
   if (notReady) {
     return (
       <Button disabled size="large" data-testid={dataTestId}>
-        Place order
+        Confirmar pedido
       </Button>
     )
   }

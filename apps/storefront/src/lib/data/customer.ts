@@ -154,7 +154,7 @@ async function completeLogin(
   if (typeof result === "object" && "location" in result) {
     return {
       state: "error",
-      error: "This login method isn't supported by the storefront.",
+      error: "La tienda no admite este método de ingreso.",
     }
   }
 
@@ -176,7 +176,7 @@ async function completeLogin(
   if (typeof result !== "string") {
     return {
       state: "error",
-      error: "Authentication requires additional steps that aren't supported.",
+      error: "El ingreso requiere pasos adicionales que la tienda no admite.",
     }
   }
 

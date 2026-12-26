@@ -109,6 +109,8 @@ export default async function initial_data_seed({
             ...DEFAULT_REGION_STORE_POLICIES,
             // Datos para transferir: se editan en Settings > Regions > Metadata.
             ...(demo && {
+              store_name: "Nimbo",
+              hero_subtitle: "Tienda de demostración",
               transfer_alias: "nimbo.demo.alias",
               transfer_cbu: "0000000000000000000000",
               transfer_holder: "Nimbo (tienda de demostración)",

@@ -37,7 +37,7 @@ const OptionsPicker = ({
           setOptions(response.product_options)
         }
       } catch (error) {
-        console.error("Failed to fetch product options", error)
+        console.error("No se pudieron cargar las opciones", error)
       }
     }
 
@@ -58,7 +58,7 @@ const OptionsPicker = ({
     <div className="flex flex-col gap-y-4">
       <div className="flex items-center justify-between px-1">
         <span className="txt-compact-small-plus text-ui-fg-subtle">
-          Options
+          Opciones
         </span>
       </div>
       <Accordion.Root

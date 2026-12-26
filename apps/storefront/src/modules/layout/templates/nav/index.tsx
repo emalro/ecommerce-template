@@ -1,4 +1,4 @@
-import { STORE_NAME } from "@lib/brand"
+import { getStoreConfig } from "@lib/data/store"
 import { Suspense } from "react"
 
 import { listLocales } from "@lib/data/locales"
@@ -11,6 +11,7 @@ import Search from "@modules/layout/components/search"
 import SideMenu from "@modules/layout/components/side-menu"
 
 export default async function Nav() {
+  const { name } = await getStoreConfig()
   const [regions, locales, currentLocale] = await Promise.all([
     listRegions().then((regions: StoreRegion[]) => regions),
     listLocales(),
@@ -23,7 +24,7 @@ export default async function Nav() {
         <nav className="content-container txt-xsmall-plus text-ui-fg-subtle flex items-center justify-between w-full h-full text-small-regular">
           <div className="flex-1 basis-0 h-full flex items-center">
             <div className="h-full">
-              <SideMenu regions={regions} locales={locales} currentLocale={currentLocale} />
+              <SideMenu regions={regions} locales={locales} currentLocale={currentLocale} storeName={name} />
             </div>
           </div>
 
@@ -33,7 +34,7 @@ export default async function Nav() {
               className="txt-compact-xlarge-plus hover:text-ui-fg-base uppercase"
               data-testid="nav-store-link"
             >
-              {STORE_NAME}
+              {name}
             </LocalizedClientLink>
           </div>
 
@@ -45,7 +46,7 @@ export default async function Nav() {
                 href="/account"
                 data-testid="nav-account-link"
               >
-                Account
+                Mi cuenta
               </LocalizedClientLink>
             </div>
             <Suspense
@@ -55,7 +56,7 @@ export default async function Nav() {
                   href="/cart"
                   data-testid="nav-cart-link"
                 >
-                  Cart (0)
+                  Carrito (0)
                 </LocalizedClientLink>
               }
             >

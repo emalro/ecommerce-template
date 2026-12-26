@@ -5,7 +5,8 @@ import Hero from "@modules/home/components/hero"
 import { listCollections } from "@lib/data/collections"
 import { getRegion, listRegions } from "@lib/data/regions"
 import { toJsonLd } from "@lib/util/product-structured-data"
-import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@lib/util/site"
+import { getSiteOrigin, listCountryCodes } from "@lib/util/site"
+import { getStoreConfig } from "@lib/data/store"
 import { buildRegionsReturnPolicies } from "@lib/util/store-policies"
 
 export const dynamic = "force-static"
@@ -16,17 +17,17 @@ export async function generateMetadata(props: {
 }): Promise<Metadata> {
   const { countryCode } = await props.params
   const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
+  const { name, heroSubtitle } = await getStoreConfig()
 
   return {
-    title: STORE_NAME,
-    description:
-      "Tienda de demostración",
+    title: name,
+    description: heroSubtitle || name,
     alternates: {
       canonical: `${origin}/${countryCode}`,
       languages: {
         ...Object.fromEntries(
           listCountryCodes(regions).map((code) => [
-            `en-${code.toUpperCase()}`,
+            `es-${code.toUpperCase()}`,
             `${origin}/${code}`,
           ])
         ),
@@ -54,13 +55,14 @@ export default async function Home(props: {
   }
 
   const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
+  const { name } = await getStoreConfig()
   const homeUrl = `${origin}/${countryCode}`
   const returnPolicies = buildRegionsReturnPolicies(regions)
   const structuredData = [
     {
       "@context": "https://schema.org",
       "@type": "Organization",
-      name: STORE_NAME,
+      name,
       url: origin,
       ...(returnPolicies.length
         ? { hasMerchantReturnPolicy: returnPolicies }
@@ -69,7 +71,7 @@ export default async function Home(props: {
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      name: STORE_NAME,
+      name,
       url: homeUrl,
       potentialAction: {
         "@type": "SearchAction",

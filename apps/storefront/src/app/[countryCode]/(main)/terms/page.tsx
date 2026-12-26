@@ -1,28 +1,29 @@
 import { Metadata } from "next"
 
-import { STORE_NAME } from "@lib/util/site"
+import { getStoreConfig } from "@lib/data/store"
 import { PlaceholderNotice, PolicyPage } from "@modules/policies/templates"
 
 export const dynamic = "force-static"
 export const revalidate = 60
 
 export const metadata: Metadata = {
-  title: "Terms of service",
-  description: `Terms that apply to purchases from ${STORE_NAME}.`,
+  title: "Términos y condiciones",
+  description: "Condiciones de compra.",
 }
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const { name } = await getStoreConfig()
+
   return (
-    <PolicyPage title="Terms of service">
+    <PolicyPage title="Términos y condiciones">
       <PlaceholderNotice />
       <p>
-        By placing an order with {STORE_NAME} you agree to these terms. Prices,
-        product availability and shipping options are shown on the product
-        pages and at checkout, and may change without notice.
+        Al hacer un pedido en {name} aceptás estos términos. Los precios, la
+        disponibilidad y las opciones de envío se muestran en cada producto y al
+        finalizar la compra, y pueden cambiar sin previo aviso.
       </p>
       <p>
-        Orders are confirmed by email once payment is received. Returns and
-        refunds are handled according to our return policy.
+        Los pedidos se confirman por email una vez recibido el pago. Las devoluciones y reintegros siguen nuestra política de devoluciones.
       </p>
     </PolicyPage>
   )

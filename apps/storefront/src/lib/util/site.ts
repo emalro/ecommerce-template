@@ -1,7 +1,8 @@
 import "server-only"
 import { headers } from "next/headers"
 
-export const STORE_NAME = "Medusa Store"
+// Valor por defecto; el nombre real se configura en el panel (ver lib/data/store.ts).
+export const STORE_NAME = process.env.NEXT_PUBLIC_STORE_NAME || "Mi tienda"
 
 export const DEFAULT_COUNTRY_CODE = (
   process.env.NEXT_PUBLIC_DEFAULT_REGION || "ar"
