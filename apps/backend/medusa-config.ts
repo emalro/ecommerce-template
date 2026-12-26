@@ -45,5 +45,8 @@ module.exports = defineConfig({
       cookieSecret: process.env.COOKIE_SECRET,
     }
   },
-  modules: MERCADOPAGO_ACCESS_TOKEN ? [mercadoPago] : [],
+  modules: [
+    { resolve: "./src/modules/withdrawal" },
+    ...(MERCADOPAGO_ACCESS_TOKEN ? [mercadoPago] : []),
+  ],
 })
