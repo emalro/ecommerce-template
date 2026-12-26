@@ -39,7 +39,7 @@ En produccion, correr `db:migrate` sin `SEED_DEMO`: deja la region Argentina e I
 
 ## Transferencia bancaria
 
-Usa el pago manual de Medusa (`pp_system_default`). En el panel, Settings > Regions > Argentina: habilitarlo como medio de pago y cargar en Metadata `transfer_alias`, `transfer_cbu` y `transfer_holder`. El pedido queda autorizado y sin cobrar; cuando entra la plata, se confirma con **Capture payment** en el pedido.
+Usa el pago manual de Medusa (`pp_system_default`). En el panel, habilitarlo como medio de pago en Settings > Regions > Argentina y cargar alias, CBU y titular en Ajustes > Tienda online. El pedido queda autorizado y sin cobrar; cuando entra la plata, se confirma con **Capture payment** en el pedido.
 
 Prueba sin tocar la API real: ver las instrucciones en `scripts/mp_test.py`.
 
@@ -49,7 +49,7 @@ Si la factura se emite desde la web de ARCA o la hace un contador, se anota en e
 
 ## Qué se configura y dónde
 
-Panel, Settings > Regions > Argentina > Metadata (se ve en la tienda en un minuto):
+Panel, **Ajustes > Tienda online** (se ve en la tienda en un minuto). Se guarda en la metadata de la región Argentina, con estas claves:
 
 | Clave | Qué es |
 |---|---|

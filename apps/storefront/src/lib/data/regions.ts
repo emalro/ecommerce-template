@@ -5,8 +5,10 @@ import { HttpTypes } from "@medusajs/types"
 import { getCacheOptions } from "./cookies"
 
 export const listRegions = async () => {
+  // Los datos que se editan en el panel tienen que llegar a la tienda.
   const next = {
     ...(await getCacheOptions("regions")),
+    revalidate: 60,
   }
 
   return await sdk.client
