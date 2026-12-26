@@ -66,3 +66,11 @@ export const calculatePriceForShippingOption = async (
       return null
     })
 }
+
+export type Agency = { code: string; name: string; address: string }
+
+export const listCorreoAgencies = async (province: string) =>
+  sdk.client
+    .fetch<{ agencies: Agency[] }>(`/store/correo/agencies`, { query: { province } })
+    .then(({ agencies }) => agencies)
+    .catch(() => null)

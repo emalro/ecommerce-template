@@ -324,6 +324,11 @@ export default async function initial_data_seed({
         variants: p.sizes.flatMap((size) =>
           p.colors.map((color) => ({
             title: `${size} / ${color}`,
+            // Correo cotiza con las medidas de la variante
+            weight: p.weight,
+            length: p.size[0],
+            height: p.size[1],
+            width: p.size[2],
             sku: `${p.handle}-${size}-${color}`.toUpperCase(),
             options: { Talle: size, Color: color },
             prices: ars(p.price),

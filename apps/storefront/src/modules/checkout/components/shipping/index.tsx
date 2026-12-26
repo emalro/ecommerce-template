@@ -1,6 +1,7 @@
 "use client"
 import { Radio, RadioGroup } from "@headlessui/react"
 import { setShippingMethod } from "@lib/data/cart"
+import BranchSelect from "../branch-select"
 import { calculatePriceForShippingOption } from "@lib/data/fulfillment"
 import { convertToLocale } from "@lib/util/money"
 import { CheckCircleSolid, Loader } from "@medusajs/icons"
@@ -117,9 +118,19 @@ const Shipping: React.FC<ShippingProps> = ({
     router.push(pathname + "?step=payment", { scroll: false })
   }
 
+  const isBranch = (id: string | null) =>
+    (availableShippingMethods?.find((o) => o.id === id) as { data?: { id?: string } } | undefined)
+      ?.data?.id === "correo-sucursal"
+  const chosen = cart.shipping_methods?.at(-1)
+  // a sucursal no se puede seguir hasta que el pedido tenga una elegida
+  const branchMissing =
+    isBranch(shippingMethodId) &&
+    (chosen?.shipping_option_id !== shippingMethodId || !chosen?.data?.agency_code)
+
   const handleSetShippingMethod = async (
     id: string,
-    variant: "shipping" | "pickup"
+    variant: "shipping" | "pickup",
+    data?: Record<string, unknown>
   ) => {
     setError(null)
 
@@ -136,7 +147,13 @@ const Shipping: React.FC<ShippingProps> = ({
       return id
     })
 
-    await setShippingMethod({ cartId: cart.id, shippingMethodId: id })
+    if (isBranch(id) && !data) {
+      // se guarda recién al elegir la sucursal
+      setIsLoading(false)
+      return
+    }
+
+    await setShippingMethod({ cartId: cart.id, shippingMethodId: id, data })
       .catch((err) => {
         setShippingMethodId(currentId)
 
@@ -294,6 +311,19 @@ const Shipping: React.FC<ShippingProps> = ({
                     )
                   })}
                 </RadioGroup>
+                {isBranch(shippingMethodId) && (
+                  <BranchSelect
+                    province={cart.shipping_address?.province ?? ""}
+                    value={
+                      chosen?.shipping_option_id === shippingMethodId
+                        ? String(chosen?.data?.agency_code ?? "")
+                        : ""
+                    }
+                    onSelect={(agency_code) =>
+                      handleSetShippingMethod(shippingMethodId!, "shipping", { agency_code })
+                    }
+                  />
+                )}
               </div>
             </div>
           </div>
@@ -376,7 +406,7 @@ const Shipping: React.FC<ShippingProps> = ({
               className="mt"
               onClick={handleSubmit}
               isLoading={isLoading}
-              disabled={!cart.shipping_methods?.[0]}
+              disabled={!cart.shipping_methods?.[0] || branchMissing}
               data-testid="submit-delivery-option-button"
             >
               Continuar al pago
@@ -392,7 +422,8 @@ const Shipping: React.FC<ShippingProps> = ({
                   Método
                 </Text>
                 <Text className="txt-medium text-ui-fg-subtle">
-                  {cart.shipping_methods!.at(-1)!.name}{" "}
+                  {cart.shipping_methods!.at(-1)!.name}
+                  {chosen?.data?.agency_name ? `: ${chosen.data.agency_name}` : ""}{" "}
                   {convertToLocale({
                     amount: cart.shipping_methods!.at(-1)!.amount!,
                     currency_code: cart?.currency_code,

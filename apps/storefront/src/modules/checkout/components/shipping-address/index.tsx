@@ -1,4 +1,6 @@
+import { PROVINCES, splitStreet } from "@lib/util/address"
 import { HttpTypes } from "@medusajs/types"
+import NativeSelect from "@modules/common/components/native-select"
 import { Container } from "@modules/common/components/ui"
 import Checkbox from "@modules/common/components/checkbox"
 import Input from "@modules/common/components/input"
@@ -21,7 +23,10 @@ const ShippingAddress = ({
   const [formData, setFormData] = useState<Record<string, string>>({
     "shipping_address.first_name": cart?.shipping_address?.first_name || "",
     "shipping_address.last_name": cart?.shipping_address?.last_name || "",
-    "shipping_address.address_1": cart?.shipping_address?.address_1 || "",
+    "shipping_address.street_name": splitStreet(cart?.shipping_address).street,
+    "shipping_address.street_number": splitStreet(cart?.shipping_address).number,
+    "shipping_address.floor": String(cart?.shipping_address?.metadata?.floor ?? ""),
+    "shipping_address.apartment": String(cart?.shipping_address?.metadata?.apartment ?? ""),
     "shipping_address.company": cart?.shipping_address?.company || "",
     "shipping_address.postal_code": cart?.shipping_address?.postal_code || "",
     "shipping_address.city": cart?.shipping_address?.city || "",
@@ -55,7 +60,10 @@ const ShippingAddress = ({
         ...prevState,
         "shipping_address.first_name": address?.first_name || "",
         "shipping_address.last_name": address?.last_name || "",
-        "shipping_address.address_1": address?.address_1 || "",
+        "shipping_address.street_name": splitStreet(address).street,
+        "shipping_address.street_number": splitStreet(address).number,
+        "shipping_address.floor": String(address?.metadata?.floor ?? ""),
+        "shipping_address.apartment": String(address?.metadata?.apartment ?? ""),
         "shipping_address.company": address?.company || "",
         "shipping_address.postal_code": address?.postal_code || "",
         "shipping_address.city": address?.city || "",
@@ -109,9 +117,12 @@ const ShippingAddress = ({
           <AddressSelect
             addresses={customer.addresses}
             addressInput={
-              mapKeys(formData, (_, key) =>
-                key.replace("shipping_address.", "")
-              ) as unknown as HttpTypes.StoreCartAddress
+              {
+                ...mapKeys(formData, (_, key) =>
+                  key.replace("shipping_address.", "")
+                ),
+                address_1: `${formData["shipping_address.street_name"]} ${formData["shipping_address.street_number"]}`,
+              } as unknown as HttpTypes.StoreCartAddress
             }
             onSelect={setFormAddress}
           />
@@ -137,13 +148,39 @@ const ShippingAddress = ({
           data-testid="shipping-last-name-input"
         />
         <Input
-          label="Dirección"
-          name="shipping_address.address_1"
+          label="Calle"
+          name="shipping_address.street_name"
           autoComplete="address-line1"
-          value={formData["shipping_address.address_1"]}
-          onChange={handleChange}
           required
-          data-testid="shipping-address-input"
+          value={formData["shipping_address.street_name"]}
+          onChange={handleChange}
+          data-testid="shipping-street-name-input"
+        />
+        <Input
+          label="Número"
+          name="shipping_address.street_number"
+          required
+          pattern="[0-9]+[A-Za-z]?"
+          title="Solo la altura, por ejemplo 1234."
+          value={formData["shipping_address.street_number"]}
+          onChange={handleChange}
+          data-testid="shipping-street-number-input"
+        />
+        <Input
+          label="Piso"
+          name="shipping_address.floor"
+          maxLength={3}
+          value={formData["shipping_address.floor"]}
+          onChange={handleChange}
+          data-testid="shipping-floor-input"
+        />
+        <Input
+          label="Departamento"
+          name="shipping_address.apartment"
+          maxLength={3}
+          value={formData["shipping_address.apartment"]}
+          onChange={handleChange}
+          data-testid="shipping-apartment-input"
         />
         <Input
           label="Empresa"
@@ -180,14 +217,21 @@ const ShippingAddress = ({
           required
           data-testid="shipping-country-select"
         />
-        <Input
-          label="Provincia"
+        <NativeSelect
           name="shipping_address.province"
           autoComplete="address-level1"
+          placeholder="Provincia"
           value={formData["shipping_address.province"]}
           onChange={handleChange}
-          data-testid="shipping-province-input"
-        />
+          required
+          data-testid="shipping-province-select"
+        >
+          {PROVINCES.map((province) => (
+            <option key={province} value={province}>
+              {province}
+            </option>
+          ))}
+        </NativeSelect>
       </div>
       <div className="my-8">
         <Checkbox
@@ -219,14 +263,13 @@ const ShippingAddress = ({
           data-testid="shipping-phone-input"
         />
         <Input
-          label="DNI"
+          label="DNI (opcional)"
           name="shipping_address.dni"
           inputMode="numeric"
           pattern="[0-9.]{7,10}"
           title="Ingresá el DNI, 7 u 8 números."
           value={formData["shipping_address.dni"]}
           onChange={handleChange}
-          required
           data-testid="shipping-dni-input"
         />
       </div>

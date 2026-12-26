@@ -59,6 +59,17 @@ const mercadoPago = {
   },
 }
 
+// Sin usuario de la API no se registra: la tienda sigue con las tarifas fijas.
+const correo = {
+  resolve: "@medusajs/medusa/fulfillment",
+  options: {
+    providers: [
+      { resolve: "@medusajs/medusa/fulfillment-manual", id: "manual" },
+      { resolve: "./src/modules/correo-argentino", id: "correo" },
+    ],
+  },
+}
+
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
@@ -74,5 +85,6 @@ module.exports = defineConfig({
     { resolve: "./src/modules/withdrawal" },
     notification,
     ...(MERCADOPAGO_ACCESS_TOKEN ? [mercadoPago] : []),
+    ...(process.env.MICORREO_USER ? [correo] : []),
   ],
 })
