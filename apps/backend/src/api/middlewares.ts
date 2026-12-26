@@ -1,4 +1,5 @@
 import {
+  authenticate,
   configureStoreSearch,
   defineMiddlewares,
   validateAndTransformBody,
@@ -17,6 +18,11 @@ const WithdrawalSchema = z.object({
 // the route narrows it to published products in the key's sales channels.
 export default defineMiddlewares({
   routes: [
+    {
+      method: ['POST'],
+      matcher: '/store/customers/me/claim-orders',
+      middlewares: [authenticate('customer', ['session', 'bearer'])],
+    },
     {
       method: ['POST'],
       matcher: '/store/withdrawals',
