@@ -5,12 +5,12 @@ import { useEffect, useState } from "react"
 
 type Shipment = {
   id: string
-  shipped_at: string | null
   canceled_at: string | null
   labels?: { tracking_number: string }[]
 }
 
-// El panel solo pide el número al marcar como enviado; acá se carga o corrige después.
+// El panel solo pide el número al marcar como enviado, y se puede entregar sin ese paso:
+// acá se carga o corrige en cualquier momento.
 const TrackingWidget = ({ data }: DetailWidgetProps<AdminOrder>) => {
   const [shipments, setShipments] = useState<Shipment[]>([])
   const [values, setValues] = useState<Record<string, string>>({})
@@ -23,7 +23,7 @@ const TrackingWidget = ({ data }: DetailWidgetProps<AdminOrder>) => {
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then(({ order }) =>
         setShipments(
-          (order.fulfillments ?? []).filter((f: Shipment) => f.shipped_at && !f.canceled_at)
+          (order.fulfillments ?? []).filter((f: Shipment) => !f.canceled_at)
         )
       )
       .catch(() => toast.error("No se pudo leer el seguimiento"))
