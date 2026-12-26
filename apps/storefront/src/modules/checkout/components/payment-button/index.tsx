@@ -1,11 +1,11 @@
 "use client"
 
-import { isAdyen, isManual, isStripeLike } from "@lib/constants"
+import { isAdyen, isManual, isMercadoPago, isStripeLike } from "@lib/constants"
 import { placeOrder } from "@lib/data/cart"
 import { HttpTypes } from "@medusajs/types"
 import { Button } from "@modules/common/components/ui"
 import { useElements, useStripe } from "@stripe/react-stripe-js"
-import { useParams } from "next/navigation"
+import { useParams, useSearchParams } from "next/navigation"
 import React, { useState } from "react"
 import ErrorMessage from "../error-message"
 import { getPaymentErrorMessage } from "@lib/util/payment-error"
@@ -35,6 +35,14 @@ const PaymentButton: React.FC<PaymentButtonProps> = ({
         <StripePaymentButton
           notReady={notReady}
           cart={cart}
+          data-testid={dataTestId}
+        />
+      )
+    case isMercadoPago(paymentSession?.provider_id):
+      return (
+        <MercadoPagoButton
+          notReady={notReady}
+          url={paymentSession?.data?.approval_url as string | undefined}
           data-testid={dataTestId}
         />
       )
@@ -165,6 +173,45 @@ const StripePaymentButton = ({
       <ErrorMessage
         error={errorMessage}
         data-testid="stripe-payment-error-message"
+      />
+    </>
+  )
+}
+
+// El pedido se crea al volver de Mercado Pago (api/mercadopago-return) o por su webhook.
+const MercadoPagoButton = ({
+  url,
+  notReady,
+  "data-testid": dataTestId,
+}: {
+  url?: string
+  notReady: boolean
+  "data-testid"?: string
+}) => {
+  const [submitting, setSubmitting] = useState(false)
+  const unconfirmed = useSearchParams().get("mp") === "sin_confirmar"
+
+  return (
+    <>
+      <Button
+        disabled={notReady || !url}
+        isLoading={submitting}
+        onClick={() => {
+          setSubmitting(true)
+          window.location.assign(url!)
+        }}
+        size="large"
+        data-testid={dataTestId}
+      >
+        Pagar con Mercado Pago
+      </Button>
+      <ErrorMessage
+        error={
+          unconfirmed
+            ? "No pudimos confirmar el pago. Si ya pagaste, no vuelvas a pagar: el pedido se genera cuando Mercado Pago lo acredite."
+            : null
+        }
+        data-testid="mercadopago-payment-error-message"
       />
     </>
   )
