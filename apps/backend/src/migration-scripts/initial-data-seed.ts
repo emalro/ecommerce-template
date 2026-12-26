@@ -111,6 +111,7 @@ export default async function initial_data_seed({
             ...(demo && {
               store_name: "Nimbo",
               hero_subtitle: "Tienda de demostración",
+              hero_image: "/portada.jpg",
               transfer_alias: "nimbo.demo.alias",
               transfer_cbu: "0000000000000000000000",
               transfer_holder: "Nimbo (tienda de demostración)",
