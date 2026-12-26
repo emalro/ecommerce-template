@@ -70,6 +70,16 @@ export const claimGuestOrders = async (): Promise<{
     }))
 }
 
+export const claimOrder = async (orderId: string, token: string) => {
+  return sdk.client
+    .fetch("/store/order-claims", {
+      method: "POST",
+      body: { order_id: orderId, token },
+    })
+    .then(() => ({ success: true, error: null }))
+    .catch((err) => ({ success: false, error: String(err.message) }))
+}
+
 export const acceptTransferRequest = async (id: string, token: string) => {
   const headers = await getAuthHeaders()
 
