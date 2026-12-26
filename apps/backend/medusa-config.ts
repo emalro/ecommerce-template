@@ -7,7 +7,32 @@ const {
   MERCADOPAGO_WEBHOOK_SECRET,
   MEDUSA_BACKEND_URL = "http://localhost:9000",
   STOREFRONT_URL = "http://localhost:8000",
+  SMTP_URL,
+  EMAIL_FROM,
 } = process.env
+
+// El panel usa el canal "feed"; "email" sale por SMTP, o solo al log si no está configurado.
+const notification = {
+  resolve: "@medusajs/medusa/notification",
+  options: {
+    providers: [
+      {
+        resolve: "@medusajs/medusa/notification-local",
+        id: "local",
+        options: { channels: SMTP_URL ? ["feed"] : ["feed", "email"] },
+      },
+      ...(SMTP_URL
+        ? [
+            {
+              resolve: "./src/modules/smtp",
+              id: "smtp",
+              options: { channels: ["email"], url: SMTP_URL, from: EMAIL_FROM },
+            },
+          ]
+        : []),
+    ],
+  },
+}
 
 // Se registra solo el proveedor: el modulo "conexion" del paquete pasa las llaves por un servidor de terceros.
 const mercadoPago = {
@@ -47,6 +72,7 @@ module.exports = defineConfig({
   },
   modules: [
     { resolve: "./src/modules/withdrawal" },
+    notification,
     ...(MERCADOPAGO_ACCESS_TOKEN ? [mercadoPago] : []),
   ],
 })

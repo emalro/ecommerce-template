@@ -1,0 +1,69 @@
+export const escapeHtml = (value: unknown) =>
+  String(value ?? "").replace(
+    /[&<>"']/g,
+    (c) => `&#${c.charCodeAt(0)};`
+  )
+
+const money = (amount: number, currency: string) =>
+  new Intl.NumberFormat("es-AR", { style: "currency", currency }).format(amount)
+
+export type OrderEmail = {
+  storeName: string
+  displayId: number | string
+  currency: string
+  total: number
+  items: { title: string; variant?: string | null; quantity: number }[]
+  /** Solo para pedidos por transferencia. */
+  transfer?: { alias?: string; cbu?: string; holder?: string }
+}
+
+export function orderEmail(order: OrderEmail) {
+  const items = order.items
+    .map(
+      (i) =>
+        `<li>${i.quantity} x ${escapeHtml(i.title)}${i.variant ? ` (${escapeHtml(i.variant)})` : ""}</li>`
+    )
+    .join("")
+  const rows = [
+    ["Alias", order.transfer?.alias],
+    ["CBU/CVU", order.transfer?.cbu],
+    ["Titular", order.transfer?.holder],
+  ]
+    .filter(([, value]) => value)
+    .map(([label, value]) => `<p>${label}: <strong>${escapeHtml(value)}</strong></p>`)
+    .join("")
+  const transfer = order.transfer
+    ? `<p>Para completar la compra, transferí el total e indicá el pedido #${escapeHtml(order.displayId)}.</p>${rows}`
+    : ""
+
+  return {
+    subject: `${order.storeName}: recibimos tu pedido #${order.displayId}`,
+    html: `<p>¡Gracias por tu compra!</p><p>Pedido #${escapeHtml(order.displayId)}</p><ul>${items}</ul><p>Total: <strong>${money(order.total, order.currency)}</strong></p>${transfer}`,
+  }
+}
+
+// Al comprador no se le repite nada de lo que escribió: el formulario es público
+// y podría usarse para mandar texto ajeno a cualquier dirección.
+export const withdrawalReceipt = (storeName: string, code: string) => ({
+  subject: `${storeName}: solicitud de arrepentimiento ${code}`,
+  html: `<p>Recibimos tu solicitud de arrepentimiento.</p><p>Tu código es <strong>${escapeHtml(code)}</strong>.</p>`,
+})
+
+export const withdrawalNotice = (request: {
+  code: string
+  name: string
+  email: string
+  order_number: string
+  message?: string | null
+}) => ({
+  subject: `Arrepentimiento ${request.code}: respondé dentro de las 24 horas`,
+  html: [
+    ["Código", request.code],
+    ["Pedido", request.order_number],
+    ["Nombre", request.name],
+    ["Email", request.email],
+    ["Comentario", request.message],
+  ]
+    .map(([label, value]) => `<p>${label}: ${escapeHtml(value)}</p>`)
+    .join(""),
+})

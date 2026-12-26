@@ -2,8 +2,10 @@ import {
   createStep,
   createWorkflow,
   StepResponse,
+  transform,
   WorkflowResponse,
 } from "@medusajs/framework/workflows-sdk"
+import { emitEventStep } from "@medusajs/medusa/core-flows"
 import { randomBytes } from "node:crypto"
 import { WITHDRAWAL_MODULE } from "../modules/withdrawal"
 import WithdrawalModuleService from "../modules/withdrawal/service"
@@ -36,5 +38,10 @@ const createWithdrawalRequestStep = createStep(
 
 export const createWithdrawalRequestWorkflow = createWorkflow(
   "create-withdrawal-request",
-  (input: WithdrawalInput) => new WorkflowResponse(createWithdrawalRequestStep(input))
+  (input: WithdrawalInput) => {
+    const request = createWithdrawalRequestStep(input)
+    const data = transform({ request }, ({ request }) => ({ id: request.id }))
+    emitEventStep({ eventName: "withdrawal.created", data })
+    return new WorkflowResponse(request)
+  }
 )
