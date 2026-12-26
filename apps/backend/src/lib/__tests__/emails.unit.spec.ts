@@ -1,5 +1,5 @@
 /// <reference types="jest" />
-import { orderEmail, transferEmail, withdrawalNotice, withdrawalReceipt } from "../emails"
+import { orderEmail, transferEmail, shippedEmail, withdrawalNotice, withdrawalReceipt } from "../emails"
 
 test("el texto del cliente no entra como HTML", () => {
   const { html } = withdrawalNotice({
@@ -24,4 +24,14 @@ test("el email de vinculación lleva el enlace y la advertencia", () => {
   const { html } = transferEmail("T", 1, "http://tienda/ar/order/o/transfer/t")
   expect(html).toContain('href="http://tienda/ar/order/o/transfer/t"')
   expect(html).toContain("solo si fuiste vos")
+})
+
+test("el email de envío solo enlaza URLs http", () => {
+  const { html } = shippedEmail("T", 1, [
+    { tracking_number: "AB1", tracking_url: "javascript:alert(1)" },
+    { tracking_number: "CD2", tracking_url: "https://correo/CD2" },
+  ])
+  expect(html).toContain("<strong>AB1</strong>")
+  expect(html).not.toContain("javascript:")
+  expect(html).toContain('href="https://correo/CD2"')
 })

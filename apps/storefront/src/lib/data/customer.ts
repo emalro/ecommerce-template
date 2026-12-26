@@ -379,3 +379,30 @@ export const updateCustomerAddress = async (
       return { success: false, error: err.toString() }
     })
 }
+
+export async function requestPasswordReset(_state: unknown, formData: FormData) {
+  return sdk.auth
+    .resetPassword("customer", "emailpass", {
+      identifier: (formData.get("email") as string).trim().toLowerCase(),
+    })
+    .then(() => ({ success: true, error: null }))
+    .catch(() => ({ success: false, error: "No pudimos enviarlo. Probá de nuevo." }))
+}
+
+export async function updatePassword(
+  token: string,
+  _state: unknown,
+  formData: FormData
+) {
+  const password = formData.get("password") as string
+  if (password.length < 8) {
+    return { success: false, error: "Usá al menos 8 caracteres." }
+  }
+  return sdk.auth
+    .updateProvider("customer", "emailpass", { password }, token)
+    .then(() => ({ success: true, error: null }))
+    .catch(() => ({
+      success: false,
+      error: "El enlace venció o ya se usó. Pedí uno nuevo.",
+    }))
+}

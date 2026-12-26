@@ -72,3 +72,30 @@ export const transferEmail = (storeName: string, displayId: number | string, lin
   subject: `${storeName}: vincular el pedido #${displayId} a tu cuenta`,
   html: `<p>Alguien pidió vincular el pedido #${escapeHtml(displayId)} a una cuenta con este email.</p><p><a href="${escapeHtml(link)}">Revisar la solicitud</a></p><p>Aceptala solo si fuiste vos. Si no, ignorá este correo.</p>`,
 })
+
+export const shippedEmail = (
+  storeName: string,
+  displayId: number | string,
+  labels: { tracking_number?: string | null; tracking_url?: string | null }[]
+) => {
+  const tracking = labels
+    .filter((l) => l.tracking_number)
+    .map((l) => {
+      const number = escapeHtml(l.tracking_number)
+      // el panel guarda "#" cuando no hay URL; solo se enlaza http(s)
+      return /^https?:\/\//.test(l.tracking_url ?? "")
+        ? `<p>Seguimiento: <a href="${escapeHtml(l.tracking_url)}">${number}</a></p>`
+        : `<p>Seguimiento: <strong>${number}</strong></p>`
+    })
+    .join("")
+
+  return {
+    subject: `${storeName}: tu pedido #${displayId} está en camino`,
+    html: `<p>Despachamos tu pedido #${escapeHtml(displayId)}.</p>${tracking}`,
+  }
+}
+
+export const passwordResetEmail = (storeName: string, link: string) => ({
+  subject: `${storeName}: cambiar tu contraseña`,
+  html: `<p>Pediste cambiar tu contraseña.</p><p><a href="${escapeHtml(link)}">Elegir una contraseña nueva</a></p><p>El enlace vence en poco tiempo. Si no fuiste vos, ignorá este correo.</p>`,
+})

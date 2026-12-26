@@ -10,7 +10,7 @@ export const retrieveOrder = async (id: string) => {
     ...(await getAuthHeaders()),
   }
 
-  return sdk.client
+  const order = await sdk.client
     .fetch<HttpTypes.StoreOrderResponse>(`/store/orders/${id}`, {
       method: "GET",
       query: {
@@ -23,6 +23,16 @@ export const retrieveOrder = async (id: string) => {
     })
     .then(({ order }) => order)
     .catch((err) => medusaError(err))
+
+  const tracking = await sdk.client
+    .fetch<{ tracking: { number: string; url?: string }[] }>(
+      `/store/orders/${id}/tracking`,
+      { headers, cache: "no-store" }
+    )
+    .then((res) => res.tracking)
+    .catch(() => [])
+
+  return { ...order, tracking }
 }
 
 export const listOrders = async (

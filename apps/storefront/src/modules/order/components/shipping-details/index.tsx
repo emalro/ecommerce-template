@@ -9,6 +9,10 @@ type ShippingDetailsProps = {
 }
 
 const ShippingDetails = ({ order }: ShippingDetailsProps) => {
+  const { tracking = [] } = order as {
+    tracking?: { number: string; url?: string }[]
+  }
+
   return (
     <div>
       <Heading level="h2" className="flex flex-row text-3xl-regular my-6">
@@ -65,6 +69,24 @@ const ShippingDetails = ({ order }: ShippingDetailsProps) => {
           </Text>
         </div>
       </div>
+      {tracking.length > 0 && (
+        <div className="mt-4" data-testid="shipping-tracking">
+          <Text className="txt-medium-plus text-ui-fg-base mb-1">
+            Número de seguimiento
+          </Text>
+          {tracking.map((t) => (
+            <Text key={t.number} className="txt-medium text-ui-fg-subtle">
+              {/^https?:\/\//.test(t.url ?? "") ? (
+                <a href={t.url} target="_blank" rel="noreferrer" className="underline">
+                  {t.number}
+                </a>
+              ) : (
+                t.number
+              )}
+            </Text>
+          ))}
+        </div>
+      )}
       <Divider className="mt-8" />
     </div>
   )
