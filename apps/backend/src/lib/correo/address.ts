@@ -44,3 +44,9 @@ export function streetParts(address: Address) {
   const match = (address.address_1 ?? "").trim().match(/^(.*\S)\s+(\d+\w?)$/)
   return match ? { streetName: match[1], streetNumber: match[2] } : undefined
 }
+
+// MiCorreo usa los 4 números; aceptamos también la letra y el CPA completo (S2000ABC).
+export function postalCode(value?: string | null) {
+  const text = (value ?? "").trim()
+  return text.match(/^[a-z]?\s*(\d{4})\s*(?:[a-z]{3})?$/i)?.[1] ?? text
+}

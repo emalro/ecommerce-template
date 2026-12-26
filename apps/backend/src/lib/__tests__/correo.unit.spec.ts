@@ -1,4 +1,4 @@
-import { provinceCode, streetParts } from "../correo/address"
+import { postalCode, provinceCode, streetParts } from "../correo/address"
 import { itemBoxes } from "../correo/client"
 import CorreoArgentinoService from "../../modules/correo-argentino/service"
 
@@ -10,6 +10,13 @@ test("separa calle y número, y usa el código de provincia", () => {
   expect(streetParts({ address_1: "Sin número" })).toBeUndefined()
   expect(provinceCode("Córdoba")).toBe("X")
   expect(provinceCode("cualquiera")).toBeUndefined()
+})
+
+test("deja el código postal en 4 números", () => {
+  for (const value of ["2000", "S2000", "s2000abc", " S 2000 "]) {
+    expect(postalCode(value)).toBe("2000")
+  }
+  expect(postalCode("12345")).toBe("12345")
 })
 
 test("usa las medidas de la variante y completa las que faltan", () => {
