@@ -1,3 +1,4 @@
+import { sdk } from "@lib/config"
 import { getProductPrice } from "@lib/util/get-product-price"
 import { listProducts } from "./products"
 
@@ -11,4 +12,15 @@ export const listOffers = async (regionId: string) => {
     .filter(({ price }) => price?.price_type === "sale")
     .sort((a, b) => Number(b.price!.percentage_diff) - Number(a.price!.percentage_diff))
     .map(({ product }) => product)
+}
+
+/** Listas de precios que vencen en las próximas 24 horas: id -> vencimiento. */
+export const listDailyOffers = async () => {
+  const { price_lists } = await sdk.client
+    .fetch<{ price_lists: { id: string; ends_at: string }[] }>("/store/daily-offers", {
+      next: { revalidate: 60 },
+    })
+    .catch(() => ({ price_lists: [] }))
+
+  return new Map(price_lists.map((list) => [list.id, list.ends_at]))
 }
