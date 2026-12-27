@@ -34,7 +34,7 @@ const LineItemPrice = ({
                 currency_code: currencyCode,
               })}
             </span>
-            <span className="rounded-soft bg-[#0a6b39] px-1 font-bold text-[#ffffff]">
+            <span className="whitespace-nowrap rounded-soft bg-[#0a6b39] px-1 font-bold text-[#ffffff]">
               {getPercentageDiff(originalPrice, currentPrice)}% OFF
             </span>
           </p>
