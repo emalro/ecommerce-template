@@ -1,9 +1,9 @@
 "use client"
 
 import { retrieveCustomer, signout } from "@lib/data/customer"
-import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react"
 import { ChevronDownMini, MapPin, User } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
+import HoverMenu from "@modules/layout/components/hover-menu"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { useParams, usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -15,7 +15,7 @@ const ACCOUNT_LINKS = [
 ]
 
 const trigger = "flex h-11 min-w-11 items-center justify-center gap-x-2 text-ui-fg-base"
-const item = "block w-full px-4 py-2 text-left data-[focus]:bg-photo"
+const item = "block w-full px-4 py-2 text-left hover:bg-photo focus-visible:bg-photo"
 
 /** La dirección principal, si tiene alguna cargada, y el acceso a la cuenta. */
 const AccountLink = ({
@@ -56,25 +56,32 @@ const AccountLink = ({
         </LocalizedClientLink>
       )}
       {customer ? (
-        <Menu as="div" className="relative">
-          <MenuButton
-            className={trigger}
-            aria-label="Mi cuenta"
-            data-testid="nav-account-link"
-          >
-            <User className="h-5 w-5" />
-            <span className="hidden small:inline">{customer.first_name || "Mi cuenta"}</span>
-            <ChevronDownMini className="hidden small:block" />
-          </MenuButton>
-          <MenuItems className="absolute right-0 top-full z-50 w-48 rounded-base border border-ui-border-base bg-card py-1 text-ui-fg-base shadow-elevation-flyout focus:outline-none">
+        <HoverMenu
+          className="relative"
+          openOnFocus
+          trigger={(open) => (
+            <LocalizedClientLink
+              href="/account"
+              className={trigger}
+              aria-label="Mi cuenta"
+              aria-expanded={open}
+              data-testid="nav-account-link"
+            >
+              <User className="h-5 w-5" />
+              <span className="hidden small:inline">{customer.first_name || "Mi cuenta"}</span>
+              <ChevronDownMini className="hidden small:block" />
+            </LocalizedClientLink>
+          )}
+        >
+          <ul className="absolute right-0 top-full z-50 w-48 rounded-base border border-ui-border-base bg-card py-1 text-ui-fg-base shadow-elevation-flyout">
             {ACCOUNT_LINKS.map(([label, href]) => (
-              <MenuItem key={href}>
+              <li key={href}>
                 <LocalizedClientLink href={href} className={item}>
                   {label}
                 </LocalizedClientLink>
-              </MenuItem>
+              </li>
             ))}
-            <MenuItem>
+            <li>
               <button
                 type="button"
                 className={`${item} border-t border-ui-border-base`}
@@ -83,9 +90,9 @@ const AccountLink = ({
               >
                 Cerrar sesión
               </button>
-            </MenuItem>
-          </MenuItems>
-        </Menu>
+            </li>
+          </ul>
+        </HoverMenu>
       ) : (
         <LocalizedClientLink
           href="/account"

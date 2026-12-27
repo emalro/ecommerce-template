@@ -1,37 +1,48 @@
 type Totals = {
   total?: number | null
   tax_total?: number | null
-  item_subtotal?: number | null
   shipping_total?: number | null
-  shipping_tax_total?: number | null
-  discount_total?: number | null
-  items?: { quantity: number; unit_price: number; compare_at_unit_price?: number | null }[] | null
+  original_shipping_total?: number | null
+  items?:
+    | {
+        quantity: number
+        unit_price: number
+        compare_at_unit_price?: number | null
+        original_total?: number | null
+      }[]
+    | null
 }
 
 /**
- * Desglose que siempre cierra: productos + envío - descuento = subtotal sin
- * impuestos, y subtotal + impuestos = total.
+ * Desglose con impuestos que siempre cierra: productos (a precio de lista)
+ * - ofertas + envío - cupones = total = subtotal sin impuestos + impuestos.
  */
 export const breakdown = (totals: Totals) => {
   const total = totals.total ?? 0
   const tax = totals.tax_total ?? 0
-  const products = totals.item_subtotal ?? 0
-  // Envío ya con sus descuentos, sin impuestos.
-  const shipping = (totals.shipping_total ?? 0) - (totals.shipping_tax_total ?? 0)
-  const subtotal = total - tax
-  const discount = products + shipping - subtotal
-  const offers = (totals.items ?? []).reduce(
+  const items = totals.items ?? []
+  const current = items.reduce(
+    (sum, i) => sum + (i.original_total ?? i.unit_price * i.quantity),
+    0
+  )
+  const offers = items.reduce(
     (sum, i) => sum + Math.max((i.compare_at_unit_price ?? i.unit_price) - i.unit_price, 0) * i.quantity,
     0
   )
+  const shipping = totals.shipping_total ?? 0
+  const originalShipping = Math.max(totals.original_shipping_total ?? 0, shipping)
+  const rest = current + shipping - total
+  const coupons = rest > 0.005 ? rest : 0
 
   return {
-    products,
+    products: current + offers,
+    offers,
+    coupons,
     shipping,
-    discount: discount > 0.005 ? discount : 0,
-    subtotal,
+    originalShipping,
+    subtotal: total - tax,
     tax,
     total,
-    savings: offers + (totals.discount_total ?? 0),
+    savings: offers + coupons + originalShipping - shipping,
   }
 }

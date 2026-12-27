@@ -133,7 +133,7 @@ const Item = ({ item, type = "full", currencyCode }: ItemProps) => {
             <Text className="text-ui-fg-muted">{item.quantity}x </Text>
             <LineItemUnitPrice item={item} style="tight" currencyCode={currencyCode} />
           </span>
-          <LineItemPrice item={item} style="tight" currencyCode={currencyCode} />
+          <LineItemPrice item={item} currencyCode={currencyCode} />
         </span>
       </Table.Cell>
     </Table.Row>
