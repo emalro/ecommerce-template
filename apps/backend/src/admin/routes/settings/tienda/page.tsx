@@ -1,5 +1,5 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
-import { Button, Checkbox, Container, Heading, Input, Label, Text, toast } from "@medusajs/ui"
+import { Button, Checkbox, Container, Heading, Input, Label, Text, Textarea, toast } from "@medusajs/ui"
 import { FormEvent, useEffect, useState } from "react"
 import { Field, SECTIONS, validateStore } from "../../../../lib/store-form"
 
@@ -70,6 +70,25 @@ const StoreSettingsPage = () => {
       )
     }
     const note = errors[key] || hint
+    if (kind === "textarea") {
+      return (
+        <div key={key} className="flex flex-col gap-1 md:col-span-2">
+          <Label htmlFor={key} size="small">
+            {label}
+          </Label>
+          <Textarea
+            id={key}
+            rows={5}
+            value={values[key] ?? ""}
+            aria-describedby={`${key}-note`}
+            onChange={(e) => set(key, e.target.value)}
+          />
+          <Text id={`${key}-note`} size="small" className="text-ui-fg-subtle">
+            {hint}
+          </Text>
+        </div>
+      )
+    }
     return (
       <div key={key} className="flex flex-col gap-1">
         <Label htmlFor={key} size="small">

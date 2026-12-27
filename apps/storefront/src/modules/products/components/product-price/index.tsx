@@ -1,12 +1,16 @@
+import { Perks } from "@lib/util/perks"
+import PricePerks from "../price-perks"
 import { getProductPrice } from "@lib/util/get-product-price"
 import { HttpTypes } from "@medusajs/types"
 
 export default function ProductPrice({
   product,
   variant,
+  perks,
 }: {
   product: HttpTypes.StoreProduct
   variant?: HttpTypes.StoreProductVariant
+  perks?: Perks
 }) {
   const { cheapestPrice, variantPrice } = getProductPrice({
     product,
@@ -44,6 +48,13 @@ export default function ProductPrice({
           {selectedPrice.calculated_price}
         </span>
       </span>
+      {perks && (
+        <PricePerks
+          price={selectedPrice.calculated_price_number}
+          currency={selectedPrice.currency_code}
+          perks={perks}
+        />
+      )}
     </div>
   )
 }

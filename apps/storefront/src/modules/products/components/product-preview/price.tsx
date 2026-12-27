@@ -1,9 +1,13 @@
+import { getStoreConfig } from "@lib/data/store"
 import { VariantPrice } from "types/global"
+import PricePerks from "../price-perks"
 
 export default async function PreviewPrice({ price }: { price: VariantPrice }) {
   if (!price) {
     return null
   }
+
+  const perks = await getStoreConfig()
 
   return (
     <>
@@ -20,6 +24,11 @@ export default async function PreviewPrice({ price }: { price: VariantPrice }) {
       <span className="text-[22px] leading-7 text-ui-fg-base" data-testid="price">
         {price.calculated_price}
       </span>
+      <PricePerks
+        price={price.calculated_price_number}
+        currency={price.currency_code}
+        perks={perks}
+      />
     </>
   )
 }

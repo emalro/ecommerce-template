@@ -1,11 +1,15 @@
 import { ExecArgs } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
 import { createPriceListsWorkflow } from "@medusajs/medusa/core-flows"
+import { syncFreeShipping } from "../lib/free-shipping"
 
 const TITLE = "Ofertas de demostración"
 const OFF: Record<string, number> = { "buzo-canguro": 30, "remera-basica": 25, "pantalon-jogger": 20, "gorra-clasica": 15 }
 
 const BANNERS = {
+  free_shipping_from: "40000",
+  installments_interest_free: "3",
+  size_guide: "Talle,Ancho (cm),Largo (cm)\nS,50,66\nM,53,69\nL,56,72\nXL,59,75",
   banner_2_title: "Semana del buzo",
   banner_2_text: "Descuentos en productos seleccionados",
   banner_2_link: "/offers",
@@ -28,6 +32,8 @@ export default async function demoShowcase({ container }: Pick<ExecArgs, "contai
     // Lo que el dueño ya cargó no se pisa.
     await regions.updateRegions(region.id, { metadata: { ...BANNERS, ...region.metadata } })
   }
+
+  await syncFreeShipping(container)
 
   const existing = await pricing.listPriceLists({}, { take: 100 })
   if (existing.some((list) => list.title === TITLE)) {

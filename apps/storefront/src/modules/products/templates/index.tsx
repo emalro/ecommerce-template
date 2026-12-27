@@ -7,6 +7,7 @@ import ProductTabs from "@modules/products/components/product-tabs"
 import RelatedProducts from "@modules/products/components/related-products"
 import ProductInfo from "@modules/products/templates/product-info"
 import SkeletonRelatedProducts from "@modules/skeletons/templates/skeleton-related-products"
+import { getStoreConfig } from "@lib/data/store"
 import { notFound } from "next/navigation"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -17,16 +18,18 @@ type ProductTemplateProps = {
   countryCode: string
 }
 
-const ProductTemplate: React.FC<ProductTemplateProps> = ({
+const ProductTemplate = async ({
   product,
   region,
   countryCode,
-}) => {
+}: ProductTemplateProps) => {
   if (!product || !product.id) {
     return notFound()
   }
 
   const category = product.categories?.[0]
+  const { installments, freeShippingFrom, sizeGuide } = await getStoreConfig()
+  const hasSizes = product.options?.some((o) => o.title === "Talle" && (o.values?.length ?? 0) > 1)
 
   return (
     <>
@@ -45,13 +48,17 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
           {product.title}
         </nav>
         <div className="flex flex-col gap-6 rounded-large border border-ui-border-base bg-card p-4 small:p-6">
-          <div className="grid gap-8 small:grid-cols-[minmax(0,1fr)_380px] small:items-start">
+          <div className="grid grid-cols-1 gap-8 small:grid-cols-[minmax(0,1fr)_380px] small:items-start">
             <VariantImageGallery product={product} />
             <div className="flex flex-col gap-y-5">
               <ProductInfo product={product} />
               <ProductOnboardingCta />
               <div className="rounded-large border border-ui-border-base p-4">
-                <ProductActions product={product} region={region} />
+                <ProductActions
+                  product={product}
+                  region={region}
+                  perks={{ installments, freeShippingFrom }}
+                />
               </div>
             </div>
           </div>
@@ -66,6 +73,35 @@ const ProductTemplate: React.FC<ProductTemplateProps> = ({
                   {product.description}
                 </p>
               </>
+            )}
+            {hasSizes && sizeGuide.length > 1 && (
+              <details className="mb-4" data-testid="size-guide">
+                <summary className="cursor-pointer py-2 font-semibold">Guía de talles</summary>
+                <div className="overflow-x-auto">
+                  <table className="text-left txt-medium">
+                    <thead>
+                      <tr>
+                        {sizeGuide[0].map((cell, i) => (
+                          <th key={i} scope="col" className="border-b border-ui-border-base py-2 pr-8">
+                            {cell}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sizeGuide.slice(1).map((row, i) => (
+                        <tr key={i}>
+                          {row.map((cell, j) => (
+                            <td key={j} className="border-b border-ui-border-base py-2 pr-8">
+                              {cell}
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
             )}
             <ProductTabs product={product} />
           </div>

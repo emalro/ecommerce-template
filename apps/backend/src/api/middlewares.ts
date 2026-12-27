@@ -14,6 +14,10 @@ const TrackingSchema = z.object({
   tracking_number: text(100),
 })
 const CorreoImportSchema = z.object({ order_ids: z.array(z.string().min(1)).min(1).max(100) })
+const QuoteSchema = z.object({
+  postal_code: z.string().trim().regex(/^([A-Za-z]?\d{4}|[A-Za-z]\d{4}[A-Za-z]{3})$/),
+  variant_id: text(100),
+})
 const WithdrawalSchema = z.object({
   name: text(100),
   email: z.string().trim().email().max(200),
@@ -56,6 +60,12 @@ export default defineMiddlewares({
         validateAndTransformBody(WithdrawalSchema),
         rateLimit(5, 60, (req) => (req.validatedBody as { email: string }).email),
       ],
+    },
+    // Cada consulta le pega a la API de Correo.
+    {
+      method: ['POST'],
+      matcher: '/store/shipping-quote',
+      middlewares: [validateAndTransformBody(QuoteSchema), rateLimit(20, 10, (req) => req.ip)],
     },
     {
       method: ['POST'],

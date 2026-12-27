@@ -5,6 +5,8 @@ import { useIntersection } from "@lib/hooks/use-in-view"
 import { notifyCartUpdated } from "@lib/util/cart-events"
 import { isVariantInStock } from "@lib/util/inventory"
 import { HttpTypes } from "@medusajs/types"
+import { hasFreeShipping, Perks } from "@lib/util/perks"
+import ShippingQuoteForm from "../shipping-quote"
 import { Button } from "@modules/common/components/ui"
 import Divider from "@modules/common/components/divider"
 import OptionSelect from "@modules/products/components/product-actions/option-select"
@@ -16,6 +18,7 @@ import MobileActions from "./mobile-actions"
 import { useRouter } from "next/navigation"
 
 type ProductActionsProps = {
+  perks?: Perks
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
   disabled?: boolean
@@ -34,6 +37,7 @@ const getDefaultVariant = (product: HttpTypes.StoreProduct) =>
   product.variants?.find(isVariantInStock) ?? product.variants?.[0]
 
 export default function ProductActions({
+  perks,
   product,
   disabled,
 }: ProductActionsProps) {
@@ -156,7 +160,7 @@ export default function ProductActions({
             value={isValidVariant ? selectedVariant?.id ?? "" : ""}
           />
           <input type="hidden" name="quantity" value="1" />
-          <ProductPrice product={product} variant={selectedVariant} />
+          <ProductPrice product={product} variant={selectedVariant} perks={perks} />
 
           <div>
             {(product.variants?.length ?? 0) > 1 && (
@@ -186,7 +190,13 @@ export default function ProductActions({
               className="text-small-regular text-ui-fg-subtle"
               data-testid="product-availability"
             >
-              {inStock ? "Hay stock" : "Sin stock"}
+              {!inStock
+                ? "Sin stock"
+                : selectedVariant.manage_inventory &&
+                    !selectedVariant.allow_backorder &&
+                    (selectedVariant.inventory_quantity ?? 0) <= 10
+                  ? `Quedan ${selectedVariant.inventory_quantity} unidades`
+                  : "Stock disponible"}
             </p>
           )}
 
@@ -211,6 +221,17 @@ export default function ProductActions({
               : "Agregar al carrito"}
           </Button>
         </form>
+        <ShippingQuoteForm
+          key={selectedVariant?.id}
+          variantId={selectedVariant?.id ?? product.variants?.[0]?.id}
+          free={
+            !!perks &&
+            hasFreeShipping(
+              (selectedVariant ?? product.variants?.[0])?.calculated_price?.calculated_amount ?? 0,
+              perks
+            )
+          }
+        />
         <MobileActions
           product={product}
           variant={selectedVariant}

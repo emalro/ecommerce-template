@@ -57,6 +57,8 @@ Panel, **Pendientes**: cobros por confirmar, pedidos por preparar y despachar, e
 - Las ofertas salen de las listas de precios de tipo oferta (panel, **Listas de precios**). La "Oferta del día" es la de mayor descuento.
 - La foto de cada categoría es la de su primer producto.
 - El modo oscuro sigue al dispositivo y se puede cambiar desde el encabezado.
+- En **Tienda online > Ventas**: envío gratis desde un monto (crea la promoción automática `ENVIO-GRATIS`, que descuenta el envío al comprar), cuotas sin interés (solo informativas: activarlas también en Mercado Pago) y guía de talles.
+- El cálculo de envío del producto usa MiCorreo; sin conectar, muestra el costo informado en Tienda online.
 - Campañas y ofertas de ejemplo en una base ya creada: `cd apps/backend && npx medusa exec ./src/scripts/demo-showcase.ts`
 
 ## Qué se configura y dónde
