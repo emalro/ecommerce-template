@@ -9,6 +9,25 @@ import React, { useEffect, useMemo, useState } from "react"
 import AddressSelect from "../address-select"
 import CountrySelect from "../country-select"
 
+const addressFields = (
+  address?: HttpTypes.StoreCartAddress | null,
+  dni = ""
+) => ({
+  "shipping_address.first_name": address?.first_name || "",
+  "shipping_address.last_name": address?.last_name || "",
+  "shipping_address.street_name": splitStreet(address).street,
+  "shipping_address.street_number": splitStreet(address).number,
+  "shipping_address.floor": String(address?.metadata?.floor ?? ""),
+  "shipping_address.apartment": String(address?.metadata?.apartment ?? ""),
+  "shipping_address.company": address?.company || "",
+  "shipping_address.postal_code": address?.postal_code || "",
+  "shipping_address.city": address?.city || "",
+  "shipping_address.country_code": address?.country_code || "",
+  "shipping_address.province": address?.province || "",
+  "shipping_address.phone": address?.phone || "",
+  "shipping_address.dni": String(address?.metadata?.dni ?? dni),
+})
+
 const ShippingAddress = ({
   customer,
   cart,
@@ -20,23 +39,6 @@ const ShippingAddress = ({
   checked: boolean
   onChange: () => void
 }) => {
-  const [formData, setFormData] = useState<Record<string, string>>({
-    "shipping_address.first_name": cart?.shipping_address?.first_name || "",
-    "shipping_address.last_name": cart?.shipping_address?.last_name || "",
-    "shipping_address.street_name": splitStreet(cart?.shipping_address).street,
-    "shipping_address.street_number": splitStreet(cart?.shipping_address).number,
-    "shipping_address.floor": String(cart?.shipping_address?.metadata?.floor ?? ""),
-    "shipping_address.apartment": String(cart?.shipping_address?.metadata?.apartment ?? ""),
-    "shipping_address.company": cart?.shipping_address?.company || "",
-    "shipping_address.postal_code": cart?.shipping_address?.postal_code || "",
-    "shipping_address.city": cart?.shipping_address?.city || "",
-    "shipping_address.country_code": cart?.shipping_address?.country_code || "",
-    "shipping_address.province": cart?.shipping_address?.province || "",
-    "shipping_address.phone": cart?.shipping_address?.phone || "",
-    "shipping_address.dni": String(cart?.shipping_address?.metadata?.dni ?? ""),
-    email: cart?.email || "",
-  })
-
   const countriesInRegion = useMemo(
     () => cart?.region?.countries?.map((c) => c.iso_2),
     [cart?.region]
@@ -51,6 +53,21 @@ const ShippingAddress = ({
     [customer?.addresses, countriesInRegion]
   )
 
+  // Con sesión iniciada y un carrito sin dirección, arranca con la principal.
+  const [formData, setFormData] = useState<Record<string, string>>(() => {
+    const main =
+      addressesInRegion?.find((a) => a.is_default_shipping) ??
+      addressesInRegion?.[0]
+    const address = cart?.shipping_address?.address_1
+      ? cart.shipping_address
+      : ((main as HttpTypes.StoreCartAddress | undefined) ?? cart?.shipping_address)
+
+    return {
+      ...addressFields(address),
+      email: cart?.email || customer?.email || "",
+    }
+  })
+
   const setFormAddress = (
     address?: HttpTypes.StoreCartAddress,
     email?: string
@@ -58,22 +75,8 @@ const ShippingAddress = ({
     if (address) {
       setFormData((prevState: Record<string, string>) => ({
         ...prevState,
-        "shipping_address.first_name": address?.first_name || "",
-        "shipping_address.last_name": address?.last_name || "",
-        "shipping_address.street_name": splitStreet(address).street,
-        "shipping_address.street_number": splitStreet(address).number,
-        "shipping_address.floor": String(address?.metadata?.floor ?? ""),
-        "shipping_address.apartment": String(address?.metadata?.apartment ?? ""),
-        "shipping_address.company": address?.company || "",
-        "shipping_address.postal_code": address?.postal_code || "",
-        "shipping_address.city": address?.city || "",
-        "shipping_address.country_code": address?.country_code || "",
-        "shipping_address.province": address?.province || "",
-        "shipping_address.phone": address?.phone || "",
         // las direcciones guardadas no traen DNI: no pisar el que ya se escribió
-        "shipping_address.dni": String(
-          address?.metadata?.dni ?? prevState["shipping_address.dni"]
-        ),
+        ...addressFields(address, prevState["shipping_address.dni"]),
       }))
     }
 
@@ -87,7 +90,7 @@ const ShippingAddress = ({
 
   useEffect(() => {
     // Ensure cart is not null and has a shipping_address before setting form data
-    if (cart && cart.shipping_address) {
+    if (cart?.shipping_address?.address_1) {
       setFormAddress(cart?.shipping_address, cart?.email)
     }
 
