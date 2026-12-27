@@ -5,27 +5,32 @@ import { useEffect, useRef } from "react"
 import { useHits, useInstantSearch } from "react-instantsearch"
 
 import useSearchSettled from "@lib/hooks/use-search-settled"
-import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { Text } from "@modules/common/components/ui"
-import Thumbnail from "@modules/products/components/thumbnail"
+import { indexedCurrency, priceAttribute, PriceField } from "@lib/search-client"
+import { Perks } from "@lib/util/perks"
+import ProductCard from "@modules/products/components/product-card"
 import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
 import SearchPagination from "./pagination"
-import HitPrice, { HitPricing } from "./price"
 
 type ProductHit = Hit<
   {
     title: string | null
     handle: string | null
     thumbnail: string | null
+    brand?: string | null
   } & HitPricing
 >
+
+/** The per-currency price fields a hit may carry, e.g. `min_price_eur`. */
+type HitPricing = Record<string, unknown>
 
 type StoreHitsProps = {
   hitsPerPage: number
   currencyCode: string
+  perks: Perks
 }
 
-const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
+const StoreHits = ({ hitsPerPage, currencyCode, perks }: StoreHitsProps) => {
   const { items } = useHits<ProductHit>()
   const { status, error, indexUiState } = useInstantSearch()
   const { isSearching, hasNoResultsYet } = useSearchSettled()
@@ -73,32 +78,30 @@ const StoreHits = ({ hitsPerPage, currencyCode }: StoreHitsProps) => {
         </Text>
       ) : (
         <ul
-          className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-x-1 gap-y-8"
+          className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-3"
           data-testid="products-list"
         >
-          {items.map((hit) =>
-            hit.handle ? (
+          {items.map((hit) => {
+            if (!hit.handle) return null
+            const amount = (attribute: PriceField) => {
+              const value = (hit as HitPricing)[priceAttribute(attribute, currencyCode)]
+              return typeof value === "number" ? value : null
+            }
+            return (
               <li key={hit.objectID}>
-                <LocalizedClientLink
-                  href={`/products/${hit.handle}`}
-                  className="group"
-                >
-                  <div data-testid="product-wrapper">
-                    <Thumbnail thumbnail={hit.thumbnail} size="full" />
-                    <div className="flex flex-col-reverse txt-compact-medium mt-3 gap-1">
-                      <Text
-                        className="text-ui-fg-subtle"
-                        data-testid="product-title"
-                      >
-                        {hit.title}
-                      </Text>
-                      <HitPrice hit={hit} currencyCode={currencyCode} />
-                    </div>
-                  </div>
-                </LocalizedClientLink>
+                <ProductCard
+                  handle={hit.handle}
+                  title={hit.title ?? ""}
+                  brand={hit.brand}
+                  thumbnail={hit.thumbnail}
+                  price={amount("min_price")}
+                  original={amount("original_price")}
+                  currency={indexedCurrency(currencyCode)}
+                  perks={perks}
+                />
               </li>
-            ) : null
-          )}
+            )
+          })}
         </ul>
       )}
       <SearchPagination />

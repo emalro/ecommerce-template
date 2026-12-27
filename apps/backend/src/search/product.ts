@@ -20,6 +20,7 @@ const PRODUCT_GRAPH_FIELDS = [
   "created_at",
   "sales_channels.id",
   "categories.name",
+  "collection.title",
   "tags.value",
   "options.title",
   "options.values.value",
@@ -36,6 +37,7 @@ type ProductRow = {
   deleted_at?: string | Date | null;
   sales_channels?: ({ id?: string | null } | null)[] | null;
   categories?: ({ name?: string | null } | null)[] | null;
+  collection?: { title?: string | null } | null;
   tags?: ({ value?: string | null } | null)[] | null;
   options?: ProductOptionRow[] | null;
 };
@@ -50,6 +52,9 @@ const productFields = search.define({
   handle: search.keyword().retrievable(),
   // Returned on hits only: never filtered, sorted or faceted on.
   thumbnail: search.keyword().retrievable(),
+  // shortcut: renaming a collection shows up after the next product change or
+  // reindex; add product-collection events if owners rename brands often.
+  brand: search.keyword().retrievable(),
   created_at: search.date().sortable().retrievable(),
   category: search.keyword().array().filterable().facetable().retrievable(),
   labels: search.keyword().array().filterable().facetable().retrievable(),
@@ -89,6 +94,7 @@ function toDocument(
     description: product.description ?? null,
     handle: product.handle ?? null,
     thumbnail: product.thumbnail ?? null,
+    brand: product.collection?.title ?? null,
     created_at: product.created_at ?? null,
     category,
     labels,
