@@ -22,6 +22,7 @@ type ProductActionsProps = {
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
   disabled?: boolean
+  sizeGuide?: boolean
 }
 
 const optionsAsKeymap = (
@@ -40,6 +41,7 @@ export default function ProductActions({
   perks,
   product,
   disabled,
+  sizeGuide,
 }: ProductActionsProps) {
   const router = useRouter()
   const pathname = usePathname()
@@ -62,6 +64,20 @@ export default function ProductActions({
       return isEqual(variantOptions, options)
     })
   }, [product.variants, options])
+
+  // Miniaturas solo para Color y solo si cada color tiene su foto.
+  const imagesFor = (option: HttpTypes.StoreProductOption) => {
+    if (option.title !== "Color") return
+    const entries = (option.values ?? []).map(({ value }) => {
+      const variant = product.variants?.find((v) =>
+        v.options?.some((o) => o.option_id === option.id && o.value === value)
+      )
+      return [value, variant?.images?.[0]?.url]
+    })
+    return entries.every(([, url]) => url)
+      ? (Object.fromEntries(entries) as Record<string, string>)
+      : undefined
+  }
 
   // update the options when a variant is selected
   const setOptionValue = (optionId: string, value: string) => {
@@ -165,7 +181,10 @@ export default function ProductActions({
           <div>
             {(product.variants?.length ?? 0) > 1 && (
               <div className="flex flex-col gap-y-4">
-                {(product.options || []).map((option) => {
+                {/* Color primero: es el que cambia la foto. */}
+                {[...(product.options || [])]
+                  .sort((a, b) => Number(b.title === "Color") - Number(a.title === "Color"))
+                  .map((option) => {
                   return (
                     <div key={option.id}>
                       <OptionSelect
@@ -176,7 +195,13 @@ export default function ProductActions({
                         name={`options[${option.id}]`}
                         data-testid="product-options"
                         disabled={!!disabled || isAdding}
+                        images={imagesFor(option)}
                       />
+                      {sizeGuide && option.title === "Talle" && (
+                        <a href="#guia-de-talles" className="mt-2 inline-block txt-small text-ui-fg-interactive">
+                          Guía de talles
+                        </a>
+                      )}
                     </div>
                   )
                 })}

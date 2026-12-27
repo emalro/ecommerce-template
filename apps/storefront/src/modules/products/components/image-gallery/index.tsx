@@ -33,7 +33,7 @@ const ImageGallery = ({ images }: ImageGalleryProps) => {
           ))}
         </div>
       )}
-      <div className="relative aspect-square flex-1 overflow-hidden rounded-base bg-photo">
+      <div className="relative aspect-square small:aspect-auto small:h-[500px] flex-1 overflow-hidden rounded-base bg-photo">
         {!!current?.url && (
           <Image
             src={current.url}
