@@ -17,8 +17,8 @@ const ThemeToggle = () => (
     className="flex h-11 w-11 items-center justify-center text-ui-fg-base"
     data-testid="theme-toggle"
   >
-    <Moon className="dark:hidden" />
-    <Sun className="hidden dark:block" />
+    <Moon className="h-5 w-5 dark:hidden" />
+    <Sun className="hidden h-5 w-5 dark:block" />
   </button>
 )
 

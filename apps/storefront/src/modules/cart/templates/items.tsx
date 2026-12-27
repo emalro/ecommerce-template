@@ -1,55 +1,41 @@
-import repeat from "@lib/util/repeat"
+import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
-import { Heading, Table } from "@modules/common/components/ui"
-
 import Item from "@modules/cart/components/item"
-import SkeletonLineItem from "@modules/skeletons/components/skeleton-line-item"
 
 type ItemsTemplateProps = {
-  cart?: HttpTypes.StoreCart
+  cart: HttpTypes.StoreCart
+  freeShippingFrom: number
 }
 
-const ItemsTemplate = ({ cart }: ItemsTemplateProps) => {
-  const items = cart?.items
+const ItemsTemplate = ({ cart, freeShippingFrom }: ItemsTemplateProps) => {
+  // Misma base que la promoción de envío gratis: total de productos.
+  const missing = freeShippingFrom - (cart.item_total ?? 0)
+
   return (
-    <div>
-      <div className="pb-3 flex items-center">
-        <Heading className="text-[2rem] leading-[2.75rem]">Carrito</Heading>
-      </div>
-      <Table>
-        <Table.Header className="border-t-0">
-          <Table.Row className="text-ui-fg-subtle txt-medium-plus">
-            <Table.HeaderCell className="!pl-0">Producto</Table.HeaderCell>
-            <Table.HeaderCell></Table.HeaderCell>
-            <Table.HeaderCell>Cantidad</Table.HeaderCell>
-            <Table.HeaderCell className="hidden small:table-cell">
-              Precio
-            </Table.HeaderCell>
-            <Table.HeaderCell className="!pr-0 text-right">
-              Total
-            </Table.HeaderCell>
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
-          {items
-            ? items
-                .sort((a, b) => {
-                  return (a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1
-                })
-                .map((item) => {
-                  return (
-                    <Item
-                      key={item.id}
-                      item={item}
-                      currencyCode={cart?.currency_code}
-                    />
-                  )
-                })
-            : repeat(5).map((i) => {
-                return <SkeletonLineItem key={i} />
-              })}
-        </Table.Body>
-      </Table>
+    <div className="rounded-large border border-ui-border-base bg-card">
+      <h1 className="border-b border-ui-border-base px-5 py-4 text-xl">Carrito</h1>
+      <ul className="divide-y divide-ui-border-base">
+        {[...(cart.items ?? [])]
+          .sort((a, b) => ((a.created_at ?? "") > (b.created_at ?? "") ? -1 : 1))
+          .map((item) => (
+            <Item key={item.id} item={item} currencyCode={cart.currency_code} />
+          ))}
+      </ul>
+      {freeShippingFrom > 0 && (
+        <div className="border-t border-ui-border-base px-5 py-4 txt-medium" data-testid="free-shipping">
+          <progress
+            className="mb-2 h-1.5 w-full accent-[#0a6b39]"
+            max={freeShippingFrom}
+            value={Math.min(cart.item_total ?? 0, freeShippingFrom)}
+            aria-label="Avance hacia el envío gratis"
+          />
+          <p>
+            {missing > 0
+              ? `Te faltan ${convertToLocale({ amount: missing, currency_code: cart.currency_code })} para el envío gratis.`
+              : "Tenés envío gratis."}
+          </p>
+        </div>
+      )}
     </div>
   )
 }
