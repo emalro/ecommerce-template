@@ -14,10 +14,10 @@ export const listOffers = async (regionId: string) => {
     .map(({ product }) => product)
 }
 
-/** Listas de precios que vencen en las próximas 24 horas: id -> vencimiento. */
-export const listDailyOffers = async () => {
+/** Listas de precios vigentes con fecha de fin: id -> vencimiento. */
+export const listTemporaryOffers = async () => {
   const { price_lists } = await sdk.client
-    .fetch<{ price_lists: { id: string; ends_at: string }[] }>("/store/daily-offers", {
+    .fetch<{ price_lists: { id: string; ends_at: string }[] }>("/store/temporary-offers", {
       next: { revalidate: 60 },
     })
     .catch(() => ({ price_lists: [] }))

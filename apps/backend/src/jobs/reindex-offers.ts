@@ -1,6 +1,6 @@
 import { MedusaContainer } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
-import { changedSince } from "../lib/daily-offers"
+import { changedSince } from "../lib/temporary-offers"
 
 /**
  * Las listas de precios no emiten eventos: sin esto, el listado de productos

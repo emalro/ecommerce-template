@@ -1,12 +1,12 @@
 import { listCategories } from "@lib/data/categories"
-import { listDailyOffers, listOffers } from "@lib/data/offers"
+import { listTemporaryOffers, listOffers } from "@lib/data/offers"
 import { listProducts } from "@lib/data/products"
 import { getStoreConfig } from "@lib/data/store"
 import { ArrowUturnLeft, CreditCard, CurrencyDollar, TruckFast } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Carousel from "@modules/home/components/carousel"
-import DailyOffers from "@modules/home/components/daily-offers"
+import TemporaryOffers from "@modules/home/components/temporary-offers"
 import Panel from "@modules/home/components/panel"
 import ProductPreview from "@modules/products/components/product-preview"
 import Thumbnail from "@modules/products/components/thumbnail"
@@ -15,9 +15,9 @@ const grid = "grid grid-cols-2 small:grid-cols-5 gap-3"
 
 export default async function HomeTemplate({ region }: { region: HttpTypes.StoreRegion }) {
   const { banners, heroButton } = await getStoreConfig()
-  const [offers, dailyLists, categories] = await Promise.all([
+  const [offers, temporaryLists, categories] = await Promise.all([
     listOffers(region.id),
-    listDailyOffers(),
+    listTemporaryOffers(),
     listCategories({ fields: "id,name,handle,parent_category_id" }),
   ])
   const rows = await Promise.all(
@@ -32,13 +32,14 @@ export default async function HomeTemplate({ region }: { region: HttpTypes.Store
       })
   )
   const withProducts = rows.filter((row) => row.products.length)
-  const daily = offers.flatMap((product) => {
+  const temporary = offers.flatMap((product) => {
     const endsAt = product.variants
-      ?.map((v) => dailyLists.get(v.calculated_price?.calculated_price?.price_list_id ?? ""))
+      ?.map((v) => temporaryLists.get(v.calculated_price?.calculated_price?.price_list_id ?? ""))
       .find(Boolean)
     return endsAt ? [{ product, endsAt }] : []
   })
-  const moreOffers = offers.filter((p) => !daily.some((d) => d.product.id === p.id))
+  temporary.sort((a, b) => a.endsAt.localeCompare(b.endsAt))
+  const moreOffers = offers.filter((p) => !temporary.some((d) => d.product.id === p.id))
 
   const info = [
     { title: "Medios de pago", text: "Pagá con Mercado Pago o transferencia.", icon: CreditCard, href: "/terms" },
@@ -70,9 +71,9 @@ export default async function HomeTemplate({ region }: { region: HttpTypes.Store
           ))}
         </ul>
 
-        {daily.length > 0 && (
-          <DailyOffers
-            items={daily.map(({ product, endsAt }) => ({
+        {temporary.length > 0 && (
+          <TemporaryOffers
+            items={temporary.map(({ product, endsAt }) => ({
               id: product.id,
               endsAt,
               card: <ProductPreview product={product} region={region} />,
