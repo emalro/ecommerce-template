@@ -58,6 +58,8 @@ export const listProducts = async ({
 
   const next = {
     ...(await getCacheOptions("products")),
+    // Las ofertas empiezan y vencen solas: la caché no puede guardar precios para siempre.
+    revalidate: 60,
   }
 
   return sdk.client

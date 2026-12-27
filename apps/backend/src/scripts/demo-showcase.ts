@@ -1,10 +1,19 @@
 import { ExecArgs } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
-import { createPriceListsWorkflow } from "@medusajs/medusa/core-flows"
+import { createPriceListsWorkflow, updatePriceListsWorkflow } from "@medusajs/medusa/core-flows"
 import { syncFreeShipping } from "../lib/free-shipping"
 
 const TITLE = "Ofertas de demostración"
+const DAY_TITLE = "Oferta del día (demostración)"
 const OFF: Record<string, number> = { "buzo-canguro": 30, "remera-basica": 25, "pantalon-jogger": 20, "gorra-clasica": 15 }
+
+const DAY_OFF: Record<string, number> = {
+  "zapatillas-urbanas": 35,
+  "campera-de-jean": 30,
+  "billetera-de-cuero": 40,
+  "remera-oversize": 25,
+  "buzo-liviano": 30,
+}
 
 const BANNERS = {
   free_shipping_from: "40000",
@@ -36,39 +45,52 @@ export default async function demoShowcase({ container }: Pick<ExecArgs, "contai
   await syncFreeShipping(container)
 
   const existing = await pricing.listPriceLists({}, { take: 100 })
-  if (existing.some((list) => list.title === TITLE)) {
-    logger.info("Las ofertas de demostración ya estaban cargadas.")
-    return
-  }
+  const endsAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
 
-  const { data: products } = await query.graph({
-    entity: "product",
-    fields: ["handle", "variants.id", "variants.prices.amount", "variants.prices.currency_code"],
-    filters: { handle: Object.keys(OFF) },
-  })
-  const prices = products.flatMap((product: any) =>
-    product.variants.flatMap((variant: any) =>
-      variant.prices
-        .filter((p: any) => p.currency_code === "ars")
-        .slice(0, 1)
-        .map((p: any) => ({
-          variant_id: variant.id,
-          currency_code: "ars",
-          amount: Math.round((p.amount * (100 - OFF[product.handle])) / 100),
-        }))
+  // Crea la lista, o si es la del día y ya venció, le da otras 24 horas.
+  const load = async (title: string, off: Record<string, number>, ends_at?: string) => {
+    const list = existing.find((l) => l.title === title)
+    if (list) {
+      if (ends_at) {
+        await updatePriceListsWorkflow(container).run({
+          input: { price_lists_data: [{ id: list.id, ends_at }] },
+        })
+      }
+      return
+    }
+    const { data: products } = await query.graph({
+      entity: "product",
+      fields: ["handle", "variants.id", "variants.prices.amount", "variants.prices.currency_code"],
+      filters: { handle: Object.keys(off) },
+    })
+    const prices = products.flatMap((product: any) =>
+      product.variants.flatMap((variant: any) =>
+        variant.prices
+          .filter((p: any) => p.currency_code === "ars")
+          .slice(0, 1)
+          .map((p: any) => ({
+            variant_id: variant.id,
+            currency_code: "ars",
+            amount: Math.round((p.amount * (100 - off[product.handle])) / 100),
+          }))
+      )
     )
-  )
-  if (!prices.length) {
-    logger.info("No están los productos de demostración: no se crearon ofertas.")
-    return
+    if (!prices.length) {
+      logger.info("No están los productos de demostración: no se crearon ofertas.")
+      return
+    }
+
+    await createPriceListsWorkflow(container).run({
+      input: {
+        price_lists_data: [
+          { title, description: "Se puede borrar desde el panel", status: "active" as any, ends_at, prices },
+        ],
+      },
+    })
   }
 
-  await createPriceListsWorkflow(container).run({
-    input: {
-      price_lists_data: [
-        { title: TITLE, description: "Se puede borrar desde el panel", status: "active" as any, prices },
-      ],
-    },
-  })
-  logger.info(`Campañas y ${prices.length} precios de oferta cargados.`)
+  await load(TITLE, OFF)
+  await load(DAY_TITLE, DAY_OFF, endsAt)
+  await container.resolve(Modules.SEARCH).reindex()
+  logger.info("Campañas y ofertas de demostración listas. La oferta del día vence en 24 horas.")
 }

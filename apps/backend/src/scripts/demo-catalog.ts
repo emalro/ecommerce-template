@@ -8,6 +8,7 @@ import {
   createProductsWorkflow,
   updateProductsWorkflow,
 } from "@medusajs/medusa/core-flows"
+import { assignColorImages } from "../lib/color-images"
 import { BRANDS, CATEGORIES, ORIGINAL_BRANDS, PRODUCTS, demoStock, slug } from "../lib/demo-catalog-data"
 
 // Amplía el catálogo de la demo; se puede correr más de una vez:
@@ -77,6 +78,7 @@ export default async function demoCatalog({ container }: Pick<ExecArgs, "contain
   const handles = new Set(existing.map((p) => p.handle))
   const products = PRODUCTS.filter((p) => !handles.has(p.handle))
   if (!products.length) {
+    await assignColorImages(container)
     await reindex()
     logger.info("El catálogo de demostración ya estaba cargado.")
     return
@@ -151,6 +153,7 @@ export default async function demoCatalog({ container }: Pick<ExecArgs, "contain
       ],
     },
   })
+  await assignColorImages(container)
   await reindex()
   logger.info(`Catálogo de demostración: ${created.length} productos nuevos.`)
 }

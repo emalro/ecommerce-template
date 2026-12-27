@@ -1,11 +1,12 @@
 import { listCategories } from "@lib/data/categories"
-import { listOffers } from "@lib/data/offers"
+import { listDailyOffers, listOffers } from "@lib/data/offers"
 import { listProducts } from "@lib/data/products"
 import { getStoreConfig } from "@lib/data/store"
 import { ArrowUturnLeft, CreditCard, CurrencyDollar, TruckFast } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Carousel from "@modules/home/components/carousel"
+import DailyOffers from "@modules/home/components/daily-offers"
 import Panel from "@modules/home/components/panel"
 import ProductPreview from "@modules/products/components/product-preview"
 import Thumbnail from "@modules/products/components/thumbnail"
@@ -14,8 +15,9 @@ const grid = "grid grid-cols-2 small:grid-cols-5 gap-3"
 
 export default async function HomeTemplate({ region }: { region: HttpTypes.StoreRegion }) {
   const { banners, heroButton } = await getStoreConfig()
-  const [offers, categories] = await Promise.all([
+  const [offers, dailyLists, categories] = await Promise.all([
     listOffers(region.id),
+    listDailyOffers(),
     listCategories({ fields: "id,name,handle,parent_category_id" }),
   ])
   const rows = await Promise.all(
@@ -30,7 +32,13 @@ export default async function HomeTemplate({ region }: { region: HttpTypes.Store
       })
   )
   const withProducts = rows.filter((row) => row.products.length)
-  const [dayOffer, ...moreOffers] = offers
+  const daily = offers.flatMap((product) => {
+    const endsAt = product.variants
+      ?.map((v) => dailyLists.get(v.calculated_price?.calculated_price?.price_list_id ?? ""))
+      .find(Boolean)
+    return endsAt ? [{ product, endsAt }] : []
+  })
+  const moreOffers = offers.filter((p) => !daily.some((d) => d.product.id === p.id))
 
   const info = [
     { title: "Medios de pago", text: "Pagá con Mercado Pago o transferencia.", icon: CreditCard, href: "/terms" },
@@ -62,24 +70,24 @@ export default async function HomeTemplate({ region }: { region: HttpTypes.Store
           ))}
         </ul>
 
-        {dayOffer && (
-          <div className="grid gap-4 small:grid-cols-[262px_minmax(0,1fr)]">
-            <Panel title="Oferta del día">
-              {/* Sin el div la card se estira al alto del panel y queda distinta. */}
-              <div className="w-1/2 small:w-full">
-                <ProductPreview product={dayOffer} region={region} />
-              </div>
-            </Panel>
-            {moreOffers.length > 0 && (
-              <Panel title="Ofertas" href="/offers" link="Ver todas las ofertas">
-                <div className="grid grid-cols-2 small:grid-cols-4 gap-3">
-                  {moreOffers.slice(0, 4).map((product) => (
-                    <ProductPreview key={product.id} product={product} region={region} />
-                  ))}
-                </div>
-              </Panel>
-            )}
-          </div>
+        {daily.length > 0 && (
+          <DailyOffers
+            items={daily.map(({ product, endsAt }) => ({
+              id: product.id,
+              endsAt,
+              card: <ProductPreview product={product} region={region} />,
+            }))}
+          />
+        )}
+
+        {moreOffers.length > 0 && (
+          <Panel title="Ofertas" href="/offers" link="Ver todas las ofertas">
+            <div className={grid}>
+              {moreOffers.slice(0, 5).map((product) => (
+                <ProductPreview key={product.id} product={product} region={region} />
+              ))}
+            </div>
+          </Panel>
         )}
 
         {withProducts.length > 0 && (
