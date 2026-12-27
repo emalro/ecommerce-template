@@ -45,7 +45,6 @@ const Item = ({ item, currencyCode }: ItemProps) => {
 
           <LineItemPrice
             item={item}
-            style="tight"
             currencyCode={currencyCode}
           />
         </span>

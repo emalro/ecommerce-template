@@ -156,8 +156,8 @@ const CartDropdown = ({
                         </LocalizedClientLink>
                         <div className="flex flex-col justify-between flex-1">
                           <div className="flex flex-col flex-1">
-                            <div className="flex items-start justify-between">
-                              <div className="flex flex-col overflow-ellipsis whitespace-nowrap mr-4 w-[180px]">
+                            <div className="flex flex-col gap-y-1">
+                              <div className="flex flex-col overflow-ellipsis whitespace-nowrap w-[250px]">
                                 <h3 className="text-base-regular overflow-hidden text-ellipsis">
                                   <LocalizedClientLink
                                     href={`/products/${item.product_handle}`}
@@ -178,13 +178,7 @@ const CartDropdown = ({
                                   Cantidad: {item.quantity}
                                 </span>
                               </div>
-                              <div className="flex justify-end">
-                                <LineItemPrice
-                                  item={item}
-                                  style="tight"
-                                  currencyCode={cartState.currency_code}
-                                />
-                              </div>
+                              <LineItemPrice item={item} currencyCode={cartState.currency_code} />
                             </div>
                           </div>
                           <DeleteButton
