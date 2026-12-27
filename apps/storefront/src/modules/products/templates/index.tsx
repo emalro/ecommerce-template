@@ -3,7 +3,7 @@ import React, { Suspense } from "react"
 import VariantImageGallery from "@modules/products/components/image-gallery/variant-image-gallery"
 import ProductActions from "@modules/products/components/product-actions"
 import ProductOnboardingCta from "@modules/products/components/product-onboarding-cta"
-import ProductTabs from "@modules/products/components/product-tabs"
+import ProductDetails from "@modules/products/components/product-details"
 import RelatedProducts from "@modules/products/components/related-products"
 import ProductInfo from "@modules/products/templates/product-info"
 import SkeletonRelatedProducts from "@modules/skeletons/templates/skeleton-related-products"
@@ -47,63 +47,22 @@ const ProductTemplate = async ({
           {" / "}
           {product.title}
         </nav>
-        <div className="flex flex-col gap-6 rounded-large border border-ui-border-base bg-card p-4 small:p-6">
-          <div className="grid grid-cols-1 gap-8 small:grid-cols-[minmax(0,1fr)_380px] small:items-start">
+        <div className="grid grid-cols-1 gap-8 rounded-large border border-ui-border-base bg-card p-4 small:p-6 small:grid-cols-[minmax(0,1fr)_380px] small:items-start">
+          <div className="min-w-0">
             <VariantImageGallery product={product} />
-            <div className="flex flex-col gap-y-5">
-              <ProductInfo product={product} />
-              <ProductOnboardingCta />
-              <div className="rounded-large border border-ui-border-base p-4">
-                <ProductActions
-                  product={product}
-                  region={region}
-                  perks={{ installments, freeShippingFrom }}
-                />
-              </div>
-            </div>
           </div>
-          <div className="border-t border-ui-border-base pt-5">
-            {product.description && (
-              <>
-                <h2 className="mb-2 text-xl">Descripción</h2>
-                <p
-                  className="mb-5 max-w-[65ch] whitespace-pre-line text-ui-fg-subtle"
-                  data-testid="product-description"
-                >
-                  {product.description}
-                </p>
-              </>
-            )}
-            {hasSizes && sizeGuide.length > 1 && (
-              <details className="mb-4" data-testid="size-guide">
-                <summary className="cursor-pointer py-2 font-semibold">Guía de talles</summary>
-                <div className="overflow-x-auto">
-                  <table className="text-left txt-medium">
-                    <thead>
-                      <tr>
-                        {sizeGuide[0].map((cell, i) => (
-                          <th key={i} scope="col" className="border-b border-ui-border-base py-2 pr-8">
-                            {cell}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {sizeGuide.slice(1).map((row, i) => (
-                        <tr key={i}>
-                          {row.map((cell, j) => (
-                            <td key={j} className="border-b border-ui-border-base py-2 pr-8">
-                              {cell}
-                            </td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </details>
-            )}
-            <ProductTabs product={product} />
+          <div className="flex flex-col gap-y-5 rounded-large border border-ui-border-base p-4 small:col-start-2 small:row-start-1 small:row-span-2">
+            <ProductInfo product={product} />
+            <ProductOnboardingCta />
+            <ProductActions
+              product={product}
+              region={region}
+              perks={{ installments, freeShippingFrom }}
+              sizeGuide={hasSizes && sizeGuide.length > 1}
+            />
+          </div>
+          <div className="min-w-0 border-t border-ui-border-base pt-6">
+            <ProductDetails product={product} sizeGuide={hasSizes ? sizeGuide : []} />
           </div>
         </div>
       </div>
