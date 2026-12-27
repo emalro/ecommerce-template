@@ -63,9 +63,12 @@ export default async function HomeTemplate({ region }: { region: HttpTypes.Store
         </ul>
 
         {dayOffer && (
-          <div className="grid gap-4 small:grid-cols-[300px_minmax(0,1fr)]">
+          <div className="grid gap-4 small:grid-cols-[262px_minmax(0,1fr)]">
             <Panel title="Oferta del día">
-              <ProductPreview product={dayOffer} region={region} />
+              {/* Sin el div la card se estira al alto del panel y queda distinta. */}
+              <div className="w-1/2 small:w-full">
+                <ProductPreview product={dayOffer} region={region} />
+              </div>
             </Panel>
             {moreOffers.length > 0 && (
               <Panel title="Ofertas" href="/offers" link="Ver todas las ofertas">

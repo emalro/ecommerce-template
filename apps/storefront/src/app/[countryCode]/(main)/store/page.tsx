@@ -2,6 +2,7 @@ import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { getRegion } from "@lib/data/regions"
+import { getStoreConfig } from "@lib/data/store"
 import StoreTemplate from "@modules/store/templates"
 
 export const metadata: Metadata = {
@@ -19,5 +20,12 @@ export default async function StorePage(props: {
     notFound()
   }
 
-  return <StoreTemplate currencyCode={region.currency_code} />
+  const { installments, freeShippingFrom } = await getStoreConfig()
+
+  return (
+    <StoreTemplate
+      currencyCode={region.currency_code}
+      perks={{ installments, freeShippingFrom }}
+    />
+  )
 }

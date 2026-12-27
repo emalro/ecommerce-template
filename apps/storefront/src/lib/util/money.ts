@@ -19,7 +19,7 @@ export const convertToLocale = ({
     ? new Intl.NumberFormat(locale, {
         style: "currency",
         currency: currency_code,
-        minimumFractionDigits,
+        minimumFractionDigits: minimumFractionDigits ?? (Number.isInteger(amount) ? 0 : undefined),
         maximumFractionDigits,
       }).format(amount)
     : amount.toString()
