@@ -4,10 +4,11 @@ import { createPriceListsWorkflow, updatePriceListsWorkflow } from "@medusajs/me
 import { syncFreeShipping } from "../lib/free-shipping"
 
 const TITLE = "Ofertas de demostración"
-const DAY_TITLE = "Oferta del día (demostración)"
+const TEMP_TITLE = "Ofertas temporales (demostración)"
+const OLD_TEMP_TITLE = "Oferta del día (demostración)"
 const OFF: Record<string, number> = { "buzo-canguro": 30, "remera-basica": 25, "pantalon-jogger": 20, "gorra-clasica": 15 }
 
-const DAY_OFF: Record<string, number> = {
+const TEMP_OFF: Record<string, number> = {
   "zapatillas-urbanas": 35,
   "campera-de-jean": 30,
   "billetera-de-cuero": 40,
@@ -45,15 +46,17 @@ export default async function demoShowcase({ container }: Pick<ExecArgs, "contai
   await syncFreeShipping(container)
 
   const existing = await pricing.listPriceLists({}, { take: 100 })
-  const endsAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+  const endsAt = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString()
 
-  // Crea la lista, o si es la del día y ya venció, le da otras 24 horas.
+  // Crea la lista, o si es temporal, renueva su vencimiento.
   const load = async (title: string, off: Record<string, number>, ends_at?: string) => {
-    const list = existing.find((l) => l.title === title)
+    const list = existing.find(
+      (l) => l.title === title || (title === TEMP_TITLE && l.title === OLD_TEMP_TITLE)
+    )
     if (list) {
       if (ends_at) {
         await updatePriceListsWorkflow(container).run({
-          input: { price_lists_data: [{ id: list.id, ends_at }] },
+          input: { price_lists_data: [{ id: list.id, title, ends_at }] },
         })
       }
       return
@@ -90,7 +93,7 @@ export default async function demoShowcase({ container }: Pick<ExecArgs, "contai
   }
 
   await load(TITLE, OFF)
-  await load(DAY_TITLE, DAY_OFF, endsAt)
+  await load(TEMP_TITLE, TEMP_OFF, endsAt)
   await container.resolve(Modules.SEARCH).reindex()
-  logger.info("Campañas y ofertas de demostración listas. La oferta del día vence en 24 horas.")
+  logger.info("Campañas y ofertas de demostración listas. Las temporales vencen en 3 días.")
 }

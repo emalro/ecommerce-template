@@ -1,6 +1,6 @@
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { Modules } from "@medusajs/framework/utils"
-import { endingToday } from "../../../lib/daily-offers"
+import { temporary } from "../../../lib/temporary-offers"
 
 // Solo id y vencimiento: los precios salen de /store/products, con sus reglas.
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
@@ -8,6 +8,6 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const lists = await pricing.listPriceLists({ status: ["active"] as any }, { take: 100 })
 
   res.json({
-    price_lists: endingToday(lists).map(({ id, ends_at }) => ({ id, ends_at })),
+    price_lists: temporary(lists).map(({ id, ends_at }) => ({ id, ends_at })),
   })
 }

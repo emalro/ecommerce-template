@@ -3,16 +3,19 @@
 import { ChevronLeft, ChevronRight } from "@medusajs/icons"
 import { ReactNode, useEffect, useRef, useState } from "react"
 
-const clock = (ms: number) =>
-  [ms / 3_600_000, (ms / 60_000) % 60, (ms / 1000) % 60]
+const clock = (ms: number) => {
+  const days = Math.floor(ms / 86_400_000)
+  const time = [(ms / 3_600_000) % 24, (ms / 60_000) % 60, (ms / 1000) % 60]
     .map((n) => String(Math.floor(n)).padStart(2, "0"))
     .join(":")
+  return days ? `${days} d ${time}` : time
+}
 
 const arrow =
   "flex h-10 w-10 items-center justify-center rounded-circle border border-ui-border-base bg-card"
 
 /** Carrusel de ofertas con cuenta regresiva; cada una desaparece al vencer. */
-const DailyOffers = ({
+const TemporaryOffers = ({
   items,
 }: {
   items: { id: string; endsAt: string; card: ReactNode }[]
@@ -39,10 +42,10 @@ const DailyOffers = ({
   return (
     <section
       className="rounded-large border border-ui-border-base bg-card p-4 small:p-5"
-      data-testid="daily-offers"
+      data-testid="temporary-offers"
     >
       <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 className="text-xl small:text-2xl">Ofertas del día</h2>
+        <h2 className="text-xl small:text-2xl">Ofertas temporales</h2>
         <div className="hidden gap-2 small:flex">
           <button type="button" className={arrow} onClick={() => move(-1)} aria-label="Ofertas anteriores">
             <ChevronLeft />
@@ -69,4 +72,4 @@ const DailyOffers = ({
   )
 }
 
-export default DailyOffers
+export default TemporaryOffers

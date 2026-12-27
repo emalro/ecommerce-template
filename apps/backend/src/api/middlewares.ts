@@ -7,6 +7,7 @@ import {
 } from '@medusajs/framework/http'
 import { z } from '@medusajs/framework/zod'
 import { rateLimit } from '../lib/rate-limit'
+import { refreshExpiredPrices } from '../lib/refresh-expired-prices'
 
 const text = (max: number) => z.string().trim().min(1).max(max)
 const TrackingSchema = z.object({
@@ -29,6 +30,9 @@ const WithdrawalSchema = z.object({
 // the route narrows it to published products in the key's sales channels.
 export default defineMiddlewares({
   routes: [
+    // Una oferta vencida no se cobra: el carrito se recalcula al verlo y antes de pagar.
+    { method: ['GET'], matcher: '/store/carts/:id', middlewares: [refreshExpiredPrices] },
+    { method: ['POST'], matcher: '/store/payment-collections', middlewares: [refreshExpiredPrices] },
     {
       method: ['POST'],
       matcher: '/admin/correo/import',
