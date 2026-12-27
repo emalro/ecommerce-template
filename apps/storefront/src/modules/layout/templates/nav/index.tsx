@@ -5,67 +5,50 @@ import { listLocales } from "@lib/data/locales"
 import { getLocale } from "@lib/data/locale-actions"
 import { listRegions } from "@lib/data/regions"
 import { listCategories } from "@lib/data/categories"
+import { retrieveCustomer } from "@lib/data/customer"
 import { StoreRegion } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import CartButton from "@modules/layout/components/cart-button"
 import Search from "@modules/layout/components/search"
 import SideMenu from "@modules/layout/components/side-menu"
+import AccountLink from "@modules/layout/components/account-link"
+import ThemeToggle from "@modules/layout/components/theme-toggle"
 
 export default async function Nav() {
   const { name } = await getStoreConfig()
-  const [regions, locales, currentLocale, categories] = await Promise.all([
+  const [regions, locales, currentLocale, categories, customer] = await Promise.all([
     listRegions().then((regions: StoreRegion[]) => regions),
     listLocales(),
     getLocale(),
     listCategories(),
+    retrieveCustomer(),
   ])
 
+  const topCategories = categories?.filter((c) => !c.parent_category).slice(0, 6) ?? []
+
   return (
-    <div className="sticky top-0 inset-x-0 z-50 group">
-      <header className="relative h-16 mx-auto border-b duration-200 bg-white border-ui-border-base">
-        <nav className="content-container txt-xsmall-plus text-ui-fg-subtle flex items-center justify-between w-full h-full text-small-regular">
-          <div className="flex-1 basis-0 h-full flex items-center small:hidden">
-            <div className="h-full">
-              <SideMenu regions={regions} locales={locales} currentLocale={currentLocale} storeName={name} />
-            </div>
+    <div className="sticky top-0 inset-x-0 z-50">
+      <header className="relative mx-auto border-b bg-card border-ui-border-base">
+        <nav className="content-container flex flex-wrap items-center gap-x-4 small:gap-x-8 text-ui-fg-subtle text-small-regular">
+          <div className="small:hidden h-14 flex items-center">
+            <SideMenu regions={regions} locales={locales} currentLocale={currentLocale} storeName={name} />
           </div>
 
-          <div className="flex items-center h-full">
-            <LocalizedClientLink
-              href="/"
-              className="text-2xl font-extrabold text-ui-fg-base"
-              data-testid="nav-store-link"
-            >
-              {name}
-            </LocalizedClientLink>
-          </div>
+          <LocalizedClientLink
+            href="/"
+            className="h-14 flex items-center text-2xl font-extrabold text-accent-link"
+            data-testid="nav-store-link"
+          >
+            {name}
+          </LocalizedClientLink>
 
-          <div className="hidden small:flex flex-1 items-center gap-x-6 pl-8">
-            {categories
-              ?.filter((c) => !c.parent_category)
-              .slice(0, 5)
-              .map((c) => (
-                <LocalizedClientLink
-                  key={c.id}
-                  href={`/categories/${c.handle}`}
-                  className="hover:text-ui-fg-base"
-                >
-                  {c.name}
-                </LocalizedClientLink>
-              ))}
-          </div>
-
-          <div className="flex items-center gap-x-6 h-full flex-1 basis-0 justify-end small:flex-none small:basis-auto">
+          <div className="order-last w-full pb-2 small:order-none small:w-auto small:flex-1 small:max-w-[640px] small:pb-0">
             <Search />
-            <div className="hidden small:flex items-center gap-x-6 h-full">
-              <LocalizedClientLink
-                className="hover:text-ui-fg-base"
-                href="/account"
-                data-testid="nav-account-link"
-              >
-                Mi cuenta
-              </LocalizedClientLink>
-            </div>
+          </div>
+
+          <div className="h-14 flex items-center gap-x-2 small:gap-x-6 ml-auto">
+            <ThemeToggle />
+            <AccountLink customer={customer} />
             <Suspense
               fallback={
                 <LocalizedClientLink
@@ -81,6 +64,23 @@ export default async function Nav() {
             </Suspense>
           </div>
         </nav>
+        <div className="content-container flex gap-x-6 overflow-x-auto no-scrollbar whitespace-nowrap pb-2 txt-small text-ui-fg-subtle">
+          <LocalizedClientLink href="/store" className="py-1 hover:text-ui-fg-base">
+            Todos los productos
+          </LocalizedClientLink>
+          {topCategories.map((c) => (
+            <LocalizedClientLink
+              key={c.id}
+              href={`/categories/${c.handle}`}
+              className="py-1 hover:text-ui-fg-base"
+            >
+              {c.name}
+            </LocalizedClientLink>
+          ))}
+          <LocalizedClientLink href="/offers" className="py-1 hover:text-ui-fg-base">
+            Ofertas
+          </LocalizedClientLink>
+        </div>
       </header>
     </div>
   )

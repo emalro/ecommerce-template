@@ -3,10 +3,27 @@
 @import "tailwindcss/utilities";
 
 @layer base {
+  :root {
+    --page: #ededf0;
+    --card: #ffffff;
+    --photo: #f4f4f6;
+    --accent-soft: var(--accent-soft-light);
+    --accent-link: var(--accent-link-light);
+  }
+  .dark {
+    color-scheme: dark;
+    --page: #121316;
+    --card: #1d1f24;
+    --photo: #272a31;
+    --accent-soft: var(--accent-soft-dark);
+    --accent-link: var(--accent-link-dark);
+  }
+  body {
+    background-color: var(--page);
+  }
   h1,
   h2 {
-    font-stretch: 118%;
-    font-weight: 800 !important;
+    font-weight: 700 !important;
   }
 }
 
@@ -117,4 +134,30 @@
   .text-3xl-semi {
     @apply text-[32px] leading-[44px] font-semibold;
   }
+}
+
+/* El starter usa colores fijos en muchas pantallas; acá se adaptan al modo oscuro. */
+.dark .bg-white,
+.dark .hover\:bg-white:hover {
+  background-color: var(--card);
+}
+.dark :is(.bg-gray-50, .bg-gray-100, .bg-grey-5, .bg-grey-50, .bg-neutral-100),
+.dark :is(.hover\:bg-gray-50, .hover\:bg-gray-100):hover {
+  background-color: var(--photo);
+}
+.dark .bg-gray-200 {
+  background-color: #33363f;
+}
+.dark :is(.text-black, .text-gray-900, .text-grey-90, .text-neutral-950, .text-gray-700, .text-grey-700) {
+  color: #eceef2;
+}
+.dark :is(.text-gray-500, .text-gray-600, .text-neutral-500, .text-neutral-600) {
+  color: #a6acb8;
+}
+.dark :is(.border-gray-200, .border-gray-300, .border-grey-20) {
+  border-color: #33363f;
+}
+.dark :is(input, textarea, select):-webkit-autofill {
+  -webkit-text-fill-color: #eceef2;
+  -webkit-box-shadow: 0 0 0 1000px #272a31 inset;
 }

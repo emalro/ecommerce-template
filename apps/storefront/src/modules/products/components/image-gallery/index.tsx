@@ -1,38 +1,49 @@
+"use client"
+
 import { HttpTypes } from "@medusajs/types"
-import { Container } from "@modules/common/components/ui"
 import Image from "next/image"
+import { useState } from "react"
 
 type ImageGalleryProps = {
   images: HttpTypes.StoreProductImage[]
 }
 
 const ImageGallery = ({ images }: ImageGalleryProps) => {
+  const [selected, setSelected] = useState<string>()
+  // Al cambiar de variante la foto elegida puede no estar: vuelve a la primera.
+  const current = images.find((image) => image.id === selected) ?? images[0]
+
   return (
-    <div className="flex items-start relative">
-      <div className="flex flex-col flex-1 small:mx-16 gap-y-4">
-        {images.map((image, index) => {
-          return (
-            <Container
+    <div className="flex flex-col-reverse gap-3 small:flex-row">
+      {images.length > 1 && (
+        <div className="flex gap-2 overflow-x-auto small:flex-col">
+          {images.map((image, index) => (
+            <button
               key={image.id}
-              className="relative aspect-[29/34] w-full overflow-hidden bg-ui-bg-subtle"
-              id={image.id}
+              type="button"
+              onClick={() => setSelected(image.id)}
+              aria-label={`Foto ${index + 1}`}
+              aria-current={image.id === current?.id}
+              className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-base border-2 bg-photo ${
+                image.id === current?.id ? "border-accent" : "border-transparent"
+              }`}
             >
-              {!!image.url && (
-                <Image
-                  src={image.url}
-                  priority={index <= 2 ? true : false}
-                  className="absolute inset-0 rounded-rounded"
-                  alt={`Imagen del producto ${index + 1}`}
-                  fill
-                  sizes="(max-width: 576px) 280px, (max-width: 768px) 360px, (max-width: 992px) 480px, 800px"
-                  style={{
-                    objectFit: "cover",
-                  }}
-                />
-              )}
-            </Container>
-          )
-        })}
+              {!!image.url && <Image src={image.url} alt="" fill sizes="56px" className="object-cover" />}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="relative aspect-square flex-1 overflow-hidden rounded-base bg-photo">
+        {!!current?.url && (
+          <Image
+            src={current.url}
+            alt="Imagen del producto"
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 600px"
+            className="object-contain"
+          />
+        )}
       </div>
     </div>
   )

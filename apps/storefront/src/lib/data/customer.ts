@@ -335,6 +335,19 @@ export const deleteCustomerAddress = async (
     })
 }
 
+export const setDefaultAddress = async (addressId: string): Promise<void> => {
+  const headers = {
+    ...(await getAuthHeaders()),
+  }
+
+  // Medusa le saca la marca a la anterior.
+  await sdk.store.customer
+    .updateAddress(addressId, { is_default_shipping: true }, {}, headers)
+    .catch(medusaError)
+
+  revalidateTag(await getCacheTag("customers"), { expire: 0 })
+}
+
 export const updateCustomerAddress = async (
   currentState: Record<string, unknown>,
   formData: FormData
