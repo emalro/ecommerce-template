@@ -12,7 +12,8 @@ export const metadata: Metadata = {
 }
 
 export default async function Orders() {
-  const orders = await listOrders()
+  // Este slot corre aunque se muestre el login: sin sesión, listOrders rechaza.
+  const orders = await listOrders().catch(() => null)
 
   if (!orders) {
     notFound()
