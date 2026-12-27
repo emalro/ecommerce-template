@@ -1,4 +1,5 @@
 import { MedusaContainer } from "@medusajs/framework";
+import demoCatalog from "../scripts/demo-catalog";
 import demoShowcase from "../scripts/demo-showcase";
 import { DEFAULT_REGION_STORE_POLICIES } from "../lib/region-store-policies";
 import {
@@ -361,5 +362,6 @@ export default async function initial_data_seed({
 
   logger.info("Finished seeding inventory levels data.");
 
+  await demoCatalog({ container });
   await demoShowcase({ container });
 }
