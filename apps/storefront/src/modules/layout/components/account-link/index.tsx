@@ -7,7 +7,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 
-/** Perfil y, si tiene direcciones cargadas, la principal al lado. */
+/** La dirección principal, si tiene alguna cargada, y el acceso a la cuenta. */
 const AccountLink = ({
   customer: serverCustomer,
 }: {
@@ -29,17 +29,6 @@ const AccountLink = ({
 
   return (
     <div className="flex items-center gap-x-4 min-w-0">
-      <LocalizedClientLink
-        href="/account"
-        className="flex h-11 min-w-11 items-center justify-center gap-x-2 text-ui-fg-base"
-        aria-label={customer ? "Mi cuenta" : "Ingresar"}
-        data-testid="nav-account-link"
-      >
-        <User />
-        <span className="hidden small:inline">
-          {customer ? customer.first_name || "Mi cuenta" : "Ingresar"}
-        </span>
-      </LocalizedClientLink>
       {address && (
         <LocalizedClientLink
           href="/account/addresses"
@@ -55,6 +44,17 @@ const AccountLink = ({
           </span>
         </LocalizedClientLink>
       )}
+      <LocalizedClientLink
+        href="/account"
+        className="flex h-11 min-w-11 items-center justify-center gap-x-2 text-ui-fg-base"
+        aria-label={customer ? "Mi cuenta" : "Ingresar"}
+        data-testid="nav-account-link"
+      >
+        <User />
+        <span className="hidden small:inline">
+          {customer ? customer.first_name || "Mi cuenta" : "Ingresar"}
+        </span>
+      </LocalizedClientLink>
     </div>
   )
 }
