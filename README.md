@@ -60,6 +60,7 @@ Panel, **Pendientes**: cobros por confirmar, pedidos por preparar y despachar, e
 - En **Tienda online > Ventas**: envío gratis desde un monto (crea la promoción automática `ENVIO-GRATIS`, que descuenta el envío al comprar), cuotas sin interés (solo informativas: activarlas también en Mercado Pago) y guía de talles.
 - El cálculo de envío del producto usa MiCorreo; sin conectar, muestra el costo informado en Tienda online.
 - Campañas y ofertas de ejemplo en una base ya creada: `cd apps/backend && npx medusa exec ./src/scripts/demo-showcase.ts`
+- Catálogo de demostración ampliado (36 productos inventados, marcas como colecciones) en una base ya creada: `cd apps/backend && npx medusa exec ./src/scripts/demo-catalog.ts`. Se puede repetir.
 
 ## Qué se configura y dónde
 

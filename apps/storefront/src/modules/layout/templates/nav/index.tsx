@@ -24,7 +24,7 @@ export default async function Nav() {
     retrieveCustomer(),
   ])
 
-  const topCategories = categories?.filter((c) => !c.parent_category).slice(0, 6) ?? []
+  const topCategories = categories?.filter((c) => !c.parent_category).slice(0, 8) ?? []
 
   return (
     <div className="sticky top-0 inset-x-0 z-50">
