@@ -2,6 +2,7 @@
 
 import {
   deleteCustomerAddress,
+  setDefaultAddress,
   updateCustomerAddress,
 } from "@lib/data/customer"
 import useToggleState from "@lib/hooks/use-toggle-state"
@@ -77,6 +78,9 @@ const EditAddress: React.FC<EditAddressProps> = ({
           >
             {address.first_name} {address.last_name}
           </Heading>
+          {address.is_default_shipping && (
+            <Text className="txt-compact-small-plus text-accent-link">Principal</Text>
+          )}
           {address.company && (
             <Text
               className="txt-compact-small text-ui-fg-base"
@@ -99,7 +103,7 @@ const EditAddress: React.FC<EditAddressProps> = ({
             </span>
           </Text>
         </div>
-        <div className="flex items-center gap-x-4">
+        <div className="flex flex-wrap items-center gap-4">
           <button
             className="text-small-regular text-ui-fg-base flex items-center gap-x-2"
             onClick={open}
@@ -116,6 +120,15 @@ const EditAddress: React.FC<EditAddressProps> = ({
             {removing ? <Spinner /> : <Trash />}
             Eliminar
           </button>
+          {!address.is_default_shipping && (
+            <button
+              className="text-small-regular text-accent-link"
+              onClick={() => setDefaultAddress(address.id)}
+              data-testid="address-default-button"
+            >
+              Usar como principal
+            </button>
+          )}
         </div>
       </div>
 

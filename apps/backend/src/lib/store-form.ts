@@ -21,6 +21,26 @@ export const SECTIONS: { title: string; hint?: string; fields: Field[] }[] = [
     ],
   },
   {
+    title: "Más campañas del carrusel",
+    hint: "La portada es la primera. Estas aparecen si tienen título.",
+    fields: [2, 3].flatMap((n): Field[] => [
+      { key: `banner_${n}_title`, label: `Campaña ${n}: título` },
+      { key: `banner_${n}_text`, label: `Campaña ${n}: texto` },
+      {
+        key: `banner_${n}_image`,
+        label: `Campaña ${n}: foto`,
+        kind: "image",
+        hint: "Opcional. Sin foto se usa un fondo de color.",
+      },
+      {
+        key: `banner_${n}_link`,
+        label: `Campaña ${n}: enlace`,
+        kind: "image",
+        hint: "Ej: /offers. Vacío: todos los productos.",
+      },
+    ]),
+  },
+  {
     title: "Contacto",
     fields: [
       { key: "contact_email", label: "Email", kind: "email", hint: "También recibe los avisos." },

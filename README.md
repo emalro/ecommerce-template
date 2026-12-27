@@ -51,6 +51,14 @@ Si la factura se emite desde la web de ARCA o la hace un contador, se anota en e
 
 Panel, **Pendientes**: cobros por confirmar, pedidos por preparar y despachar, envíos por cargar en MiCorreo, arrepentimientos sin resolver y variantes con 3 unidades o menos.
 
+## Portada, ofertas y modo oscuro
+
+- La primera campaña del carrusel es la portada (`hero_*`); las otras dos aparecen si tienen título.
+- Las ofertas salen de las listas de precios de tipo oferta (panel, **Listas de precios**). La "Oferta del día" es la de mayor descuento.
+- La foto de cada categoría es la de su primer producto.
+- El modo oscuro sigue al dispositivo y se puede cambiar desde el encabezado.
+- Campañas y ofertas de ejemplo en una base ya creada: `cd apps/backend && npx medusa exec ./src/scripts/demo-showcase.ts`
+
 ## Qué se configura y dónde
 
 Panel, **Ajustes > Tienda online** (se ve en la tienda en un minuto). Se guarda en la metadata de la región Argentina, con estas claves:
@@ -59,6 +67,7 @@ Panel, **Ajustes > Tienda online** (se ve en la tienda en un minuto). Se guarda 
 |---|---|
 | `store_name` | Nombre en el encabezado, pie y títulos |
 | `hero_title`, `hero_subtitle`, `hero_button` | Textos de la portada |
+| `banner_2_*`, `banner_3_*` | Campañas extra del carrusel: título, texto, foto y enlace |
 | `hero_image` | Foto de la portada: URL, o `/portada.jpg` si el archivo está en `apps/storefront/public` |
 | `accent_color` | Color de botones, en formato `#7a1f4d` |
 | `contact_email`, `contact_whatsapp` | Contacto en el pie y en /contact |

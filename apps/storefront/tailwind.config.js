@@ -22,6 +22,11 @@ module.exports = {
       colors: {
         accent: "var(--accent)",
         "accent-text": "var(--accent-text)",
+        "accent-soft": "var(--accent-soft)",
+        "accent-link": "var(--accent-link)",
+        page: "var(--page)",
+        card: "var(--card)",
+        photo: "var(--photo)",
         grey: {
           0: "#FFFFFF",
           5: "#F9FAFB",
@@ -36,16 +41,15 @@ module.exports = {
           90: "#111827",
         },
       },
-      // Formas rectas en toda la tienda; "circle" queda para los radios.
       borderRadius: {
         none: "0px",
-        soft: "0px",
-        base: "0px",
-        rounded: "0px",
-        large: "0px",
-        DEFAULT: "0px",
-        md: "0px",
-        lg: "0px",
+        soft: "4px",
+        base: "6px",
+        rounded: "6px",
+        large: "8px",
+        DEFAULT: "6px",
+        md: "6px",
+        lg: "8px",
         circle: "9999px",
       },
       maxWidth: {
@@ -65,7 +69,7 @@ module.exports = {
       },
       fontFamily: {
         sans: [
-          "Archivo Variable",
+          "Figtree Variable",
           "-apple-system",
           "BlinkMacSystemFont",
           "Segoe UI",
