@@ -1,5 +1,5 @@
 // Campos de Ajustes > Tienda online. Se guardan en la metadata de la región Argentina.
-type Kind = "text" | "email" | "phone" | "color" | "image" | "cbu" | "number" | "boolean"
+type Kind = "text" | "email" | "phone" | "color" | "image" | "cbu" | "number" | "boolean" | "textarea"
 
 export type Field = { key: string; label: string; kind?: Kind; hint?: string }
 
@@ -39,6 +39,29 @@ export const SECTIONS: { title: string; hint?: string; fields: Field[] }[] = [
         hint: "Ej: /offers. Vacío: todos los productos.",
       },
     ]),
+  },
+  {
+    title: "Ventas",
+    fields: [
+      {
+        key: "free_shipping_from",
+        label: "Envío gratis desde ($)",
+        kind: "number",
+        hint: "Descuenta el envío al comprar. Vacío: no hay envío gratis.",
+      },
+      {
+        key: "installments_interest_free",
+        label: "Cuotas sin interés",
+        kind: "number",
+        hint: "Solo si las tenés activadas en Mercado Pago. Vacío: no se muestran.",
+      },
+      {
+        key: "size_guide",
+        label: "Guía de talles",
+        kind: "textarea",
+        hint: "Una fila por línea, columnas separadas por coma. La primera son los títulos.",
+      },
+    ],
   },
   {
     title: "Contacto",

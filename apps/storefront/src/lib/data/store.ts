@@ -48,6 +48,12 @@ export const getStoreConfig = cache(async () => {
       })),
     ].filter((banner, i) => i === 0 || banner.title),
     accentColor: text("accent_color"),
+    freeShippingFrom: Number(text("free_shipping_from")) || 0,
+    installments: Number(text("installments_interest_free")) || 0,
+    sizeGuide: text("size_guide")
+      .split("\n")
+      .map((row) => row.split(",").map((cell) => cell.trim()))
+      .filter((row) => row.some(Boolean)),
     email: text("contact_email"),
     whatsapp: text("contact_whatsapp"),
     transferAlias: text("transfer_alias"),
