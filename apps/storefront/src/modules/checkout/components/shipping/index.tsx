@@ -311,6 +311,14 @@ const Shipping: React.FC<ShippingProps> = ({
                     )
                   })}
                 </RadioGroup>
+                {!isLoadingPrices &&
+                  _shippingMethods?.some(
+                    (o) => o.price_type === "calculated" && !calculatedPricesMap[o.id]
+                  ) && (
+                    <p role="alert" className="txt-medium text-ui-fg-error mb-2">
+                      No pudimos calcular el costo de este envío. Probá de nuevo en unos minutos.
+                    </p>
+                  )}
                 {isBranch(shippingMethodId) && (
                   <BranchSelect
                     province={cart.shipping_address?.province ?? ""}
