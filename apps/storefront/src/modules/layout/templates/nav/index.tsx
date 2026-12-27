@@ -9,6 +9,7 @@ import { retrieveCustomer } from "@lib/data/customer"
 import { StoreRegion } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import CartButton from "@modules/layout/components/cart-button"
+import CategoryMenu from "@modules/layout/components/category-menu"
 import CartIcon from "@modules/layout/components/cart-icon"
 import Search from "@modules/layout/components/search"
 import SideMenu from "@modules/layout/components/side-menu"
@@ -25,7 +26,8 @@ export default async function Nav() {
     retrieveCustomer(),
   ])
 
-  const topCategories = categories?.filter((c) => !c.parent_category).slice(0, 8) ?? []
+  const allTopCategories = categories?.filter((c) => !c.parent_category) ?? []
+  const topCategories = allTopCategories.slice(0, 8)
 
   return (
     <div className="sticky top-0 inset-x-0 z-50">
@@ -48,10 +50,10 @@ export default async function Nav() {
           </div>
 
           <div className="h-14 flex items-center gap-x-1 small:gap-x-4 ml-auto">
+            <AccountLink customer={customer} />
             <Suspense fallback={<CartIcon count={0} />}>
               <CartButton />
             </Suspense>
-            <AccountLink customer={customer} />
             <ThemeToggle />
           </div>
         </nav>
@@ -63,6 +65,7 @@ export default async function Nav() {
             Ofertas
           </LocalizedClientLink>
           <span aria-hidden className="my-1 border-l border-ui-border-base" />
+          <CategoryMenu categories={allTopCategories} />
           {topCategories.map((c) => (
             <LocalizedClientLink
               key={c.id}
