@@ -1,7 +1,6 @@
 import { Container, Heading, Text } from "@modules/common/components/ui"
 
 import { getPaymentInfo, isManual, isStripeLike } from "@lib/constants"
-import Divider from "@modules/common/components/divider"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 
@@ -14,13 +13,13 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
 
   return (
     <div>
-      <Heading level="h2" className="flex flex-row text-3xl-regular my-6">
+      <Heading level="h2" className="text-xl mb-4">
         Pago
       </Heading>
       <div>
         {payment && (
-          <div className="flex items-start gap-x-1 w-full">
-            <div className="flex flex-col w-1/3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 w-full">
+            <div className="flex flex-col">
               <Text className="txt-medium-plus text-ui-fg-base mb-1">
                 Medio de pago
               </Text>
@@ -31,7 +30,7 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
                 {getPaymentInfo(payment.provider_id)?.title || payment.provider_id}
               </Text>
             </div>
-            <div className="flex flex-col w-2/3">
+            <div className="flex flex-col sm:col-span-2">
               <Text className="txt-medium-plus text-ui-fg-base mb-1">
                 Detalle del pago
               </Text>
@@ -59,8 +58,6 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
           </div>
         )}
       </div>
-
-      <Divider className="mt-8" />
     </div>
   )
 }

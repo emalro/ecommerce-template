@@ -1,3 +1,4 @@
+import { CheckCircleSolid } from "@medusajs/icons"
 import { Heading } from "@modules/common/components/ui"
 import { cookies as nextCookies } from "next/headers"
 
@@ -22,31 +23,47 @@ export default async function OrderCompletedTemplate({
 
   const isOnboarding = cookies.get("_medusa_onboarding")?.value === "true"
 
+  const card = "rounded-large border border-ui-border-base bg-card p-5"
+
   return (
-    <div className="py-6 min-h-[calc(100vh-64px)]">
-      <div className="content-container flex flex-col justify-center items-center gap-y-10 max-w-4xl h-full w-full">
+    <div className="py-6 small:py-10 min-h-[calc(100vh-64px)]">
+      <div className="content-container max-w-5xl flex flex-col gap-4">
         {isOnboarding && <OnboardingCta orderId={order.id} />}
         <div
-          className="flex flex-col gap-4 max-w-4xl h-full bg-white w-full py-10"
+          className="grid grid-cols-1 items-start gap-4 small:grid-cols-[minmax(0,1fr)_340px]"
           data-testid="order-complete-container"
         >
-          <Heading
-            level="h1"
-            className="flex flex-col gap-y-3 text-ui-fg-base text-3xl mb-4"
-          >
-            <span>¡Gracias!</span>
-            <span>Tu pedido se realizó con éxito.</span>
-          </Heading>
-          <OrderDetails order={order} />
-          <TransferInstructions order={order} />
-          <Heading level="h2" className="flex flex-row text-3xl-regular">
-            Resumen
-          </Heading>
-          <Items order={order} />
-          <CartTotals totals={order} />
-          <ShippingDetails order={order} />
-          <PaymentDetails order={order} />
-          <Help />
+          <div className="flex flex-col gap-4 min-w-0">
+            <div className={`${card} flex gap-4`}>
+              <CheckCircleSolid className="shrink-0 mt-1 text-[#0a6b39] w-8 h-8" />
+              <div>
+                <Heading level="h1" className="text-ui-fg-base text-2xl mb-2">
+                  ¡Gracias! Tu pedido se realizó con éxito.
+                </Heading>
+                <OrderDetails order={order} />
+              </div>
+            </div>
+            <TransferInstructions order={order} />
+            <div className={card}>
+              <Heading level="h2" className="text-xl mb-2">
+                Productos
+              </Heading>
+              <Items order={order} />
+            </div>
+            <div className={card}>
+              <ShippingDetails order={order} />
+            </div>
+            <div className={card}>
+              <PaymentDetails order={order} />
+            </div>
+          </div>
+          <div className={`${card} flex flex-col gap-4 small:sticky small:top-24`}>
+            <Heading level="h2" className="text-xl">
+              Resumen
+            </Heading>
+            <CartTotals totals={order} />
+            <Help />
+          </div>
         </div>
       </div>
     </div>

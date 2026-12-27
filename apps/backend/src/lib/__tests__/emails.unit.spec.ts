@@ -17,6 +17,7 @@ test("los datos de transferencia solo van en pedidos por transferencia", () => {
   const order = { storeName: "T", displayId: 1, currency: "ars", total: 100, items: [] }
   expect(orderEmail(order).html).not.toContain("transferí")
   expect(orderEmail({ ...order, transfer: { alias: "mi.alias" } }).html).toContain("mi.alias")
+  expect(orderEmail({ ...order, transfer: {}, contactEmail: "v@t.example" }).html).toContain("comprobante a")
   expect(withdrawalReceipt("T", "ARR-1").html).toContain("ARR-1")
 })
 
