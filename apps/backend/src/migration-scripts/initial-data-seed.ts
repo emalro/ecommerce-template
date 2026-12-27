@@ -114,6 +114,8 @@ export default async function initial_data_seed({
               store_name: "Nimbo",
               hero_subtitle: "Tienda de demostración",
               hero_image: "/portada.jpg",
+              contact_email: "ventas@nimbo.example",
+              contact_whatsapp: "+54 9 11 0000-0000",
               transfer_alias: "nimbo.demo.alias",
               transfer_cbu: "0000000000000000000000",
               transfer_holder: "Nimbo (tienda de demostración)",

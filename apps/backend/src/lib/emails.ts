@@ -15,6 +15,7 @@ export type OrderEmail = {
   items: { title: string; variant?: string | null; quantity: number }[]
   /** Solo para pedidos por transferencia. */
   transfer?: { alias?: string; cbu?: string; holder?: string }
+  contactEmail?: string
 }
 
 export function orderEmail(order: OrderEmail) {
@@ -32,8 +33,11 @@ export function orderEmail(order: OrderEmail) {
     .filter(([, value]) => value)
     .map(([label, value]) => `<p>${label}: <strong>${escapeHtml(value)}</strong></p>`)
     .join("")
+  const proof = order.contactEmail
+    ? `<p>Después mandá el comprobante a <a href="mailto:${escapeHtml(order.contactEmail)}">${escapeHtml(order.contactEmail)}</a>.</p>`
+    : ""
   const transfer = order.transfer
-    ? `<p>Para completar la compra, transferí el total e indicá el pedido #${escapeHtml(order.displayId)}.</p>${rows}`
+    ? `<p>Para completar la compra, transferí el total e indicá el pedido #${escapeHtml(order.displayId)}.</p>${rows}${proof}`
     : ""
 
   return {

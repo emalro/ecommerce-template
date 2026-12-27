@@ -46,6 +46,7 @@ export default async function orderPlacedEmail({
         quantity: Number(item!.quantity),
       })),
       transfer: byTransfer ? store.transfer : undefined,
+      contactEmail: store.email,
     }),
   })
 }
