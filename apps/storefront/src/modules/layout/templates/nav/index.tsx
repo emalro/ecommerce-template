@@ -9,6 +9,7 @@ import { retrieveCustomer } from "@lib/data/customer"
 import { StoreRegion } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import CartButton from "@modules/layout/components/cart-button"
+import CartIcon from "@modules/layout/components/cart-icon"
 import Search from "@modules/layout/components/search"
 import SideMenu from "@modules/layout/components/side-menu"
 import AccountLink from "@modules/layout/components/account-link"
@@ -42,32 +43,26 @@ export default async function Nav() {
             {name}
           </LocalizedClientLink>
 
-          <div className="order-last w-full pb-2 small:order-none small:w-auto small:flex-1 small:max-w-[640px] small:pb-0">
+          <div className="order-last w-full pb-2 small:order-none small:w-auto small:flex-1 small:pb-0">
             <Search />
           </div>
 
-          <div className="h-14 flex items-center gap-x-2 small:gap-x-6 ml-auto">
-            <ThemeToggle />
-            <AccountLink customer={customer} />
-            <Suspense
-              fallback={
-                <LocalizedClientLink
-                  className="hover:text-ui-fg-base flex gap-2"
-                  href="/cart"
-                  data-testid="nav-cart-link"
-                >
-                  Carrito (0)
-                </LocalizedClientLink>
-              }
-            >
+          <div className="h-14 flex items-center gap-x-1 small:gap-x-4 ml-auto">
+            <Suspense fallback={<CartIcon count={0} />}>
               <CartButton />
             </Suspense>
+            <AccountLink customer={customer} />
+            <ThemeToggle />
           </div>
         </nav>
         <div className="content-container flex gap-x-6 overflow-x-auto no-scrollbar whitespace-nowrap pb-2 txt-small text-ui-fg-subtle">
           <LocalizedClientLink href="/store" className="py-1 hover:text-ui-fg-base">
             Todos los productos
           </LocalizedClientLink>
+          <LocalizedClientLink href="/offers" className="py-1 hover:text-ui-fg-base">
+            Ofertas
+          </LocalizedClientLink>
+          <span aria-hidden className="my-1 border-l border-ui-border-base" />
           {topCategories.map((c) => (
             <LocalizedClientLink
               key={c.id}
@@ -77,9 +72,6 @@ export default async function Nav() {
               {c.name}
             </LocalizedClientLink>
           ))}
-          <LocalizedClientLink href="/offers" className="py-1 hover:text-ui-fg-base">
-            Ofertas
-          </LocalizedClientLink>
         </div>
       </header>
     </div>
