@@ -7,7 +7,7 @@ type Size = keyof typeof SIZES
 /** Foto elegida y todavía sin subir: el recorte se aplica al guardar la campaña. */
 export type Pending = { el: HTMLImageElement; url: string; zoom: number; x: number; y: number }
 
-export type Content = { title: string; text?: string | null; countdown?: string }
+export type Content = { title: string; text?: string | null; button?: string | null; countdown?: string }
 
 const TYPES = ["image/jpeg", "image/png", "image/webp"]
 
@@ -189,7 +189,7 @@ const ImageField = ({ size, label, content, photo, value, fallback, empty, onPho
             className="rounded px-2 py-1 font-semibold"
             style={{ fontSize: `${layout.text}cqw`, background: "#fff", color: "#16181d" }}
           >
-            Ver productos
+            {content.button || "Ver productos"}
           </span>
         </div>
         {size === "desktop" && (

@@ -5,6 +5,8 @@ export const StoreCampaign = model.define("store_campaign", {
   id: model.id().primaryKey(),
   title: model.text(),
   text: model.text().nullable(),
+  // Vacío: el texto del botón de los ajustes de la tienda.
+  button_text: model.text().nullable(),
   image: model.text().nullable(),
   // Sin foto para celular se usa la de escritorio.
   image_mobile: model.text().nullable(),

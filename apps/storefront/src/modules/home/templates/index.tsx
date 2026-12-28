@@ -30,6 +30,7 @@ export default async function HomeTemplate({ region }: { region: HttpTypes.Store
         image: c.image ?? "",
         imageMobile: c.image_mobile ?? undefined,
         link: c.price_list_id || c.category_id ? `/campaigns/${c.id}` : c.link || "/store",
+        button: c.button_text ?? undefined,
         endsAt: (c.show_countdown && c.ends_at) || undefined,
       }))
     : [hero]
@@ -54,12 +55,13 @@ export default async function HomeTemplate({ region }: { region: HttpTypes.Store
   temporary.sort((a, b) => a.endsAt.localeCompare(b.endsAt))
   const moreOffers = offers.filter((p) => !temporary.some((d) => d.product.id === p.id))
 
+  // La primera tiene que quedar siempre a la vista: es el botón que exige la Disposición 954/2025.
   const info = [
+    { title: "Botón de arrepentimiento", text: "Cancelá tu compra dentro de los 10 días.", icon: XCircle, href: "/arrepentimiento" },
     { title: "Medios de pago", text: "Pagá con Mercado Pago o transferencia.", icon: CreditCard, href: "/terms" },
     { title: "Ofertas", text: "Productos con descuento.", icon: CurrencyDollar, href: "/offers" },
     { title: "Envíos a todo el país", text: "Por Correo Argentino, a domicilio o sucursal.", icon: TruckFast, href: "/shipping" },
     { title: "Devolución", text: "Cómo devolver tu compra.", icon: ArrowUturnLeft, href: "/returns" },
-    { title: "Arrepentimiento", text: "Cancelá tu compra dentro de los 10 días.", icon: XCircle, href: "/arrepentimiento" },
   ]
 
   return (

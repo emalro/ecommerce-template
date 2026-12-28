@@ -27,6 +27,7 @@ const CampaignSchema = z
   .object({
     title: text(100),
     text: z.string().trim().max(200).nullish(),
+    button_text: z.string().trim().max(30).nullish(),
     image: url,
     image_mobile: url,
     category_id: z.string().max(100).nullish(),

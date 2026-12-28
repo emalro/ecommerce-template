@@ -16,6 +16,7 @@ export type CampaignInput = {
   id?: string
   title: string
   text?: string | null
+  button_text?: string | null
   image?: string | null
   image_mobile?: string | null
   category_id?: string | null
