@@ -24,5 +24,5 @@ build
 !.yarn/versions
 
 .medusa
-# Fotos subidas en local
-static
+# Fotos subidas en local (empiezan con la hora); las de demostración sí van
+static/[0-9]*
