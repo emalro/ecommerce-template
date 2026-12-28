@@ -15,6 +15,11 @@ const TrackingSchema = z.object({
   tracking_number: text(100),
 })
 const CorreoImportSchema = z.object({ order_ids: z.array(z.string().min(1)).min(1).max(100) })
+const BulkImportSchema = z.object({
+  csv: z.string().min(1).max(500_000),
+  photos: z.record(z.string().max(200), z.string().max(2000)),
+  confirm: z.boolean(),
+})
 const QuoteSchema = z.object({
   postal_code: z.string().trim().regex(/^([A-Za-z]?\d{4}|[A-Za-z]\d{4}[A-Za-z]{3})$/),
   variant_id: text(100),
@@ -33,6 +38,12 @@ export default defineMiddlewares({
     // Una oferta vencida no se cobra: el carrito se recalcula al verlo y antes de pagar.
     { method: ['GET'], matcher: '/store/carts/:id', middlewares: [refreshExpiredPrices] },
     { method: ['POST'], matcher: '/store/payment-collections', middlewares: [refreshExpiredPrices] },
+    {
+      method: ['POST'],
+      matcher: '/admin/bulk-import',
+      bodyParser: { sizeLimit: '1mb' },
+      middlewares: [validateAndTransformBody(BulkImportSchema)],
+    },
     {
       method: ['POST'],
       matcher: '/admin/correo/import',

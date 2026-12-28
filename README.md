@@ -53,6 +53,10 @@ Panel, **Pendientes**: cobros por confirmar, pedidos por preparar y despachar, e
 
 Al entrar al panel, arriba de Pedidos hay un resumen. Desde **Pendientes** se confirma una transferencia o se marca un pedido como preparado, y se ve qué falta configurar (puesta en marcha).
 
+## Carga masiva de productos
+
+Panel, **Carga masiva**: bajar la plantilla, completar una fila por talle y color, elegir las fotos, revisar y cargar. Acepta el CSV tal como lo guarda Excel. Los productos que ya existen (mismo nombre) no se modifican.
+
 ## Portada, ofertas y modo oscuro
 
 - La primera campaña del carrusel es la portada (`hero_*`); las otras dos aparecen si tienen título.
