@@ -5,26 +5,18 @@ import { useSearchParams } from "next/navigation"
 import { useEffect, useMemo, useState } from "react"
 import ImageGallery from "."
 
-const getImagesForVariant = (
-  product: HttpTypes.StoreProduct,
-  selectedVariantId?: string,
-) => {
-  if (!selectedVariantId || !product.variants) {
-    return product.images
-  }
-
-  const variant = product.variants!.find((v) => v.id === selectedVariantId)
-  if (!variant || !variant.images?.length) {
-    return product.images
-  }
-
-  const imageIdsMap = new Map(variant.images!.map((i) => [i.id, true]))
-  return product.images?.filter((i) => imageIdsMap.has(i.id)) ?? null
+// Todas las fotos del producto, con las de la variante elegida primero.
+const sortForVariant = (product: HttpTypes.StoreProduct, variantId?: string) => {
+  const variant = product.variants?.find((v) => v.id === variantId)
+  const own = new Set(variant?.images?.map((i) => i.id))
+  const rank = (image: HttpTypes.StoreProductImage) =>
+    image.url === variant?.thumbnail ? 0 : own.has(image.id) ? 1 : 2
+  return [...(product.images ?? [])].sort((a, b) => rank(a) - rank(b))
 }
 
 /**
- * Shows the images of the variant selected with `?v_id=`. Product pages are
- * statically rendered, so the filter is only applied after hydration.
+ * Starts on the photo of the variant selected with `?v_id=`. Product pages are
+ * statically rendered, so it is only applied after hydration.
  */
 const VariantImageGallery = ({
   product,
@@ -38,11 +30,11 @@ const VariantImageGallery = ({
 
   const variantId = isMounted ? searchParams.get("v_id") ?? undefined : undefined
   const images = useMemo(
-    () => getImagesForVariant(product, variantId) ?? [],
+    () => sortForVariant(product, variantId),
     [product, variantId]
   )
 
-  return <ImageGallery images={images} />
+  return <ImageGallery key={variantId} images={images} />
 }
 
 export default VariantImageGallery

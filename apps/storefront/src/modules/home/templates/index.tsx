@@ -2,7 +2,7 @@ import { listCategories } from "@lib/data/categories"
 import { listTemporaryOffers, listOffers } from "@lib/data/offers"
 import { listProducts } from "@lib/data/products"
 import { getStoreConfig } from "@lib/data/store"
-import { ArrowUturnLeft, CreditCard, CurrencyDollar, TruckFast } from "@medusajs/icons"
+import { ArrowUturnLeft, CreditCard, CurrencyDollar, TruckFast, XCircle } from "@medusajs/icons"
 import { HttpTypes } from "@medusajs/types"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import Carousel from "@modules/home/components/carousel"
@@ -46,6 +46,7 @@ export default async function HomeTemplate({ region }: { region: HttpTypes.Store
     { title: "Ofertas", text: "Productos con descuento.", icon: CurrencyDollar, href: "/offers" },
     { title: "Envíos a todo el país", text: "Por Correo Argentino, a domicilio o sucursal.", icon: TruckFast, href: "/shipping" },
     { title: "Devolución", text: "Cómo devolver tu compra.", icon: ArrowUturnLeft, href: "/returns" },
+    { title: "Arrepentimiento", text: "Cancelá tu compra dentro de los 10 días.", icon: XCircle, href: "/arrepentimiento" },
   ]
 
   return (
@@ -54,7 +55,7 @@ export default async function HomeTemplate({ region }: { region: HttpTypes.Store
       <Carousel banners={banners} button={heroButton} />
 
       <div className="content-container flex flex-col gap-4 pb-6">
-        <ul className="relative -mt-4 small:-mt-24 flex small:grid small:grid-cols-4 gap-3 overflow-x-auto no-scrollbar">
+        <ul className="relative -mt-4 small:-mt-24 flex small:grid small:grid-cols-5 gap-3 overflow-x-auto no-scrollbar">
           {info.map(({ title, text, icon: Icon, href }) => (
             <li key={title} className="shrink-0 w-[170px] small:w-auto">
               <LocalizedClientLink
@@ -63,7 +64,7 @@ export default async function HomeTemplate({ region }: { region: HttpTypes.Store
               >
                 <strong className="txt-medium-plus">{title}</strong>
                 <span className="flex h-16 w-16 self-center items-center justify-center rounded-circle bg-photo text-accent-link">
-                  <Icon />
+                  <Icon className="h-8 w-8" />
                 </span>
                 <span className="txt-small text-center text-ui-fg-subtle">{text}</span>
               </LocalizedClientLink>
