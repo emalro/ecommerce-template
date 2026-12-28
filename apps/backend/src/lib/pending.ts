@@ -5,11 +5,24 @@ export type PendingAction =
   | { type: "capture"; paymentId: string }
   | { type: "fulfill"; orderId: string; items: { id: string; quantity: number }[] }
 
-export type PendingItem = { label: string; href: string; action?: PendingAction }
+export type PendingItem = {
+  label: string
+  href: string
+  action?: PendingAction
+  email?: string
+  date?: string | Date
+  total?: number
+  currency?: string
+  left?: number
+}
 
 const orderItem = (o: any): PendingItem => ({
-  label: `Pedido #${o.display_id} · ${o.email ?? ""}`,
+  label: `Pedido #${o.display_id}`,
   href: `/orders/${o.id}`,
+  email: o.email,
+  date: o.created_at,
+  total: o.total === undefined ? undefined : Number(o.total),
+  currency: o.currency_code,
 })
 
 // Solo transferencias: un cobro de Mercado Pago lo confirma Mercado Pago.
@@ -42,7 +55,7 @@ export function pendingOrders(orders: any[]) {
 }
 
 export function lowStock(variants: any[]): PendingItem[] {
-  return variants.flatMap((v) => {
+  const low = variants.flatMap((v) => {
     if (!v.manage_inventory || v.product?.status !== "published" || !v.inventory_items?.length) {
       return []
     }
@@ -59,11 +72,14 @@ export function lowStock(variants: any[]): PendingItem[] {
     if (available > LOW_STOCK) return []
     return [
       {
-        label: `${v.product.title} (${v.title}): quedan ${Math.max(available, 0)}`,
+        label: `${v.product.title} (${v.title})`,
+        left: Math.max(available, 0),
         href: `/products/${v.product.id}/variants/${v.id}`,
       },
     ]
   })
+  // Lo agotado primero.
+  return low.sort((a, b) => a.left - b.left)
 }
 
 export type SetupStep = { label: string; hint: string; href?: string }

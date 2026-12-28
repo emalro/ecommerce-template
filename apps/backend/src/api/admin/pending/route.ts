@@ -11,7 +11,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   // shortcut: mira los últimos 200 pedidos y hasta 1000 variantes; paginar si la tienda los supera.
   const { result } = await getOrdersListWorkflow(req.scope).run({
     input: {
-      fields: ["id", "display_id", "email", "status", "payment_collections.*", "payment_collections.payments.*", "fulfillments.*", "items.*"],
+      fields: ["id", "display_id", "email", "status", "created_at", "total", "currency_code", "payment_collections.*", "payment_collections.payments.*", "fulfillments.*", "items.*"],
       variables: {
         filters: { is_draft_order: false },
         skip: 0,
