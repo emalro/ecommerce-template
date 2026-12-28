@@ -1,4 +1,5 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
+import { Photo } from "@medusajs/icons"
 import { Badge, Button, Checkbox, Container, Heading, Input, Label, Text, toast, usePrompt } from "@medusajs/ui"
 import { FormEvent, ReactNode, useEffect, useState } from "react"
 import { CampaignState, campaignState, timeLeft } from "../../../lib/campaigns"
@@ -361,6 +362,6 @@ const CampaignsPage = () => {
   )
 }
 
-export const config = defineRouteConfig({ label: "Campañas de portada" })
+export const config = defineRouteConfig({ label: "Campañas de portada", icon: Photo, rank: 2 })
 
 export default CampaignsPage

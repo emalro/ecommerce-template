@@ -1,6 +1,5 @@
-import { defineWidgetConfig } from "@medusajs/admin-sdk"
 import { AdminOrder, DetailWidgetProps } from "@medusajs/framework/types"
-import { Button, Container, Heading, Input, Label, Text, toast } from "@medusajs/ui"
+import { Button, Heading, Input, Label, Text, toast } from "@medusajs/ui"
 import { useState } from "react"
 
 // Comprobantes emitidos fuera del sistema (web de ARCA o contador). Siempre con número:
@@ -32,7 +31,7 @@ const ExternalInvoiceWidget = ({ data }: DetailWidgetProps<AdminOrder>) => {
   }
 
   return (
-    <Container className="flex flex-col gap-y-3 px-6 py-4">
+    <div className="flex flex-col gap-y-3 px-6 py-4">
       <Heading level="h2">Facturación</Heading>
       <Text size="small">
         {saved ? `Facturada aparte: ${saved}` : "Sin comprobante registrado"}
@@ -50,10 +49,8 @@ const ExternalInvoiceWidget = ({ data }: DetailWidgetProps<AdminOrder>) => {
       >
         Marcar como facturada aparte
       </Button>
-    </Container>
+    </div>
   )
 }
-
-export const config = defineWidgetConfig({ zone: "order.details.side.after" })
 
 export default ExternalInvoiceWidget

@@ -1,4 +1,5 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
+import { CheckCircle } from "@medusajs/icons"
 import { Button, Container, Heading, Text, toast, usePrompt } from "@medusajs/ui"
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
@@ -212,6 +213,6 @@ const PendingPage = () => {
   )
 }
 
-export const config = defineRouteConfig({ label: "Pendientes", rank: 0 })
+export const config = defineRouteConfig({ label: "Pendientes", icon: CheckCircle, rank: 0 })
 
 export default PendingPage

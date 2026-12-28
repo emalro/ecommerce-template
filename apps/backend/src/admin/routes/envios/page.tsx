@@ -1,5 +1,6 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
-import { Button, Checkbox, Container, Heading, Table, Text, toast } from "@medusajs/ui"
+import { TruckFast } from "@medusajs/icons"
+import { Button, Checkbox, Container, Heading, StatusBadge, Text, toast } from "@medusajs/ui"
 import { useEffect, useState } from "react"
 
 type Order = {
@@ -90,52 +91,54 @@ const ShipmentsPage = () => {
         ))}
       </div>
       {!!orders?.length && (
-        <Table>
-          <Table.Header>
-            <Table.Row>
-              <Table.HeaderCell>
+        <ul className="divide-y border-t">
+          {!!pending.length && (
+            <li className="px-6 py-3">
+              <label className="flex items-center gap-3">
                 <Checkbox
-                  aria-label="Seleccionar todos los pendientes"
-                  checked={!!pending.length && selected.length === pending.length}
+                  checked={selected.length === pending.length}
                   onCheckedChange={(on) => setSelected(on ? pending.map((o) => o.id) : [])}
                 />
-              </Table.HeaderCell>
-              {["Pedido", "Fecha", "Destinatario", "Destino", "Estado"].map((title) => (
-                <Table.HeaderCell key={title}>{title}</Table.HeaderCell>
-              ))}
-            </Table.Row>
-          </Table.Header>
-          <Table.Body>
-            {orders.map((o) => (
-              <Table.Row key={o.id}>
-                <Table.Cell>
-                  <Checkbox
-                    aria-label={`Seleccionar pedido ${o.display_id}`}
-                    disabled={!!o.sent_at}
-                    checked={selected.includes(o.id)}
-                    onCheckedChange={(on) =>
-                      setSelected(on ? [...selected, o.id] : selected.filter((id) => id !== o.id))
-                    }
-                  />
-                </Table.Cell>
-                <Table.Cell>
+                <Text size="small">Seleccionar los pendientes ({pending.length})</Text>
+              </label>
+            </li>
+          )}
+          {[...pending, ...orders.filter((o) => o.sent_at)].map((o) => (
+            <li key={o.id} className="flex items-start gap-3 px-6 py-3">
+              <Checkbox
+                className="mt-0.5"
+                aria-label={`Seleccionar pedido ${o.display_id}`}
+                disabled={!!o.sent_at}
+                checked={selected.includes(o.id)}
+                onCheckedChange={(on) =>
+                  setSelected(on ? [...selected, o.id] : selected.filter((id) => id !== o.id))
+                }
+              />
+              <div className="min-w-0 flex-1">
+                <Text size="small" weight="plus">
                   <a className="underline" href={`/app/orders/${o.id}`}>
                     #{o.display_id}
-                  </a>
-                </Table.Cell>
-                <Table.Cell>{new Date(o.created_at).toLocaleDateString("es-AR")}</Table.Cell>
-                <Table.Cell>{o.recipient}</Table.Cell>
-                <Table.Cell>{o.destination}</Table.Cell>
-                <Table.Cell>{o.sent_at ? "En MiCorreo" : "Pendiente"}</Table.Cell>
-              </Table.Row>
-            ))}
-          </Table.Body>
-        </Table>
+                  </a>{" "}
+                  {o.recipient}
+                </Text>
+                <Text size="small" className="text-ui-fg-subtle">
+                  {o.destination}
+                </Text>
+                <Text size="small" className="text-ui-fg-subtle">
+                  {new Date(o.created_at).toLocaleDateString("es-AR")}
+                </Text>
+              </div>
+              <StatusBadge color={o.sent_at ? "green" : "orange"}>
+                {o.sent_at ? "En MiCorreo" : "Pendiente"}
+              </StatusBadge>
+            </li>
+          ))}
+        </ul>
       )}
     </Container>
   )
 }
 
-export const config = defineRouteConfig({ label: "Envíos" })
+export const config = defineRouteConfig({ label: "Envíos", icon: TruckFast, rank: 1 })
 
 export default ShipmentsPage

@@ -1,5 +1,6 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
-import { Button, Container, Heading, Table, Text, toast } from "@medusajs/ui"
+import { ArrowUturnLeft } from "@medusajs/icons"
+import { Button, Container, Heading, StatusBadge, Text, toast } from "@medusajs/ui"
 import { useEffect, useState } from "react"
 
 type Withdrawal = {
@@ -40,45 +41,54 @@ const WithdrawalsPage = () => {
     <Container className="p-0">
       <div className="px-6 py-4">
         <Heading level="h1">Arrepentimientos</Heading>
-        {failed && <Text>No se pudieron cargar las solicitudes.</Text>}
-        {requests?.length === 0 && <Text>Todavía no hay solicitudes.</Text>}
+        <Text size="small" className="text-ui-fg-subtle">
+          Compradores que pidieron cancelar la compra desde el Botón de arrepentimiento.
+        </Text>
       </div>
+      {failed && <Text className="px-6 py-4">No se pudieron cargar las solicitudes.</Text>}
+      {requests?.length === 0 && (
+        <div className="px-6 py-10 text-center">
+          <Text weight="plus">No hay solicitudes</Text>
+          <Text size="small" className="text-ui-fg-subtle">
+            Cuando llegue una, va a aparecer acá y en Pendientes con su código.
+          </Text>
+        </div>
+      )}
       {!!requests?.length && (
-        <Table>
-          <Table.Header>
-            <Table.Row>
-              {["Fecha", "Código", "Pedido", "Nombre", "Email", "Mensaje", "Estado"].map((title) => (
-                <Table.HeaderCell key={title}>{title}</Table.HeaderCell>
-              ))}
-            </Table.Row>
-          </Table.Header>
-          <Table.Body>
-            {requests.map((r) => (
-              <Table.Row key={r.id}>
-                <Table.Cell>{new Date(r.created_at).toLocaleString("es-AR")}</Table.Cell>
-                <Table.Cell>{r.code}</Table.Cell>
-                <Table.Cell>{r.order_number}</Table.Cell>
-                <Table.Cell>{r.name}</Table.Cell>
-                <Table.Cell>{r.email}</Table.Cell>
-                <Table.Cell>{r.message}</Table.Cell>
-                <Table.Cell>
-                  {r.resolved_at ? (
-                    "Resuelta"
-                  ) : (
-                    <Button size="small" variant="secondary" onClick={() => resolve(r.id)}>
-                      Marcar resuelta
-                    </Button>
-                  )}
-                </Table.Cell>
-              </Table.Row>
-            ))}
-          </Table.Body>
-        </Table>
+        <ul className="divide-y border-t">
+          {[...requests.filter((r) => !r.resolved_at), ...requests.filter((r) => r.resolved_at)].map(
+            (r) => (
+              <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 px-6 py-4">
+                <div className="min-w-0 flex-1 basis-60 break-words">
+                  <Text size="small" weight="plus">
+                    Pedido {r.order_number}, {r.name}
+                  </Text>
+                  <Text size="small" className="text-ui-fg-subtle">
+                    <a className="underline" href={`mailto:${r.email}`}>
+                      {r.email}
+                    </a>
+                  </Text>
+                  {r.message && <Text size="small">{r.message}</Text>}
+                  <Text size="small" className="text-ui-fg-subtle">
+                    {new Date(r.created_at).toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short", hourCycle: "h23" })}. Código {r.code}
+                  </Text>
+                </div>
+                {r.resolved_at ? (
+                  <StatusBadge color="green">Resuelta</StatusBadge>
+                ) : (
+                  <Button size="small" variant="secondary" onClick={() => resolve(r.id)}>
+                    Marcar resuelta
+                  </Button>
+                )}
+              </li>
+            )
+          )}
+        </ul>
       )}
     </Container>
   )
 }
 
-export const config = defineRouteConfig({ label: "Arrepentimientos" })
+export const config = defineRouteConfig({ label: "Arrepentimientos", icon: ArrowUturnLeft, rank: 4 })
 
 export default WithdrawalsPage
