@@ -27,7 +27,10 @@ test("avisa poco stock descontando lo reservado", () => {
       { inventory: { location_levels: [{ stocked_quantity: stocked, reserved_quantity: reserved }] } },
     ],
   })
-  expect(lowStock([variant(10, 8)])[0].label).toBe("Remera (M): quedan 2")
+  expect(lowStock([variant(10, 8), variant(1, 1)]).map((i) => [i.label, i.left])).toEqual([
+    ["Remera (M)", 0],
+    ["Remera (M)", 2],
+  ])
   expect(lowStock([variant(10, 0), variant(0, 0, false)])).toEqual([])
 })
 
