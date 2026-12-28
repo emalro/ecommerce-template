@@ -2,9 +2,10 @@
 
 import { ChevronLeft, ChevronRight } from "@medusajs/icons"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
+import Countdown from "@modules/home/components/countdown"
 import { useEffect, useState } from "react"
 
-export type Banner = { title: string; text: string; image: string; link: string }
+export type Banner = { title: string; text: string; image: string; link: string; endsAt?: string }
 
 // Fondos de las campañas sin imagen.
 const COLORS = ["bg-accent text-accent-text", "bg-[#1f355c] text-white", "bg-[#1d4a38] text-white"]
@@ -58,6 +59,11 @@ const Carousel = ({ banners, button }: { banners: Banner[]; button: string }) =>
             >
               <h2 className="max-w-[560px] text-[28px] leading-tight small:text-5xl">{banner.title}</h2>
               {banner.text && <p className="text-base small:text-xl">{banner.text}</p>}
+              {banner.endsAt && (
+                <p className="self-start rounded-base bg-[rgba(0,0,0,0.4)] px-3 py-1 font-semibold text-white">
+                  <Countdown endsAt={banner.endsAt} />
+                </p>
+              )}
               {external ? (
                 <a href={banner.link} className={cta}>{button}</a>
               ) : (
