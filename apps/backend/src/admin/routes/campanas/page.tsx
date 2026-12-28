@@ -2,8 +2,7 @@ import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Badge, Button, Checkbox, Container, Heading, Input, Label, Text, toast, usePrompt } from "@medusajs/ui"
 import { FormEvent, ReactNode, useEffect, useState } from "react"
 import { CampaignState, campaignState, timeLeft } from "../../../lib/campaigns"
-import ImageField from "./image-field"
-import Preview from "./preview"
+import ImageField, { Pending, uploadPhoto } from "./image-field"
 
 type Campaign = {
   id?: string
@@ -78,6 +77,7 @@ const CampaignsPage = () => {
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([])
   const [editing, setEditing] = useState<Campaign>()
   const [busy, setBusy] = useState(false)
+  const [photos, setPhotos] = useState<{ desktop?: Pending; mobile?: Pending }>({})
   const [failed, setFailed] = useState("")
   const prompt = usePrompt()
 
@@ -98,12 +98,26 @@ const CampaignsPage = () => {
     load()
   }, [])
 
+  // Cada vez que se abre o se cierra el formulario se descartan las fotos sin guardar.
+  const open = (campaign?: Campaign) => {
+    Object.values(photos).forEach((p) => p && URL.revokeObjectURL(p.url))
+    setPhotos({})
+    setEditing(campaign)
+  }
+
+  const setPhoto = (size: "desktop" | "mobile", photo?: Pending) =>
+    setPhotos((all) => {
+      const old = all[size]
+      if (old && old.url !== photo?.url) URL.revokeObjectURL(old.url)
+      return { ...all, [size]: photo }
+    })
+
   const run = async (task: () => Promise<unknown>, done: string) => {
     setBusy(true)
     try {
       await task()
       toast.success(done)
-      setEditing(undefined)
+      open(undefined)
       await load()
     } catch (error) {
       toast.error((error as Error).message)
@@ -112,10 +126,19 @@ const CampaignsPage = () => {
   }
 
   const save = (c: Campaign, done: string) =>
-    run(
-      () => request(`/admin/store-campaigns${c.id ? `/${c.id}` : ""}`, { method: "POST", body: body(c) }),
-      done
-    )
+    run(async () => {
+      const next = { ...c }
+      // Solo hay fotos pendientes con el formulario abierto. Cada una se anota al subirla: si algo falla, no se repite.
+      for (const [size, key] of [["desktop", "image"], ["mobile", "image_mobile"]] as const) {
+        const photo = photos[size]
+        if (!photo) continue
+        const url = await uploadPhoto(photo, size)
+        next[key] = url
+        set({ [key]: url })
+        setPhoto(size)
+      }
+      await request(`/admin/store-campaigns${c.id ? `/${c.id}` : ""}`, { method: "POST", body: body(next) })
+    }, done)
 
   const remove = async (c: Campaign) => {
     const confirmed = await prompt({
@@ -168,6 +191,11 @@ const CampaignsPage = () => {
   if (editing) {
     const scheduled = !!editing.starts_at && Date.parse(editing.starts_at) > Date.now()
     const published = !!editing.id && !editing.paused
+    const content = {
+      title: editing.title,
+      text: editing.text,
+      countdown: (editing.show_countdown ?? true) && editing.ends_at ? `Termina el ${day(editing.ends_at)}` : undefined,
+    }
     const section = (title: string, children: ReactNode) => (
       <div className="flex flex-col gap-4 px-6 py-4">
         <Heading level="h2">{title}</Heading>
@@ -215,26 +243,27 @@ const CampaignsPage = () => {
               {field("Título", "title")}
               {field("Texto", "text")}
             </div>
-            <div className="grid items-start gap-4 md:grid-cols-2">
-              <ImageField
-                id="image"
-                label="Foto para escritorio"
-                size="desktop"
-                value={editing.image}
-                empty="Sin foto se usa un fondo de color."
-                onChange={(image) => set({ image })}
-                onBusy={setBusy}
-              />
-              <ImageField
-                id="image_mobile"
-                label="Foto para celular (opcional)"
-                size="mobile"
-                value={editing.image_mobile}
-                empty="Sin foto propia, el celular usa la de escritorio recortada a los costados."
-                onChange={(image_mobile) => set({ image_mobile })}
-                onBusy={setBusy}
-              />
-            </div>
+            <ImageField
+              size="desktop"
+              label="Escritorio"
+              content={content}
+              photo={photos.desktop}
+              value={editing.image}
+              empty="Sin foto se usa un fondo de color. También podés arrastrar una foto al cuadro."
+              onPhoto={(photo) => setPhoto("desktop", photo)}
+              onRemove={() => set({ image: null })}
+            />
+            <ImageField
+              size="mobile"
+              label="Celular (foto propia opcional)"
+              content={content}
+              photo={photos.mobile}
+              value={editing.image_mobile}
+              fallback={{ photo: photos.desktop, value: editing.image }}
+              empty="Sin foto propia, usa la de escritorio recortada a los costados."
+              onPhoto={(photo) => setPhoto("mobile", photo)}
+              onRemove={() => set({ image_mobile: null })}
+            />
           </>)}
           {section("Productos y precios", <div className="grid gap-4 md:grid-cols-2">
             {select("Lista de precios", "price_list_id", "Sin descuento", lists.map((l) => [l.id, l.title]),
@@ -245,15 +274,8 @@ const CampaignsPage = () => {
             {!editing.price_list_id && !editing.category_id &&
               field("Enlace del botón", "link", "Ej: /offers o /categories/buzos. Vacío: todos los productos.")}
           </div>)}
-          {section("Así se ve", <Preview
-            title={editing.title}
-            text={editing.text}
-            image={editing.image}
-            imageMobile={editing.image_mobile}
-            countdown={(editing.show_countdown ?? true) && editing.ends_at ? `Termina el ${day(editing.ends_at)}` : undefined}
-          />)}
           <div className="flex flex-wrap justify-end gap-2 px-6 py-4">
-            <Button type="button" variant="transparent" onClick={() => setEditing(undefined)}>Cancelar</Button>
+            <Button type="button" variant="transparent" onClick={() => open(undefined)}>Cancelar</Button>
             <Button
               type="button"
               variant="secondary"
@@ -280,7 +302,7 @@ const CampaignsPage = () => {
             Las activas rotan en la portada. Entran y salen solas según las fechas.
           </Text>
         </div>
-        <Button onClick={() => setEditing({ title: "", show_countdown: true })}>Crear campaña</Button>
+        <Button onClick={() => open({ title: "", show_countdown: true })}>Crear campaña</Button>
       </div>
       {failed && <Text className="px-6 py-4">{failed}</Text>}
       {campaigns?.length === 0 && (
@@ -317,12 +339,12 @@ const CampaignsPage = () => {
                 {c.paused ? "Reanudar" : "Pausar"}
               </Button>
             )}
-            <Button size="small" variant="secondary" onClick={() => setEditing(c)}>Editar</Button>
+            <Button size="small" variant="secondary" onClick={() => open(c)}>Editar</Button>
             <Button
               size="small"
               variant="secondary"
               onClick={() =>
-                setEditing({ ...c, id: undefined, starts_at: null, ends_at: null, price_list_id: null, paused: false })
+                open({ ...c, id: undefined, starts_at: null, ends_at: null, price_list_id: null, paused: false })
               }
             >
               Duplicar
