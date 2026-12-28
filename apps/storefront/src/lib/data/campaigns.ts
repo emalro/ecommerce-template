@@ -5,6 +5,8 @@ export type Campaign = {
   title: string
   text: string | null
   image: string | null
+  image_mobile: string | null
+  category_id: string | null
   link: string | null
   ends_at: string | null
   show_countdown: boolean

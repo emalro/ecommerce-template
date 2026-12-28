@@ -23,3 +23,13 @@ export const listTakenBy = <T extends CampaignDates & { id: string; price_list_i
   campaigns.find(
     (c) => c.id !== ownId && c.price_list_id === priceListId && campaignState(c, now) !== "ended"
   )
+
+/** "Termina en 5 días", "Empieza en 3 horas"; vacío si no hay nada que esperar. */
+export const timeLeft = (c: CampaignDates, now = Date.now()) => {
+  const state = campaignState(c, now)
+  const target = state === "scheduled" ? c.starts_at : state === "live" ? c.ends_at : null
+  if (!target) return ""
+  const hours = Math.ceil((new Date(target).getTime() - now) / 3600000)
+  const [n, unit] = hours > 48 ? [Math.floor(hours / 24), "días"] : [hours, hours === 1 ? "hora" : "horas"]
+  return `${state === "scheduled" ? "Empieza" : "Termina"} en ${n} ${unit}`
+}

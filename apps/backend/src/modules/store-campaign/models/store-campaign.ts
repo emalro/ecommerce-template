@@ -6,6 +6,9 @@ export const StoreCampaign = model.define("store_campaign", {
   title: model.text(),
   text: model.text().nullable(),
   image: model.text().nullable(),
+  // Sin foto para celular se usa la de escritorio.
+  image_mobile: model.text().nullable(),
+  category_id: model.text().nullable(),
   link: model.text().nullable(),
   starts_at: model.dateTime().nullable(),
   ends_at: model.dateTime().nullable(),

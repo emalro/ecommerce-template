@@ -1,4 +1,5 @@
 import { retrieveCampaign } from "@lib/data/campaigns"
+import { listCategories } from "@lib/data/categories"
 import { listProducts } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import Countdown from "@modules/home/components/countdown"
@@ -22,10 +23,25 @@ export default async function CampaignPage(props: Props) {
   }
 
   const { campaign, product_ids } = data
+  // La categoría destacada incluye sus subcategorías.
+  const category = campaign.category_id
+    ? (await listCategories({ id: campaign.category_id, fields: "id,category_children.id" }))[0]
+    : undefined
+  const categoryIds = campaign.category_id
+    ? [campaign.category_id, ...(category?.category_children ?? []).map((c) => c.id)]
+    : undefined
   // shortcut: hasta 100 productos sin paginar; paginar si una campaña supera eso.
-  const products = product_ids.length
-    ? (await listProducts({ regionId: region.id, queryParams: { id: product_ids.slice(0, 100), limit: 100 } }))
-        .response.products
+  // Sin lista ni categoría (o con una lista vacía) no se muestra nada: pedir sin filtros traería todo.
+  const hasProducts = campaign.price_list_id ? product_ids.length > 0 : !!categoryIds
+  const products = hasProducts
+    ? (await listProducts({
+        regionId: region.id,
+        queryParams: {
+          ...(campaign.price_list_id && { id: product_ids.slice(0, 100) }),
+          ...(categoryIds && { category_id: categoryIds }),
+          limit: 100,
+        },
+      })).response.products
     : []
 
   return (
