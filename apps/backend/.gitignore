@@ -24,3 +24,5 @@ build
 !.yarn/versions
 
 .medusa
+# Fotos subidas en local
+static
