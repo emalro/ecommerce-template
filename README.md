@@ -51,6 +51,8 @@ Si la factura se emite desde la web de ARCA o la hace un contador, se anota en e
 
 Panel, **Pendientes**: cobros por confirmar, pedidos por preparar y despachar, envíos por cargar en MiCorreo, arrepentimientos sin resolver y variantes con 3 unidades o menos.
 
+Al entrar al panel, arriba de Pedidos hay un resumen. Desde **Pendientes** se confirma una transferencia o se marca un pedido como preparado, y se ve qué falta configurar (puesta en marcha).
+
 ## Portada, ofertas y modo oscuro
 
 - La primera campaña del carrusel es la portada (`hero_*`); las otras dos aparecen si tienen título.
