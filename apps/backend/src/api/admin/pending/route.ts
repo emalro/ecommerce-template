@@ -2,7 +2,8 @@ import { getOrdersListWorkflow } from "@medusajs/medusa/core-flows"
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { correoOrders } from "../../../lib/correo/orders"
-import { lowStock, pendingOrders } from "../../../lib/pending"
+import { lowStock, pendingOrders, setupSteps } from "../../../lib/pending"
+import { getStoreSettings } from "../../../lib/store-settings"
 import { WITHDRAWAL_MODULE } from "../../../modules/withdrawal"
 import WithdrawalModuleService from "../../../modules/withdrawal/service"
 
@@ -10,7 +11,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   // shortcut: mira los últimos 200 pedidos y hasta 1000 variantes; paginar si la tienda los supera.
   const { result } = await getOrdersListWorkflow(req.scope).run({
     input: {
-      fields: ["id", "display_id", "email", "status", "payment_collections.*", "fulfillments.*"],
+      fields: ["id", "display_id", "email", "status", "payment_collections.*", "payment_collections.payments.*", "fulfillments.*", "items.*"],
       variables: {
         filters: { is_draft_order: false },
         skip: 0,
@@ -43,6 +44,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
 
   const orders = pendingOrders((result as any).rows)
   res.json({
+    setup: setupSteps(process.env, await getStoreSettings(req.scope)),
     sections: [
       { title: "Cobros por confirmar", items: orders.toConfirm },
       { title: "Pedidos por preparar", items: orders.toPrepare },
