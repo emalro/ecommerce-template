@@ -59,7 +59,7 @@ Panel, **Carga masiva**: bajar la plantilla, completar una fila por talle y colo
 
 ## Portada, ofertas y modo oscuro
 
-- La primera campaña del carrusel es la portada (`hero_*`); las otras dos aparecen si tienen título.
+- Sin campañas activas, el carrusel muestra la portada de los ajustes (`hero_*`).
 - Las ofertas salen de las listas de precios de tipo oferta (panel, **Listas de precios**). La "Oferta del día" es la de mayor descuento.
 - La foto de cada categoría es la de su primer producto.
 - El modo oscuro sigue al dispositivo y se puede cambiar desde el encabezado.
@@ -86,7 +86,9 @@ Claves, direcciones y base de datos van en variables de entorno (`.env.template`
 
 ## Campañas de portada
 
-En el panel, "Campañas de portada": cada una tiene foto, título, texto, fechas y, opcionalmente, una lista de precios. Entran y salen solas según las fechas. Si usan una lista de precios, esta toma las fechas de la campaña y el botón lleva a una página con sus productos. Sin campañas activas se muestra la portada de los ajustes.
+En el panel, "Campañas de portada": cada una tiene título, texto, fechas y, opcionalmente, fotos, una lista de precios y una categoría destacada. Entran y salen solas según las fechas. Si usan una lista de precios, esta toma las fechas de la campaña y el botón lleva a una página con sus productos. Sin campañas activas se muestra la portada de los ajustes.
+
+Fotos: JPG, PNG o WebP de hasta 10 MB; el panel permite elegir el recorte y las guarda en 1920 × 500 (escritorio) y 780 × 560 (celular, opcional).
 
 Los productos de una campaña con fecha de fin también aparecen en "Ofertas temporales".
 

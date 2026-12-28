@@ -28,7 +28,8 @@ export default async function HomeTemplate({ region }: { region: HttpTypes.Store
         title: c.title,
         text: c.text ?? "",
         image: c.image ?? "",
-        link: c.price_list_id ? `/campaigns/${c.id}` : c.link || "/store",
+        imageMobile: c.image_mobile ?? undefined,
+        link: c.price_list_id || c.category_id ? `/campaigns/${c.id}` : c.link || "/store",
         endsAt: (c.show_countdown && c.ends_at) || undefined,
       }))
     : [hero]

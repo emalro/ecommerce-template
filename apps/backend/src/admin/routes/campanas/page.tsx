@@ -1,13 +1,18 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Badge, Button, Checkbox, Container, Heading, Input, Label, Text, toast, usePrompt } from "@medusajs/ui"
-import { FormEvent, useEffect, useState } from "react"
-import { CampaignState, campaignState } from "../../../lib/campaigns"
+import { FormEvent, ReactNode, useEffect, useState } from "react"
+import { CampaignState, campaignState, timeLeft } from "../../../lib/campaigns"
+import ImageField from "./image-field"
+import Preview from "./preview"
 
 type Campaign = {
   id?: string
   title: string
   text?: string | null
   image?: string | null
+  image_mobile?: string | null
+  category_id?: string | null
+  product_count?: number | null
   link?: string | null
   starts_at?: string | null
   ends_at?: string | null
@@ -57,7 +62,9 @@ const body = (c: Campaign) =>
     title: c.title,
     text: c.text || null,
     image: c.image || null,
-    link: c.price_list_id ? null : c.link || null,
+    image_mobile: c.image_mobile || null,
+    category_id: c.category_id || null,
+    link: c.price_list_id || c.category_id ? null : c.link || null,
     starts_at: c.starts_at || null,
     ends_at: c.ends_at || null,
     paused: !!c.paused,
@@ -68,6 +75,7 @@ const body = (c: Campaign) =>
 const CampaignsPage = () => {
   const [campaigns, setCampaigns] = useState<Campaign[]>()
   const [lists, setLists] = useState<{ id: string; title: string }[]>([])
+  const [categories, setCategories] = useState<{ id: string; name: string }[]>([])
   const [editing, setEditing] = useState<Campaign>()
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState("")
@@ -77,8 +85,10 @@ const CampaignsPage = () => {
     Promise.all([
       request("/admin/store-campaigns"),
       request("/admin/price-lists?limit=100&fields=id,title"),
+      request("/admin/product-categories?limit=200&fields=id,name"),
     ])
-      .then(([a, b]) => {
+      .then(([a, b, c]) => {
+        setCategories(c.product_categories)
         setCampaigns(a.campaigns)
         setLists(b.price_lists)
       })
@@ -121,24 +131,11 @@ const CampaignsPage = () => {
     }
   }
 
-  const upload = async (file?: File) => {
-    if (!file) return
-    setBusy(true)
-    const form = new FormData()
-    form.append("files", file)
-    const res = await fetch("/admin/uploads", { method: "POST", credentials: "include", body: form }).catch(() => null)
-    if (res?.ok) {
-      const { files } = await res.json()
-      setEditing((c) => c && { ...c, image: files[0].url })
-    } else toast.error("No se pudo subir la foto")
-    setBusy(false)
-  }
-
   const set = (patch: Partial<Campaign>) => setEditing((c) => c && { ...c, ...patch })
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    save(editing!, "Campaña guardada. La tienda la muestra en un minuto.")
+    save({ ...editing!, paused: false }, "Campaña guardada. La tienda la muestra en un minuto.")
   }
 
   const field = (label: string, key: "title" | "text" | "link", hint?: string) => (
@@ -169,13 +166,41 @@ const CampaignsPage = () => {
   )
 
   if (editing) {
+    const scheduled = !!editing.starts_at && Date.parse(editing.starts_at) > Date.now()
+    const published = !!editing.id && !editing.paused
+    const section = (title: string, children: ReactNode) => (
+      <div className="flex flex-col gap-4 px-6 py-4">
+        <Heading level="h2">{title}</Heading>
+        {children}
+      </div>
+    )
+    const select = (label: string, key: "price_list_id" | "category_id", none: string, options: [string, string][], hint: string) => (
+      <div className="flex flex-col gap-1">
+        <Label htmlFor={key}>{label}</Label>
+        <select
+          id={key}
+          className="bg-ui-bg-field border-ui-border-base h-8 rounded-md border px-2 txt-small"
+          value={editing[key] ?? ""}
+          onChange={(e) => set({ [key]: e.target.value || null })}
+        >
+          <option value="">{none}</option>
+          {options.map(([value, name]) => (
+            <option key={value} value={value}>{name}</option>
+          ))}
+        </select>
+        <Text size="small" className="text-ui-fg-subtle">{hint}</Text>
+      </div>
+    )
+
     return (
       <Container className="p-0 divide-y">
         <Heading className="px-6 py-4">{editing.id ? editing.title || "Editar campaña" : "Nueva campaña"}</Heading>
         <form onSubmit={submit} className="divide-y">
-          <div className="grid gap-4 px-6 py-4 md:grid-cols-2">
-            {date("Empieza", "starts_at", "Vacío: ya mismo.")}
-            {date("Termina", "ends_at", "Vacío: queda hasta que la pauses.")}
+          {section("Cuándo", <>
+            <div className="grid gap-4 md:grid-cols-2">
+              {date("Empieza", "starts_at", "Vacío: ya mismo.")}
+              {date("Termina", "ends_at", "Vacío: queda hasta que la pauses.")}
+            </div>
             <div className="flex items-center gap-2">
               <Checkbox
                 id="show_countdown"
@@ -184,49 +209,62 @@ const CampaignsPage = () => {
               />
               <Label htmlFor="show_countdown">Mostrar el tiempo que falta</Label>
             </div>
-          </div>
-          <div className="grid gap-4 px-6 py-4 md:grid-cols-2">
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="image">Foto de portada</Label>
-              {editing.image && <img src={editing.image} alt="" className="h-32 w-full rounded-md object-cover" />}
-              <input id="image" type="file" accept="image/*" onChange={(e) => upload(e.target.files?.[0])} />
-              {editing.image ? (
-                <Button type="button" variant="secondary" size="small" className="self-start" onClick={() => set({ image: null })}>
-                  Quitar foto
-                </Button>
-              ) : (
-                <Text size="small" className="text-ui-fg-subtle">Sin foto se usa un fondo de color.</Text>
-              )}
-            </div>
-            <div className="flex flex-col gap-4">
+          </>)}
+          {section("Portada", <>
+            <div className="grid gap-4 md:grid-cols-2">
               {field("Título", "title")}
               {field("Texto", "text")}
             </div>
-          </div>
-          <div className="grid gap-4 px-6 py-4 md:grid-cols-2">
-            <div className="flex flex-col gap-1">
-              <Label htmlFor="price_list">Lista de precios</Label>
-              <select
-                id="price_list"
-                className="bg-ui-bg-field border-ui-border-base h-8 rounded-md border px-2 txt-small"
-                value={editing.price_list_id ?? ""}
-                onChange={(e) => set({ price_list_id: e.target.value || null })}
-              >
-                <option value="">Sin descuento</option>
-                {lists.map((l) => (
-                  <option key={l.id} value={l.id}>{l.title}</option>
-                ))}
-              </select>
-              <Text size="small" className="text-ui-fg-subtle">
-                Toma las fechas de la campaña. Se arma en Listas de Precios.
-              </Text>
+            <div className="grid items-start gap-4 md:grid-cols-2">
+              <ImageField
+                id="image"
+                label="Foto para escritorio"
+                size="desktop"
+                value={editing.image}
+                empty="Sin foto se usa un fondo de color."
+                onChange={(image) => set({ image })}
+                onBusy={setBusy}
+              />
+              <ImageField
+                id="image_mobile"
+                label="Foto para celular (opcional)"
+                size="mobile"
+                value={editing.image_mobile}
+                empty="Sin foto propia, el celular usa la de escritorio recortada a los costados."
+                onChange={(image_mobile) => set({ image_mobile })}
+                onBusy={setBusy}
+              />
             </div>
-            {!editing.price_list_id &&
+          </>)}
+          {section("Productos y precios", <div className="grid gap-4 md:grid-cols-2">
+            {select("Lista de precios", "price_list_id", "Sin descuento", lists.map((l) => [l.id, l.title]),
+              "Toma las fechas de la campaña. Se arma en Listas de Precios.")}
+            {select("Categoría destacada", "category_id", editing.price_list_id ? "Todas las de la lista" : "Ninguna",
+              categories.map((c) => [c.id, c.name]),
+              "La página de la campaña muestra solo esta categoría.")}
+            {!editing.price_list_id && !editing.category_id &&
               field("Enlace del botón", "link", "Ej: /offers o /categories/buzos. Vacío: todos los productos.")}
-          </div>
+          </div>)}
+          {section("Así se ve", <Preview
+            title={editing.title}
+            text={editing.text}
+            image={editing.image}
+            imageMobile={editing.image_mobile}
+            countdown={(editing.show_countdown ?? true) && editing.ends_at ? `Termina el ${day(editing.ends_at)}` : undefined}
+          />)}
           <div className="flex flex-wrap justify-end gap-2 px-6 py-4">
-            <Button type="button" variant="secondary" onClick={() => setEditing(undefined)}>Cancelar</Button>
-            <Button type="submit" isLoading={busy}>Guardar campaña</Button>
+            <Button type="button" variant="transparent" onClick={() => setEditing(undefined)}>Cancelar</Button>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={busy || !editing.title.trim()}
+              onClick={() => save({ ...editing, paused: true }, "Guardada sin publicar. No se ve en la tienda.")}
+            >
+              {published ? "Guardar y pausar" : "Guardar borrador"}
+            </Button>
+            <Button type="submit" isLoading={busy}>
+              {published ? "Guardar cambios" : scheduled ? "Programar campaña" : "Publicar campaña"}
+            </Button>
           </div>
         </form>
       </Container>
@@ -237,7 +275,7 @@ const CampaignsPage = () => {
     <Container className="p-0 divide-y">
       <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
         <div>
-          <Heading>Campañas de portada</Heading>
+          <Heading>Campañas</Heading>
           <Text size="small" className="text-ui-fg-subtle">
             Las activas rotan en la portada. Entran y salen solas según las fechas.
           </Text>
@@ -262,6 +300,12 @@ const CampaignsPage = () => {
               <Text weight="plus">{c.title}</Text>
               <Text size="small" className="text-ui-fg-subtle">{dates(c)}</Text>
             </div>
+            <Text size="small" className="text-ui-fg-subtle">
+              {[
+                timeLeft(c),
+                c.product_count == null ? "Sin descuento" : `${c.product_count} ${c.product_count === 1 ? "producto" : "productos"}`,
+              ].filter(Boolean).join(", ")}
+            </Text>
             <Badge color={color}>{label}</Badge>
             {state !== "ended" && (
               <Button

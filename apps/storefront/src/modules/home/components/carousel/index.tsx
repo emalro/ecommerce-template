@@ -5,7 +5,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import Countdown from "@modules/home/components/countdown"
 import { useEffect, useState } from "react"
 
-export type Banner = { title: string; text: string; image: string; link: string; endsAt?: string }
+export type Banner = { title: string; text: string; image: string; imageMobile?: string; link: string; endsAt?: string }
 
 // Fondos de las campañas sin imagen.
 const COLORS = ["bg-accent text-accent-text", "bg-[#1f355c] text-white", "bg-[#1d4a38] text-white"]
@@ -45,16 +45,19 @@ const Carousel = ({ banners, button }: { banners: Banner[]; button: string }) =>
             hidden={i !== index}
             className={`relative h-[280px] small:h-[380px] ${COLORS[i % COLORS.length]}`}
           >
-            {banner.image && (
+            {(banner.image || banner.imageMobile) && (
               <>
-                {/* eslint-disable-next-line @next/next/no-img-element -- puede venir de cualquier dominio */}
-                <img src={banner.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                <picture>
+                  {banner.imageMobile && <source media="(max-width: 639px)" srcSet={banner.imageMobile} />}
+                  {/* eslint-disable-next-line @next/next/no-img-element -- puede venir de cualquier dominio */}
+                  <img src={banner.image || banner.imageMobile} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                </picture>
                 <div className="absolute inset-0 bg-gradient-to-r from-[rgba(0,0,0,0.65)] to-[rgba(0,0,0,0.15)]" />
               </>
             )}
             <div
               className={`content-container relative flex h-[220px] small:h-[290px] flex-col justify-center gap-3 xsmall:px-20 ${
-                banner.image ? "text-white" : ""
+                banner.image || banner.imageMobile ? "text-white" : ""
               }`}
             >
               <h2 className="max-w-[560px] text-[28px] leading-tight small:text-5xl">{banner.title}</h2>

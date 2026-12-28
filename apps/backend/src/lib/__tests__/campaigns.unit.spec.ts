@@ -1,4 +1,4 @@
-import { campaignState, listTakenBy } from "../campaigns"
+import { campaignState, listTakenBy, timeLeft } from "../campaigns"
 
 const now = Date.parse("2027-11-28T12:00:00Z")
 const past = "2027-11-26T00:00:00Z"
@@ -20,5 +20,15 @@ describe("campañas", () => {
     ]
     expect(listTakenBy(campaigns, "pl", "c", now)?.id).toBe("b")
     expect(listTakenBy(campaigns, "pl", "b", now)).toBeUndefined()
+  })
+})
+
+describe("timeLeft", () => {
+  const now = Date.parse("2027-01-10T00:00:00Z")
+
+  it("cuenta días u horas según falte para empezar o terminar", () => {
+    expect(timeLeft({ ends_at: "2027-01-15T00:00:00Z" }, now)).toBe("Termina en 5 días")
+    expect(timeLeft({ starts_at: "2027-01-10T01:00:00Z" }, now)).toBe("Empieza en 1 hora")
+    expect(timeLeft({}, now)).toBe("")
   })
 })

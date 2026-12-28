@@ -28,6 +28,8 @@ const CampaignSchema = z
     title: text(100),
     text: z.string().trim().max(200).nullish(),
     image: url,
+    image_mobile: url,
+    category_id: z.string().max(100).nullish(),
     link: url,
     starts_at: date,
     ends_at: date,
