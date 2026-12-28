@@ -36,6 +36,7 @@ export const getStoreConfig = cache(async () => {
       title: text("hero_title", name),
       text: text("hero_subtitle"),
       image: text("hero_image"),
+      imageMobile: text("hero_image_mobile") || undefined,
       link: "/store",
     },
     accentColor: text("accent_color"),

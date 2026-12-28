@@ -245,7 +245,7 @@ const CampaignsPage = () => {
             <div className="grid gap-4 md:grid-cols-2">
               {field("Título", "title")}
               {field("Texto", "text")}
-              {field("Texto del botón", "button_text", "Vacío: el de Ajustes, Tienda online.")}
+              {field("Texto del botón", "button_text", "Vacío: el de Ajustes, Apariencia y ventas.")}
             </div>
             <ImageField
               size="desktop"
@@ -311,7 +311,7 @@ const CampaignsPage = () => {
       {failed && <Text className="px-6 py-4">{failed}</Text>}
       {campaigns?.length === 0 && (
         <Text className="px-6 py-4">
-          No hay campañas. La portada muestra la de Configuraciones, Tienda online.
+          No hay campañas. La portada muestra la de Configuraciones, Apariencia y ventas.
         </Text>
       )}
       {campaigns?.map((c) => {

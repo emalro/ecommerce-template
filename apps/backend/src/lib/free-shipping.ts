@@ -4,7 +4,7 @@ import { createPromotionsWorkflow, deletePromotionsWorkflow } from "@medusajs/me
 
 export const FREE_SHIPPING_CODE = "ENVIO-GRATIS"
 
-/** Deja la promoción automática de envío gratis igual a lo cargado en Tienda online. */
+/** Deja la promoción automática de envío gratis igual a lo cargado en Apariencia y ventas. */
 export async function syncFreeShipping(container: MedusaContainer) {
   const regions = await container
     .resolve(Modules.REGION)

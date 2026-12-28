@@ -1,27 +1,33 @@
-// Campos de Ajustes > Tienda online. Se guardan en la metadata de la región Argentina.
+// Campos de Ajustes > Apariencia y ventas. Se guardan en la metadata de la región Argentina.
 type Kind = "text" | "email" | "phone" | "color" | "image" | "cbu" | "number" | "boolean" | "textarea"
 
 export type Field = { key: string; label: string; kind?: Kind; hint?: string }
 
-export const SECTIONS: { title: string; hint?: string; fields: Field[] }[] = [
+export const TABS = ["Marca", "Ventas", "Cobros y contacto", "Envíos y devoluciones"] as const
+
+export const SECTIONS: { tab: (typeof TABS)[number]; title: string; hint?: string; fields: Field[] }[] = [
   {
-    title: "Marca y portada",
-    hint: "La portada se muestra cuando no hay campañas activas (menú Campañas de portada).",
+    tab: "Marca",
+    title: "Marca",
     fields: [
       { key: "store_name", label: "Nombre de la tienda" },
-      { key: "hero_title", label: "Título de la portada", hint: "Vacío: usa el nombre." },
-      { key: "hero_subtitle", label: "Subtítulo" },
-      { key: "hero_button", label: "Texto del botón", hint: "Vacío: Ver productos." },
-      {
-        key: "hero_image",
-        label: "Foto de la portada",
-        kind: "image",
-        hint: "Una dirección https://, o /portada.jpg si el archivo está en la carpeta public.",
-      },
-      { key: "accent_color", label: "Color de los botones", kind: "color", hint: "Ej: #7a1f4d" },
+      { key: "accent_color", label: "Color de los botones", kind: "color", hint: "Ej: #7a1f4d. También se usa en enlaces y contadores." },
     ],
   },
   {
+    tab: "Marca",
+    title: "Portada sin campañas",
+    hint: "Se muestra cuando no hay ninguna campaña activa.",
+    fields: [
+      { key: "hero_title", label: "Título de la portada", hint: "Vacío: usa el nombre." },
+      { key: "hero_subtitle", label: "Subtítulo" },
+      { key: "hero_button", label: "Texto del botón", hint: "Vacío: Ver productos." },
+      { key: "hero_image", label: "Foto para escritorio", kind: "image" },
+      { key: "hero_image_mobile", label: "Foto para celular (opcional)", kind: "image" },
+    ],
+  },
+  {
+    tab: "Ventas",
     title: "Ventas",
     fields: [
       {
@@ -45,6 +51,7 @@ export const SECTIONS: { title: string; hint?: string; fields: Field[] }[] = [
     ],
   },
   {
+    tab: "Cobros y contacto",
     title: "Contacto",
     fields: [
       { key: "contact_email", label: "Email", kind: "email", hint: "También recibe los avisos." },
@@ -52,6 +59,7 @@ export const SECTIONS: { title: string; hint?: string; fields: Field[] }[] = [
     ],
   },
   {
+    tab: "Cobros y contacto",
     title: "Transferencia bancaria",
     fields: [
       { key: "transfer_alias", label: "Alias" },
@@ -60,6 +68,7 @@ export const SECTIONS: { title: string; hint?: string; fields: Field[] }[] = [
     ],
   },
   {
+    tab: "Envíos y devoluciones",
     title: "Envíos y devoluciones",
     hint: "Es lo que informan esas páginas. No cambia lo que se cobra al comprar. Si falta un número, no se muestran los datos.",
     fields: [

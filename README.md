@@ -39,7 +39,7 @@ En produccion, correr `db:migrate` sin `SEED_DEMO`: deja la region Argentina e I
 
 ## Transferencia bancaria
 
-Usa el pago manual de Medusa (`pp_system_default`). En el panel, habilitarlo como medio de pago en Settings > Regions > Argentina y cargar alias, CBU y titular en Ajustes > Tienda online. El pedido queda autorizado y sin cobrar; cuando entra la plata, se confirma con **Capture payment** en el pedido.
+Usa el pago manual de Medusa (`pp_system_default`). En el panel, habilitarlo como medio de pago en Settings > Regions > Argentina y cargar alias, CBU y titular en Ajustes > Apariencia y ventas. El pedido queda autorizado y sin cobrar; cuando entra la plata, se confirma con **Capture payment** en el pedido.
 
 Prueba sin tocar la API real: ver las instrucciones en `scripts/mp_test.py`.
 
@@ -63,20 +63,20 @@ Panel, **Carga masiva**: bajar la plantilla, completar una fila por talle y colo
 - Las ofertas salen de las listas de precios de tipo oferta (panel, **Listas de precios**). La "Oferta del día" es la de mayor descuento.
 - La foto de cada categoría es la de su primer producto.
 - El modo oscuro sigue al dispositivo y se puede cambiar desde el encabezado.
-- En **Tienda online > Ventas**: envío gratis desde un monto (crea la promoción automática `ENVIO-GRATIS`, que descuenta el envío al comprar), cuotas sin interés (solo informativas: activarlas también en Mercado Pago) y guía de talles.
-- El cálculo de envío del producto usa MiCorreo; sin conectar, muestra el costo informado en Tienda online.
+- En **Apariencia y ventas > Ventas**: envío gratis desde un monto (crea la promoción automática `ENVIO-GRATIS`, que descuenta el envío al comprar), cuotas sin interés (solo informativas: activarlas también en Mercado Pago) y guía de talles.
+- El cálculo de envío del producto usa MiCorreo; sin conectar, muestra el costo informado en Apariencia y ventas.
 - Campañas y ofertas de ejemplo en una base ya creada: `cd apps/backend && npx medusa exec ./src/scripts/demo-showcase.ts`
 - Catálogo de demostración ampliado (36 productos inventados, marcas como colecciones) en una base ya creada: `cd apps/backend && npx medusa exec ./src/scripts/demo-catalog.ts`. Se puede repetir.
 
 ## Qué se configura y dónde
 
-Panel, **Ajustes > Tienda online** (se ve en la tienda en un minuto). Se guarda en la metadata de la región Argentina, con estas claves:
+Panel, **Ajustes > Apariencia y ventas** (se ve en la tienda en un minuto). Se guarda en la metadata de la región Argentina, con estas claves:
 
 | Clave | Qué es |
 |---|---|
 | `store_name` | Nombre en el encabezado, pie y títulos |
 | `hero_title`, `hero_subtitle`, `hero_button` | Textos de la portada |
-| `hero_image` | Foto de la portada: URL, o `/portada.jpg` si el archivo está en `apps/storefront/public` |
+| `hero_image`, `hero_image_mobile` | Fotos de la portada: se suben y encuadran desde el panel |
 | `accent_color` | Color de botones, en formato `#7a1f4d` |
 | `contact_email`, `contact_whatsapp` | Contacto en el pie y en /contact |
 | `transfer_alias`, `transfer_cbu`, `transfer_holder` | Datos para transferir |
