@@ -5,7 +5,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import Countdown from "@modules/home/components/countdown"
 import { useEffect, useState } from "react"
 
-export type Banner = { title: string; text: string; image: string; imageMobile?: string; link: string; endsAt?: string }
+export type Banner = { title: string; text: string; image: string; imageMobile?: string; link: string; endsAt?: string; button?: string }
 
 // Fondos de las campañas sin imagen.
 const COLORS = ["bg-accent text-accent-text", "bg-[#1f355c] text-white", "bg-[#1d4a38] text-white"]
@@ -68,9 +68,9 @@ const Carousel = ({ banners, button }: { banners: Banner[]; button: string }) =>
                 </p>
               )}
               {external ? (
-                <a href={banner.link} className={cta}>{button}</a>
+                <a href={banner.link} className={cta}>{banner.button || button}</a>
               ) : (
-                <LocalizedClientLink href={banner.link} className={cta}>{button}</LocalizedClientLink>
+                <LocalizedClientLink href={banner.link} className={cta}>{banner.button || button}</LocalizedClientLink>
               )}
             </div>
           </div>

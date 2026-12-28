@@ -8,6 +8,7 @@ type Campaign = {
   id?: string
   title: string
   text?: string | null
+  button_text?: string | null
   image?: string | null
   image_mobile?: string | null
   category_id?: string | null
@@ -60,6 +61,7 @@ const body = (c: Campaign) =>
   JSON.stringify({
     title: c.title,
     text: c.text || null,
+    button_text: c.button_text || null,
     image: c.image || null,
     image_mobile: c.image_mobile || null,
     category_id: c.category_id || null,
@@ -161,7 +163,7 @@ const CampaignsPage = () => {
     save({ ...editing!, paused: false }, "Campaña guardada. La tienda la muestra en un minuto.")
   }
 
-  const field = (label: string, key: "title" | "text" | "link", hint?: string) => (
+  const field = (label: string, key: "title" | "text" | "link" | "button_text", hint?: string) => (
     <div className="flex flex-col gap-1">
       <Label htmlFor={key}>{label}</Label>
       <Input
@@ -169,7 +171,7 @@ const CampaignsPage = () => {
         value={editing?.[key] ?? ""}
         onChange={(e) => set({ [key]: e.target.value })}
         required={key === "title"}
-        maxLength={key === "title" ? 100 : 200}
+        maxLength={key === "title" ? 100 : key === "button_text" ? 30 : 200}
       />
       {hint && <Text size="small" className="text-ui-fg-subtle">{hint}</Text>}
     </div>
@@ -194,6 +196,7 @@ const CampaignsPage = () => {
     const content = {
       title: editing.title,
       text: editing.text,
+      button: editing.button_text,
       countdown: (editing.show_countdown ?? true) && editing.ends_at ? `Termina el ${day(editing.ends_at)}` : undefined,
     }
     const section = (title: string, children: ReactNode) => (
@@ -242,6 +245,7 @@ const CampaignsPage = () => {
             <div className="grid gap-4 md:grid-cols-2">
               {field("Título", "title")}
               {field("Texto", "text")}
+              {field("Texto del botón", "button_text", "Vacío: el de Ajustes, Tienda online.")}
             </div>
             <ImageField
               size="desktop"

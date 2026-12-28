@@ -86,7 +86,7 @@ Claves, direcciones y base de datos van en variables de entorno (`.env.template`
 
 ## Campañas de portada
 
-En el panel, "Campañas de portada": cada una tiene título, texto, fechas y, opcionalmente, fotos, una lista de precios y una categoría destacada. Entran y salen solas según las fechas. Si usan una lista de precios, esta toma las fechas de la campaña y el botón lleva a una página con sus productos. Sin campañas activas se muestra la portada de los ajustes.
+En el panel, "Campañas de portada": cada una tiene título, texto, texto del botón, fechas y, opcionalmente, fotos, una lista de precios y una categoría destacada. Entran y salen solas según las fechas. Si usan una lista de precios, esta toma las fechas de la campaña y el botón lleva a una página con sus productos. Sin campañas activas se muestra la portada de los ajustes.
 
 Fotos: JPG, PNG o WebP de hasta 10 MB; el panel permite elegir el recorte y las guarda en 1920 × 500 (escritorio) y 780 × 560 (celular, opcional).
 
@@ -94,7 +94,7 @@ Los productos de una campaña con fecha de fin también aparecen en "Ofertas tem
 
 ## Botón de arrepentimiento
 
-Obligatorio (Disposición 954/2025). La franja superior lleva a `/arrepentimiento`; el comprador recibe un código en el momento y la solicitud queda en el panel, en **Arrepentimientos**. El comprador recibe el código por email y la tienda un aviso en `contact_email`. El reintegro se hace desde el pedido.
+Obligatorio (Disposición 954/2025). En la portada lleva a `/arrepentimiento` la primera tarjeta (tiene que quedar primera para verse en el celular) y en el resto de las páginas una franja superior; el comprador recibe un código en el momento y la solicitud queda en el panel, en **Arrepentimientos**. El comprador recibe el código por email y la tienda un aviso en `contact_email`. El reintegro se hace desde el pedido.
 
 ## Emails
 
