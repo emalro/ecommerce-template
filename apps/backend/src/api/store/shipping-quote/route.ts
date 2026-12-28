@@ -14,7 +14,7 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     .listRegions({}, { relations: ["countries"] })
   const region = regions.find((r) => r.countries?.some((c) => c.iso_2 === "ar"))
 
-  // Sin Correo conectado se informa el costo cargado en Tienda online.
+  // Sin Correo conectado se informa el costo cargado en Apariencia y ventas.
   if (!process.env.MICORREO_USER) {
     const rate = Number(region?.metadata?.shipping_rate)
     res.json({ home: rate > 0 ? rate : null, branch: null, estimated: true })

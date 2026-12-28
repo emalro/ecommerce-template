@@ -1,9 +1,12 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
-import { Button, Checkbox, Container, Heading, Input, Label, Text, Textarea, toast } from "@medusajs/ui"
+import { Button, Checkbox, Container, Heading, Input, Label, Tabs, Text, Textarea, toast } from "@medusajs/ui"
 import { FormEvent, useEffect, useState } from "react"
-import { Field, SECTIONS, validateStore } from "../../../../lib/store-form"
+import { Field, SECTIONS, TABS, validateStore } from "../../../../lib/store-form"
+import ImageField, { Pending, uploadPhoto } from "../../campanas/image-field"
 
 const FIELDS = SECTIONS.flatMap((section) => section.fields)
+const PHOTOS = { hero_image: "desktop", hero_image_mobile: "mobile" } as const
+type PhotoKey = keyof typeof PHOTOS
 
 const StoreSettingsPage = () => {
   const [regionId, setRegionId] = useState<string>()
@@ -11,8 +14,15 @@ const StoreSettingsPage = () => {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [failed, setFailed] = useState("")
   const [saving, setSaving] = useState(false)
+  const [tab, setTab] = useState<string>(TABS[0])
+  const [photos, setPhotos] = useState<Partial<Record<PhotoKey, Pending>>>({})
+  const [storefront, setStorefront] = useState("")
 
   useEffect(() => {
+    fetch("/admin/storefront", { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+      .then(({ url }) => setStorefront(String(url).replace(/\/$/, "")))
+      .catch(() => {}) // sin la dirección solo falta el botón "Ver tienda"
     fetch("/admin/regions?fields=id,metadata,*countries&limit=100", { credentials: "include" })
       .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
       .then(({ regions }) => {
@@ -31,19 +41,45 @@ const StoreSettingsPage = () => {
 
   const set = (key: string, value: string) => setValues((v) => ({ ...v, [key]: value }))
 
+  const setPhoto = (key: PhotoKey, photo?: Pending) =>
+    setPhotos((all) => {
+      const old = all[key]
+      if (old && old.url !== photo?.url) URL.revokeObjectURL(old.url)
+      return { ...all, [key]: photo }
+    })
+
+  // Las rutas como /portada.jpg están en la tienda, no en el panel.
+  const shown = (url?: string) => (url?.startsWith("/") ? storefront + url : url)
+
   const save = async (event: FormEvent) => {
     event.preventDefault()
     const found = validateStore(values)
     setErrors(found)
     const first = Object.keys(found)[0]
     if (first) {
-      document.getElementById(first)?.focus()
+      setTab(SECTIONS.find((s) => s.fields.some((f) => f.key === first))!.tab)
+      // El campo recién se puede enfocar cuando su pestaña está a la vista.
+      setTimeout(() => document.getElementById(first)?.focus())
       return
     }
     setSaving(true)
+    const next = { ...values }
+    try {
+      for (const key of Object.keys(PHOTOS) as PhotoKey[]) {
+        const photo = photos[key]
+        if (!photo) continue
+        next[key] = await uploadPhoto(photo, PHOTOS[key])
+        set(key, next[key])
+        setPhoto(key)
+      }
+    } catch (error) {
+      setSaving(false)
+      toast.error((error as Error).message)
+      return
+    }
     // Un campo vacío borra la clave; el resto de la metadata no se toca.
     const metadata = Object.fromEntries(
-      FIELDS.map((f) => [f.key, (values[f.key] ?? "").trim()])
+      FIELDS.map((f) => [f.key, (next[f.key] ?? "").trim()])
     )
     const res = await fetch(`/admin/regions/${regionId}`, {
       method: "POST",
@@ -57,6 +93,37 @@ const StoreSettingsPage = () => {
   }
 
   const input = ({ key, label, kind, hint }: Field) => {
+    if (kind === "image") {
+      const photoKey = key as PhotoKey
+      return (
+        <div key={key} id={key} className="md:col-span-2">
+          <ImageField
+            size={PHOTOS[photoKey]}
+            label={label}
+            content={{
+              title: values.hero_title || values.store_name,
+              text: values.hero_subtitle,
+              button: values.hero_button,
+            }}
+            photo={photos[photoKey]}
+            value={shown(values[key])}
+            fallback={
+              photoKey === "hero_image_mobile"
+                ? { photo: photos.hero_image, value: shown(values.hero_image) }
+                : undefined
+            }
+            empty={
+              photoKey === "hero_image"
+                ? "Sin foto se usa un fondo de color."
+                : "Sin foto propia, usa la de escritorio recortada a los costados."
+            }
+            onPhoto={(photo) => setPhoto(photoKey, photo)}
+            onRemove={() => set(key, "")}
+          />
+          {errors[key] && <Text size="small" className="text-ui-fg-error">{errors[key]}</Text>}
+        </div>
+      )
+    }
     if (kind === "boolean") {
       return (
         <div key={key} className="flex items-center gap-2">
@@ -134,30 +201,48 @@ const StoreSettingsPage = () => {
   return (
     <Container className="p-0">
       <form onSubmit={save} noValidate>
-        <div className="flex items-center justify-between gap-4 px-6 py-4">
-          <Heading level="h1">Tienda online</Heading>
+        <Heading level="h1" className="px-6 py-4">Apariencia y ventas</Heading>
+        <Tabs value={tab} onValueChange={setTab}>
+          <Tabs.List className="flex-wrap border-ui-border-base border-y px-6 py-2">
+            {TABS.map((name) => (
+              <Tabs.Trigger key={name} value={name} type="button">
+                {name}
+              </Tabs.Trigger>
+            ))}
+          </Tabs.List>
+          {TABS.map((name) => (
+            <Tabs.Content key={name} value={name} className="divide-y">
+              {SECTIONS.filter((section) => section.tab === name).map((section) => (
+                <section key={section.title} className="flex flex-col gap-4 px-6 py-5">
+                  <div>
+                    <Heading level="h2">{section.title}</Heading>
+                    {section.hint && (
+                      <Text size="small" className="text-ui-fg-subtle">
+                        {section.hint}
+                      </Text>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{section.fields.map(input)}</div>
+                </section>
+              ))}
+            </Tabs.Content>
+          ))}
+        </Tabs>
+        <div className="bg-ui-bg-base border-ui-border-base sticky bottom-0 flex flex-wrap justify-end gap-3 rounded-b-lg border-t px-6 py-3">
+          {storefront && (
+            <Button size="small" variant="secondary" asChild>
+              <a href={storefront} target="_blank" rel="noreferrer">Ver tienda</a>
+            </Button>
+          )}
           <Button size="small" type="submit" isLoading={saving}>
             Guardar cambios
           </Button>
         </div>
-        {SECTIONS.map((section) => (
-          <section key={section.title} className="border-ui-border-base flex flex-col gap-4 border-t px-6 py-5">
-            <div>
-              <Heading level="h2">{section.title}</Heading>
-              {section.hint && (
-                <Text size="small" className="text-ui-fg-subtle">
-                  {section.hint}
-                </Text>
-              )}
-            </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{section.fields.map(input)}</div>
-          </section>
-        ))}
       </form>
     </Container>
   )
 }
 
-export const config = defineRouteConfig({ label: "Tienda online" })
+export const config = defineRouteConfig({ label: "Apariencia y ventas" })
 
 export default StoreSettingsPage
