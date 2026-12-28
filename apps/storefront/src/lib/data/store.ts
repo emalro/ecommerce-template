@@ -32,21 +32,12 @@ export const getStoreConfig = cache(async () => {
     heroSubtitle: text("hero_subtitle"),
     heroImage: text("hero_image"),
     heroButton: text("hero_button", "Ver productos"),
-    // La portada es la primera campaña; las otras dos aparecen si tienen título.
-    banners: [
-      {
-        title: text("hero_title", name),
-        text: text("hero_subtitle"),
-        image: text("hero_image"),
-        link: "/store",
-      },
-      ...[2, 3].map((n) => ({
-        title: text(`banner_${n}_title`),
-        text: text(`banner_${n}_text`),
-        image: text(`banner_${n}_image`),
-        link: text(`banner_${n}_link`, "/store"),
-      })),
-    ].filter((banner, i) => i === 0 || banner.title),
+    hero: {
+      title: text("hero_title", name),
+      text: text("hero_subtitle"),
+      image: text("hero_image"),
+      link: "/store",
+    },
     accentColor: text("accent_color"),
     freeShippingFrom: Number(text("free_shipping_from")) || 0,
     installments: Number(text("installments_interest_free")) || 0,

@@ -76,7 +76,6 @@ Panel, **Ajustes > Tienda online** (se ve en la tienda en un minuto). Se guarda 
 |---|---|
 | `store_name` | Nombre en el encabezado, pie y títulos |
 | `hero_title`, `hero_subtitle`, `hero_button` | Textos de la portada |
-| `banner_2_*`, `banner_3_*` | Campañas extra del carrusel: título, texto, foto y enlace |
 | `hero_image` | Foto de la portada: URL, o `/portada.jpg` si el archivo está en `apps/storefront/public` |
 | `accent_color` | Color de botones, en formato `#7a1f4d` |
 | `contact_email`, `contact_whatsapp` | Contacto en el pie y en /contact |
@@ -84,6 +83,12 @@ Panel, **Ajustes > Tienda online** (se ve en la tienda en un minuto). Se guarda 
 | `shipping_rate`, `return_window_days`, etc. | Lo que dicen las páginas de envíos y devoluciones |
 
 Claves, direcciones y base de datos van en variables de entorno (`.env.template` de cada app).
+
+## Campañas de portada
+
+En el panel, "Campañas de portada": cada una tiene foto, título, texto, fechas y, opcionalmente, una lista de precios. Entran y salen solas según las fechas. Si usan una lista de precios, esta toma las fechas de la campaña y el botón lleva a una página con sus productos. Sin campañas activas se muestra la portada de los ajustes.
+
+Los productos de una campaña con fecha de fin también aparecen en "Ofertas temporales".
 
 ## Botón de arrepentimiento
 

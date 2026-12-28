@@ -20,6 +20,25 @@ const BulkImportSchema = z.object({
   photos: z.record(z.string().max(200), z.string().max(2000)),
   confirm: z.boolean(),
 })
+// Solo rutas propias o https: nada de javascript: en un enlace de la portada.
+const url = z.string().trim().max(2000).regex(/^(https?:\/\/|\/)\S*$/, 'Tiene que empezar con https:// o /').nullish()
+const date = z.string().datetime({ offset: true }).nullish()
+const CampaignSchema = z
+  .object({
+    title: text(100),
+    text: z.string().trim().max(200).nullish(),
+    image: url,
+    link: url,
+    starts_at: date,
+    ends_at: date,
+    paused: z.boolean().optional(),
+    show_countdown: z.boolean().optional(),
+    price_list_id: z.string().max(100).nullish(),
+  })
+  .refine((c) => !c.starts_at || !c.ends_at || Date.parse(c.starts_at) < Date.parse(c.ends_at), {
+    message: 'La fecha de fin tiene que ser posterior al inicio',
+    path: ['ends_at'],
+  })
 const QuoteSchema = z.object({
   postal_code: z.string().trim().regex(/^([A-Za-z]?\d{4}|[A-Za-z]\d{4}[A-Za-z]{3})$/),
   variant_id: text(100),
@@ -43,6 +62,16 @@ export default defineMiddlewares({
       matcher: '/admin/bulk-import',
       bodyParser: { sizeLimit: '1mb' },
       middlewares: [validateAndTransformBody(BulkImportSchema)],
+    },
+    {
+      method: ['POST'],
+      matcher: '/admin/store-campaigns',
+      middlewares: [validateAndTransformBody(CampaignSchema)],
+    },
+    {
+      method: ['POST'],
+      matcher: '/admin/store-campaigns/:id',
+      middlewares: [validateAndTransformBody(CampaignSchema)],
     },
     {
       method: ['POST'],

@@ -1,0 +1,15 @@
+import { model } from "@medusajs/framework/utils"
+
+// Campaña de portada. No confundir con las campañas de Promociones de Medusa.
+export const StoreCampaign = model.define("store_campaign", {
+  id: model.id().primaryKey(),
+  title: model.text(),
+  text: model.text().nullable(),
+  image: model.text().nullable(),
+  link: model.text().nullable(),
+  starts_at: model.dateTime().nullable(),
+  ends_at: model.dateTime().nullable(),
+  paused: model.boolean().default(false),
+  show_countdown: model.boolean().default(true),
+  price_list_id: model.text().nullable(),
+})

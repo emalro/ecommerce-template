@@ -1,3 +1,4 @@
+import { listCampaigns } from "@lib/data/campaigns"
 import { listCategories } from "@lib/data/categories"
 import { listTemporaryOffers, listOffers } from "@lib/data/offers"
 import { listProducts } from "@lib/data/products"
@@ -14,12 +15,23 @@ import Thumbnail from "@modules/products/components/thumbnail"
 const grid = "grid grid-cols-2 small:grid-cols-5 gap-3"
 
 export default async function HomeTemplate({ region }: { region: HttpTypes.StoreRegion }) {
-  const { banners, heroButton } = await getStoreConfig()
-  const [offers, temporaryLists, categories] = await Promise.all([
+  const { hero, heroButton } = await getStoreConfig()
+  const [campaigns, offers, temporaryLists, categories] = await Promise.all([
+    listCampaigns(),
     listOffers(region.id),
     listTemporaryOffers(),
     listCategories({ fields: "id,name,handle,parent_category_id" }),
   ])
+  // Sin campañas activas se muestra la portada de los ajustes.
+  const banners = campaigns.length
+    ? campaigns.map((c) => ({
+        title: c.title,
+        text: c.text ?? "",
+        image: c.image ?? "",
+        link: c.price_list_id ? `/campaigns/${c.id}` : c.link || "/store",
+        endsAt: (c.show_countdown && c.ends_at) || undefined,
+      }))
+    : [hero]
   const rows = await Promise.all(
     categories
       .filter((c) => !c.parent_category_id)

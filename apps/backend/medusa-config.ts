@@ -83,6 +83,7 @@ module.exports = defineConfig({
   },
   modules: [
     { resolve: "./src/modules/withdrawal" },
+    { resolve: "./src/modules/store-campaign" },
     notification,
     ...(MERCADOPAGO_ACCESS_TOKEN ? [mercadoPago] : []),
     ...(process.env.MICORREO_USER ? [correo] : []),

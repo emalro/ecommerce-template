@@ -1,15 +1,8 @@
 "use client"
 
+import { clock } from "@lib/util/clock"
 import { ChevronLeft, ChevronRight } from "@medusajs/icons"
 import { ReactNode, useEffect, useRef, useState } from "react"
-
-const clock = (ms: number) => {
-  const days = Math.floor(ms / 86_400_000)
-  const time = [(ms / 3_600_000) % 24, (ms / 60_000) % 60, (ms / 1000) % 60]
-    .map((n) => String(Math.floor(n)).padStart(2, "0"))
-    .join(":")
-  return days ? `${days} d ${time}` : time
-}
 
 const arrow =
   "flex h-10 w-10 items-center justify-center rounded-circle border border-ui-border-base bg-card"

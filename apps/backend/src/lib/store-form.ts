@@ -6,6 +6,7 @@ export type Field = { key: string; label: string; kind?: Kind; hint?: string }
 export const SECTIONS: { title: string; hint?: string; fields: Field[] }[] = [
   {
     title: "Marca y portada",
+    hint: "La portada se muestra cuando no hay campañas activas (menú Campañas de portada).",
     fields: [
       { key: "store_name", label: "Nombre de la tienda" },
       { key: "hero_title", label: "Título de la portada", hint: "Vacío: usa el nombre." },
@@ -19,26 +20,6 @@ export const SECTIONS: { title: string; hint?: string; fields: Field[] }[] = [
       },
       { key: "accent_color", label: "Color de los botones", kind: "color", hint: "Ej: #7a1f4d" },
     ],
-  },
-  {
-    title: "Más campañas del carrusel",
-    hint: "La portada es la primera. Estas aparecen si tienen título.",
-    fields: [2, 3].flatMap((n): Field[] => [
-      { key: `banner_${n}_title`, label: `Campaña ${n}: título` },
-      { key: `banner_${n}_text`, label: `Campaña ${n}: texto` },
-      {
-        key: `banner_${n}_image`,
-        label: `Campaña ${n}: foto`,
-        kind: "image",
-        hint: "Opcional. Sin foto se usa un fondo de color.",
-      },
-      {
-        key: `banner_${n}_link`,
-        label: `Campaña ${n}: enlace`,
-        kind: "image",
-        hint: "Ej: /offers. Vacío: todos los productos.",
-      },
-    ]),
   },
   {
     title: "Ventas",
