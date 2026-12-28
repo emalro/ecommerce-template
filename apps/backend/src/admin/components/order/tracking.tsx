@@ -1,6 +1,5 @@
-import { defineWidgetConfig } from "@medusajs/admin-sdk"
 import { AdminOrder, DetailWidgetProps } from "@medusajs/framework/types"
-import { Button, Container, Heading, Input, Label, Text, toast } from "@medusajs/ui"
+import { Button, Heading, Input, Label, Text, toast } from "@medusajs/ui"
 import { useEffect, useState } from "react"
 
 type Shipment = {
@@ -51,7 +50,7 @@ const TrackingWidget = ({ data }: DetailWidgetProps<AdminOrder>) => {
   }
 
   return (
-    <Container className="flex flex-col gap-y-3 px-6 py-4">
+    <div className="flex flex-col gap-y-3 px-6 py-4">
       <Heading level="h2">Seguimiento</Heading>
       <Text size="small">Si el pedido ya salió, al guardar se avisa al comprador por email.</Text>
       {shipments.map((shipment, i) => {
@@ -79,10 +78,8 @@ const TrackingWidget = ({ data }: DetailWidgetProps<AdminOrder>) => {
           </div>
         )
       })}
-    </Container>
+    </div>
   )
 }
-
-export const config = defineWidgetConfig({ zone: "order.details.side.after" })
 
 export default TrackingWidget

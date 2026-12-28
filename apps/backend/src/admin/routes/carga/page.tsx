@@ -1,4 +1,5 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
+import { ArrowUpTray } from "@medusajs/icons"
 import { Button, Container, Heading, Input, Label, Table, Text, toast, usePrompt } from "@medusajs/ui"
 import { useState } from "react"
 
@@ -207,6 +208,6 @@ const BulkImportPage = () => {
   )
 }
 
-export const config = defineRouteConfig({ label: "Carga masiva", rank: 2 })
+export const config = defineRouteConfig({ label: "Carga masiva", icon: ArrowUpTray, rank: 3 })
 
 export default BulkImportPage
