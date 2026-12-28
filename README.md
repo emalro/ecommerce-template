@@ -26,6 +26,10 @@ pnpm storefront:dev                                        # tienda: localhost:8
 python3 scripts/smoke.py                                   # compra de prueba
 ```
 
+## Publicar
+
+Pasos para Railway y Cloudflare R2 en [docs/deploy.md](docs/deploy.md).
+
 ## Mercado Pago
 
 Usa [`@ia-erp/medusa-payment-mercadopago`](https://www.npmjs.com/package/@ia-erp/medusa-payment-mercadopago), version fija, **solo el proveedor de pago**. No agregarlo a `plugins`: su conexion por OAuth pasa las llaves por un servidor del autor.

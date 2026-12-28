@@ -70,9 +70,60 @@ const correo = {
   },
 }
 
+// Fotos subidas desde el panel: en un hosting el disco se borra en cada deploy, por eso S3 o R2.
+const file = {
+  resolve: "@medusajs/medusa/file",
+  options: {
+    providers: [
+      process.env.S3_BUCKET
+        ? {
+            resolve: "@medusajs/medusa/file-s3",
+            id: "s3",
+            options: {
+              bucket: process.env.S3_BUCKET,
+              endpoint: process.env.S3_ENDPOINT,
+              region: process.env.S3_REGION || "auto",
+              access_key_id: process.env.S3_ACCESS_KEY_ID,
+              secret_access_key: process.env.S3_SECRET_ACCESS_KEY,
+              file_url: process.env.S3_FILE_URL,
+              additional_client_config: { forcePathStyle: true },
+            },
+          }
+        : {
+            resolve: "@medusajs/medusa/file-local",
+            id: "local",
+            options: { backend_url: `${MEDUSA_BACKEND_URL}/static` },
+          },
+    ],
+  },
+}
+
+// En producción los eventos, los workflows y los bloqueos van a Redis para no perderse al reiniciar.
+const redisUrl = process.env.NODE_ENV === "production" ? process.env.REDIS_URL : undefined
+const redis = redisUrl
+  ? [
+      { resolve: "@medusajs/medusa/event-bus-redis", options: { redisUrl } },
+      { resolve: "@medusajs/medusa/workflow-engine-redis", options: { redis: { redisUrl } } },
+      {
+        resolve: "@medusajs/medusa/locking",
+        options: {
+          providers: [
+            {
+              resolve: "@medusajs/medusa/locking-redis",
+              id: "redis",
+              is_default: true,
+              options: { redisUrl },
+            },
+          ],
+        },
+      },
+    ]
+  : []
+
 module.exports = defineConfig({
   projectConfig: {
     databaseUrl: process.env.DATABASE_URL,
+    redisUrl,
     http: {
       storeCors: process.env.STORE_CORS!,
       adminCors: process.env.ADMIN_CORS!,
@@ -85,6 +136,8 @@ module.exports = defineConfig({
     { resolve: "./src/modules/withdrawal" },
     { resolve: "./src/modules/store-campaign" },
     notification,
+    file,
+    ...redis,
     ...(MERCADOPAGO_ACCESS_TOKEN ? [mercadoPago] : []),
     ...(process.env.MICORREO_USER ? [correo] : []),
   ],
