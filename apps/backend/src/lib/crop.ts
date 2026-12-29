@@ -2,6 +2,8 @@
 export const SIZES = {
   desktop: { width: 1920, height: 500 },
   mobile: { width: 780, height: 560 },
+  // Tarjeta entre los productos.
+  card: { width: 600, height: 900 },
 }
 
 export const MAX_UPLOAD_MB = 10

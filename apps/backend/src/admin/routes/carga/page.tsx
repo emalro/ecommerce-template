@@ -208,6 +208,6 @@ const BulkImportPage = () => {
   )
 }
 
-export const config = defineRouteConfig({ label: "Carga masiva", icon: ArrowUpTray, rank: 4 })
+export const config = defineRouteConfig({ label: "Carga masiva", icon: ArrowUpTray, nested: "/products", rank: 1 })
 
 export default BulkImportPage

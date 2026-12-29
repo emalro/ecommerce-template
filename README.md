@@ -92,9 +92,11 @@ Panel, **Ajustes > Apariencia y ventas** (se ve en la tienda en un minuto). Se g
 
 Claves, direcciones y base de datos van en variables de entorno (`.env.template` de cada app).
 
-## Campañas de portada
+## Banners y promos
 
-En el panel, "Campañas de portada": cada una tiene título, texto, texto del botón, fechas y, opcionalmente, fotos, una lista de precios y una categoría destacada. Entran y salen solas según las fechas. Si usan una lista de precios, esta toma las fechas de la campaña y el botón lleva a una página con sus productos. La portada de los ajustes va siempre al final del carrusel.
+En el panel, "Banners y promos". Las del carrusel de portada: cada una tiene título, texto, texto del botón, fechas y, opcionalmente, fotos, una lista de precios y una categoría destacada. Entran y salen solas según las fechas. Si usan una lista de precios, esta toma las fechas de la campaña y el botón lleva a una página con sus productos. La portada de los ajustes va siempre al final del carrusel.
+
+Las de "Entre los productos" son tarjetas del tamaño de un producto que aparecen al azar (una cada 8) en Todos los productos, categorías, marcas y Ofertas. Pueden ser un aviso (foto o color, texto y enlace, o solo la imagen) o un producto marcado como Destacado.
 
 Fotos: JPG, PNG o WebP de hasta 10 MB; el panel permite elegir el recorte y las guarda en 1920 × 500 (escritorio) y 780 × 560 (celular, opcional).
 

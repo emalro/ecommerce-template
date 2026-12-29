@@ -7,7 +7,13 @@ type Size = keyof typeof SIZES
 /** Foto elegida y todavía sin subir: el recorte se aplica al guardar la campaña. */
 export type Pending = { el: HTMLImageElement; url: string; zoom: number; x: number; y: number }
 
-export type Content = { title: string; text?: string | null; button?: string | null; countdown?: string }
+export type Content = {
+  title: string
+  text?: string | null
+  button?: string | null
+  countdown?: string
+  imageOnly?: boolean
+}
 
 const TYPES = ["image/jpeg", "image/png", "image/webp"]
 
@@ -41,7 +47,7 @@ export const uploadPhoto = async (photo: Pending, size: Size): Promise<string> =
   const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/jpeg", 0.85))
   if (!blob) throw new Error("No se pudo preparar la foto")
   const form = new FormData()
-  form.append("files", blob, `portada-${size}.jpg`)
+  form.append("files", blob, `campana-${size}.jpg`)
   const res = await fetch("/admin/uploads", { method: "POST", credentials: "include", body: form })
   if (!res.ok) throw new Error("No se pudo subir la foto")
   return (await res.json()).files[0].url
@@ -51,6 +57,7 @@ export const uploadPhoto = async (photo: Pending, size: Size): Promise<string> =
 const LAYOUT = {
   desktop: { ratio: "1440 / 380", title: 3.3, text: 1.4, gap: 0.8, side: 5.5, height: "76%", max: undefined },
   mobile: { ratio: "390 / 280", title: 7.2, text: 4.1, gap: 3, side: 6, height: "79%", max: 390 },
+  card: { ratio: "600 / 900", title: 8, text: 6, gap: 3, side: 7, height: "100%", max: 240 },
 }
 
 /** Foto sin subir ubicada como quedará: primero su recorte y, si es prestada, centrada en el cuadro. */
@@ -166,15 +173,26 @@ const ImageField = ({ size, label, content, photo, value, fallback, empty, onPho
         ) : (
           saved && <img src={saved} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
         )}
-        {hasImage && (
+        {hasImage && !content.imageOnly && (
           <div
             className="pointer-events-none absolute inset-0"
-            style={{ background: "linear-gradient(to right, rgba(0,0,0,.65), rgba(0,0,0,.15))" }}
+            style={{
+              background:
+                size === "card"
+                  ? "linear-gradient(transparent 40%, rgba(0,0,0,.75))"
+                  : "linear-gradient(to right, rgba(0,0,0,.65), rgba(0,0,0,.15))",
+            }}
           />
         )}
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 flex flex-col items-start justify-center"
-          style={{ height: layout.height, padding: `0 ${layout.side}cqw`, gap: `${layout.gap}cqw` }}
+          className={`pointer-events-none absolute inset-x-0 top-0 flex flex-col items-start ${
+            size === "card" ? "justify-end" : "justify-center"
+          } ${content.imageOnly ? "hidden" : ""}`}
+          style={{
+            height: layout.height,
+            padding: size === "card" ? `${layout.side}cqw` : `0 ${layout.side}cqw`,
+            gap: `${layout.gap}cqw`,
+          }}
         >
           <span className="font-semibold leading-tight" style={{ fontSize: `${layout.title}cqw`, maxWidth: "90%" }}>
             {content.title || "Título"}

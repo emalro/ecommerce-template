@@ -14,6 +14,7 @@ type ProductCardProps = {
   original: number | null
   currency: string
   perks: Perks
+  badge?: string
 }
 
 // La única card de producto de la tienda. Cada línea reserva su alto aunque esté
@@ -28,6 +29,7 @@ const ProductCard = ({
   original,
   currency,
   perks,
+  badge,
 }: ProductCardProps) => {
   const format = (amount: number) => convertToLocale({ amount, currency_code: currency })
   const onSale = price !== null && original !== null && original > price
@@ -46,11 +48,18 @@ const ProductCard = ({
           size="square"
           className="w-full !rounded-none !shadow-none"
         />
-        {onSale && (
-          <span className="absolute bottom-2 left-2 rounded-soft bg-[#2968c8] px-2 txt-compact-small-plus uppercase text-[#ffffff]">
-            Oferta
-          </span>
-        )}
+        <span className="absolute bottom-2 left-2 flex gap-1">
+          {badge && (
+            <span className="rounded-soft bg-[#16181d] px-2 txt-compact-small-plus uppercase text-[#ffffff]">
+              {badge}
+            </span>
+          )}
+          {onSale && (
+            <span className="rounded-soft bg-[#2968c8] px-2 txt-compact-small-plus uppercase text-[#ffffff]">
+              Oferta
+            </span>
+          )}
+        </span>
       </div>
       <div className="flex flex-col p-3">
         <span className="line-clamp-2 h-10 txt-medium text-ui-fg-base" data-testid="product-title">

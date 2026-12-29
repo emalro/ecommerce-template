@@ -139,6 +139,6 @@ const ShipmentsPage = () => {
   )
 }
 
-export const config = defineRouteConfig({ label: "Envíos", icon: TruckFast, rank: 2 })
+export const config = defineRouteConfig({ label: "Envíos", icon: TruckFast, nested: "/orders", rank: 1 })
 
 export default ShipmentsPage

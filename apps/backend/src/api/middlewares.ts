@@ -37,6 +37,14 @@ const CampaignSchema = z
     paused: z.boolean().optional(),
     show_countdown: z.boolean().optional(),
     price_list_id: z.string().max(100).nullish(),
+    placement: z.enum(['carousel', 'listing']).optional(),
+    product_id: z.string().max(100).nullish(),
+    image_only: z.boolean().optional(),
+  })
+  .refine((c) => !c.image_only || !!c.image, { message: 'Para mostrar solo la imagen, subí una foto', path: ['image'] })
+  .refine((c) => c.placement !== 'listing' || !c.price_list_id, {
+    message: 'Las tarjetas de los listados no usan lista de precios',
+    path: ['price_list_id'],
   })
   .refine((c) => !c.starts_at || !c.ends_at || Date.parse(c.starts_at) < Date.parse(c.ends_at), {
     message: 'La fecha de fin tiene que ser posterior al inicio',

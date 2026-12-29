@@ -12,7 +12,7 @@ const INFO: Record<HomeSection["id"], [string, string]> = {
 }
 
 const FIXED = [
-  ["Campañas", "El carrusel de arriba. Se maneja en Campañas de portada. La portada de Ajustes va última."],
+  ["Campañas", "El carrusel de arriba. Se maneja en Banners y promos. La portada de Ajustes va última."],
   ["Accesos rápidos", "Incluye el botón de arrepentimiento, que es obligatorio."],
 ]
 

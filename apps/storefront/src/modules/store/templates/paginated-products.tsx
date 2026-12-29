@@ -1,7 +1,9 @@
 import { listProductsWithSort } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
+import { mixPromos } from "@lib/util/mix-promos"
 import { OptionValueIds } from "@lib/util/product-option-filters"
 import ProductPreview from "@modules/products/components/product-preview"
+import { getPromoCards, PromoCard } from "@modules/products/components/promo-cards"
 import { Pagination } from "@modules/store/components/pagination"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 
@@ -70,19 +72,21 @@ export default async function PaginatedProducts({
 
   const totalPages = Math.ceil(count / PRODUCT_LIMIT)
 
+  const cards: PromoCard[] = products.map((p) => ({
+    key: p.id,
+    node: <ProductPreview product={p} region={region} />,
+  }))
+  const promos = (await getPromoCards(region)).filter((promo) => !products.some((p) => p.handle === promo.handle))
+
   return (
     <>
       <ul
         className="grid grid-cols-2 w-full small:grid-cols-3 medium:grid-cols-4 gap-3"
         data-testid="products-list"
       >
-        {products.map((p) => {
-          return (
-            <li key={p.id}>
-              <ProductPreview product={p} region={region} />
-            </li>
-          )
-        })}
+        {mixPromos(cards, promos, Math.random()).map(({ key, node }) => (
+          <li key={key}>{node}</li>
+        ))}
       </ul>
       {totalPages > 1 && (
         <Pagination

@@ -110,7 +110,8 @@ const CartsPage = () => {
 export const config = defineRouteConfig({
   label: "Carritos abandonados",
   icon: ShoppingCart,
-  rank: 6,
+  nested: "/orders",
+  rank: 3,
 })
 
 export default CartsPage

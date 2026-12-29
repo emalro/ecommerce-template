@@ -26,6 +26,9 @@ export type CampaignInput = {
   paused?: boolean
   show_countdown?: boolean
   price_list_id?: string | null
+  placement?: "carousel" | "listing"
+  product_id?: string | null
+  image_only?: boolean
 }
 
 const toModel = ({ starts_at, ends_at, ...rest }: CampaignInput) => ({
