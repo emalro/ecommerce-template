@@ -69,7 +69,8 @@ const ProductCard = ({
         <s className="mt-1 h-5 txt-small text-ui-fg-muted" data-testid="original-price">
           {onSale && format(original)}
         </s>
-        <span className="flex h-7 items-center gap-2">
+        {/* En tarjetas angostas el descuento baja de renglón: el alto queda reservado. */}
+        <span className="flex h-[52px] flex-wrap content-start items-center gap-x-2 large:h-7 large:flex-nowrap">
           <span className="text-[22px] leading-7 text-ui-fg-base" data-testid="price">
             {price !== null && format(price)}
           </span>
