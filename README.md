@@ -110,6 +110,10 @@ Obligatorio (Disposición 954/2025). En la portada lleva a `/arrepentimiento` la
 
 Salen al confirmar un pedido y al usar el botón de arrepentimiento. En `apps/backend/.env`: `SMTP_URL` (la da cualquier proveedor de correo) y `EMAIL_FROM` (una dirección que ese proveedor te deje usar). Sin `SMTP_URL` no se envía nada: solo queda en el log.
 
+## Puesta en marcha
+
+El panel tiene una pantalla "Puesta en marcha" con lo que falta para vender: datos de la tienda, productos propios, cobros, envíos y correos. Los datos de la demo no cuentan como propios. De las variables del servidor solo muestra si están cargadas, nunca su valor.
+
 ## Para un proyecto nuevo
 
 - Nombre y textos: desde el panel (ver arriba)

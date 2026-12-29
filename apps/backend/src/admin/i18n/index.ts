@@ -1,4 +1,4 @@
-import es from "./json/es.json" with { type: "json" }
+import es from "./json/es.json"
 
 // Solo los textos del panel de Medusa que se reemplazan.
 export default {
