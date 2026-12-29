@@ -1,4 +1,5 @@
 import { sdk } from "@lib/config"
+import { parseHomeLayout } from "@lib/util/home-layout"
 import { STORE_NAME } from "@lib/util/site"
 import { HttpTypes } from "@medusajs/types"
 import { cache } from "react"
@@ -39,6 +40,7 @@ export const getStoreConfig = cache(async () => {
       imageMobile: text("hero_image_mobile") || undefined,
       link: "/store",
     },
+    homeLayout: parseHomeLayout(text("home_layout")),
     accentColor: text("accent_color"),
     freeShippingFrom: Number(text("free_shipping_from")) || 0,
     installments: Number(text("installments_interest_free")) || 0,

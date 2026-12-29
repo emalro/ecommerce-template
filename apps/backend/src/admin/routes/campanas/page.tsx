@@ -312,7 +312,7 @@ const CampaignsPage = () => {
       {failed && <Text className="px-6 py-4">{failed}</Text>}
       {campaigns?.length === 0 && (
         <Text className="px-6 py-4">
-          No hay campañas. La portada muestra la de Configuraciones, Apariencia y ventas.
+          No hay campañas. El carrusel muestra solo la portada de Configuraciones, Apariencia y ventas.
         </Text>
       )}
       {campaigns?.map((c) => {

@@ -16,8 +16,8 @@ export const SECTIONS: { tab: (typeof TABS)[number]; title: string; hint?: strin
   },
   {
     tab: "Marca",
-    title: "Portada sin campañas",
-    hint: "Se muestra cuando no hay ninguna campaña activa.",
+    title: "Portada de la tienda",
+    hint: "Es la última imagen del carrusel. Si no hay campañas, la única.",
     fields: [
       { key: "hero_title", label: "Título de la portada", hint: "Vacío: usa el nombre." },
       { key: "hero_subtitle", label: "Subtítulo" },
