@@ -51,6 +51,10 @@ Prueba sin tocar la API real: ver las instrucciones en `scripts/mp_test.py`.
 
 Si la factura se emite desde la web de ARCA o la hace un contador, se anota en el pedido (panel, caja **Facturacion**) con letra, punto de venta y numero. El numero no se valida contra ARCA.
 
+## Estadísticas
+
+Panel, **Estadísticas**: ventas cobradas de hoy, 7, 30 o 90 días comparadas con el período anterior, medios de pago, envíos, productos que más facturan y descarga de los pedidos para Excel. Cada venta cuenta el día en que se hizo el pedido (hora de Argentina). No mide visitas.
+
 ## Pendientes del día
 
 Panel, **Pendientes**: cobros por confirmar, pedidos por preparar y despachar, envíos por cargar en MiCorreo, arrepentimientos sin resolver y variantes con 3 unidades o menos.

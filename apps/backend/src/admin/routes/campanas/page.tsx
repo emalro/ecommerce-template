@@ -362,6 +362,6 @@ const CampaignsPage = () => {
   )
 }
 
-export const config = defineRouteConfig({ label: "Campañas de portada", icon: Photo, rank: 2 })
+export const config = defineRouteConfig({ label: "Campañas de portada", icon: Photo, rank: 3 })
 
 export default CampaignsPage
