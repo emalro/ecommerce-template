@@ -115,6 +115,10 @@ Salen al confirmar un pedido y al usar el botón de arrepentimiento. En `apps/ba
 - Imágenes de demo: `apps/backend/static/`
 - Secretos: cambiar `JWT_SECRET` y `COOKIE_SECRET` antes de publicar
 
+## Carritos abandonados
+
+Panel, **Carritos abandonados**: compradores que dejaron su email y no terminaron la compra (entre 1 y 30 días). Cada uno se puede recordar una sola vez por email, a mano. El enlace del correo arma un carrito nuevo con los mismos productos (usa `STOREFRONT_URL`); sin `SMTP_URL` el correo solo se anota en el log.
+
 ## Estado
 
 - [x] Medusa, región Argentina y tienda demo

@@ -103,3 +103,27 @@ export const passwordResetEmail = (storeName: string, link: string) => ({
   subject: `${storeName}: cambiar tu contraseña`,
   html: `<p>Pediste cambiar tu contraseña.</p><p><a href="${escapeHtml(link)}">Elegir una contraseña nueva</a></p><p>El enlace vence en poco tiempo. Si no fuiste vos, ignorá este correo.</p>`,
 })
+
+export function abandonedCartEmail(cart: {
+  storeName: string
+  currency: string
+  total: number
+  link: string
+  contactEmail?: string
+  items: { title: string; variant?: string | null; quantity: number; total: number }[]
+}) {
+  const items = cart.items
+    .map(
+      (i) =>
+        `<li>${i.quantity} x ${escapeHtml(i.title)}${i.variant ? ` (${escapeHtml(i.variant)})` : ""}: ${money(i.total, cart.currency)}</li>`
+    )
+    .join("")
+  const optOut = cart.contactEmail
+    ? `<p>Si no querés recibir estos recordatorios, escribinos a <a href="mailto:${escapeHtml(cart.contactEmail)}">${escapeHtml(cart.contactEmail)}</a>.</p>`
+    : ""
+
+  return {
+    subject: `${cart.storeName}: te quedaron productos en el carrito`,
+    html: `<p>Dejaste esto en tu carrito. Si todavía lo querés, podés terminar la compra cuando quieras.</p><ul>${items}</ul><p>Total sin envío: <strong>${money(cart.total, cart.currency)}</strong></p><p><a href="${escapeHtml(cart.link)}">Volver a mi carrito</a></p><p>Precios y stock pueden cambiar hasta que confirmes la compra.</p>${optOut}`,
+  }
+}
