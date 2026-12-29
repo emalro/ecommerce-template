@@ -1,7 +1,7 @@
 import { Metadata } from "next"
 
 import { getStoreConfig } from "@lib/data/store"
-import { PolicyPage } from "@modules/policies/templates"
+import { PageText, PolicyPage } from "@modules/policies/templates"
 
 export const dynamic = "force-static"
 export const revalidate = 60
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 }
 
 export default async function ContactPage() {
-  const { name, email, whatsapp } = await getStoreConfig()
+  const { name, email, whatsapp, pages } = await getStoreConfig()
 
   return (
     <PolicyPage title="Contacto">
@@ -22,6 +22,7 @@ export default async function ContactPage() {
       </p>
       {email && <p>Email: {email}</p>}
       {whatsapp && <p>WhatsApp: {whatsapp}</p>}
+      <PageText text={pages.contact} />
     </PolicyPage>
   )
 }

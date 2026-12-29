@@ -8,7 +8,7 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import DeveloperCredit from "@modules/layout/components/developer-credit";
 
 export default async function Footer() {
-  const { name, email, whatsapp } = await getStoreConfig()
+  const { name, email, whatsapp, showAbout, showFaq } = await getStoreConfig()
   const [{ collections }, productCategories] = await Promise.all([
     listCollections({ fields: "id,handle,title" }),
     listCategories({
@@ -123,6 +123,26 @@ export default async function Footer() {
                 Atención al cliente
               </span>
               <ul className="grid grid-cols-1 gap-y-2 text-ui-fg-subtle txt-small">
+                {showAbout && (
+                  <li>
+                    <LocalizedClientLink
+                      className="hover:text-ui-fg-base"
+                      href="/quienes-somos"
+                    >
+                      Quiénes somos
+                    </LocalizedClientLink>
+                  </li>
+                )}
+                {showFaq && (
+                  <li>
+                    <LocalizedClientLink
+                      className="hover:text-ui-fg-base"
+                      href="/preguntas-frecuentes"
+                    >
+                      Preguntas frecuentes
+                    </LocalizedClientLink>
+                  </li>
+                )}
                 <li>
                   <LocalizedClientLink
                     className="hover:text-ui-fg-base"

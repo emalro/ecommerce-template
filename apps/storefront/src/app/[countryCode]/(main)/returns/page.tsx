@@ -1,7 +1,8 @@
 import { Metadata } from "next"
 
+import { getStoreConfig } from "@lib/data/store"
 import { getStorePolicies } from "@lib/data/store-policies"
-import { PoliciesUnavailable, PolicyPage } from "@modules/policies/templates"
+import { PoliciesUnavailable, PageText, PolicyPage } from "@modules/policies/templates"
 
 export const dynamic = "force-static"
 export const revalidate = 60
@@ -16,6 +17,7 @@ export default async function ReturnsPage(props: {
 }) {
   const { countryCode } = await props.params
   const { current } = await getStorePolicies(countryCode)
+  const { pages } = await getStoreConfig()
 
   return (
     <PolicyPage title="Política de devoluciones">
@@ -33,6 +35,7 @@ export default async function ReturnsPage(props: {
       ) : (
         <PoliciesUnavailable />
       )}
+      <PageText text={pages.returns} />
     </PolicyPage>
   )
 }

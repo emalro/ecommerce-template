@@ -119,6 +119,10 @@ Salen al confirmar un pedido y al usar el botón de arrepentimiento. En `apps/ba
 
 Panel, **Carritos abandonados**: compradores que dejaron su email y no terminaron la compra (entre 1 y 30 días). Cada uno se puede recordar una sola vez por email, a mano. El enlace del correo arma un carrito nuevo con los mismos productos (usa `STOREFRONT_URL`); sin `SMTP_URL` el correo solo se anota en el log.
 
+## Páginas
+
+Panel, **Páginas**: textos de Quiénes somos, Preguntas frecuentes (ocultas hasta activarlas), envíos, devoluciones, términos, privacidad y contacto. Admite `## subtítulo`, `- lista`, párrafos e imágenes. Los textos de ejemplo de términos y privacidad hay que reemplazarlos antes de publicar.
+
 ## Estado
 
 - [x] Medusa, región Argentina y tienda demo

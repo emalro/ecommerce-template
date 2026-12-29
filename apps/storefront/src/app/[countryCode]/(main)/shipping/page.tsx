@@ -1,8 +1,10 @@
 import { Metadata } from "next"
 
+import { getStoreConfig } from "@lib/data/store"
 import { getStorePolicies } from "@lib/data/store-policies"
 import {
   PoliciesUnavailable,
+  PageText,
   PolicyPage,
   ShippingSummary,
 } from "@modules/policies/templates"
@@ -20,6 +22,7 @@ export default async function ShippingPage(props: {
 }) {
   const { countryCode } = await props.params
   const { current, currencyCode } = await getStorePolicies(countryCode)
+  const { pages } = await getStoreConfig()
 
   return (
     <PolicyPage title="Información de envíos">
@@ -36,6 +39,7 @@ export default async function ShippingPage(props: {
       ) : (
         <PoliciesUnavailable />
       )}
+      <PageText text={pages.shipping} />
     </PolicyPage>
   )
 }

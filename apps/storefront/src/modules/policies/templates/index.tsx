@@ -1,4 +1,5 @@
 import { convertToLocale } from "@lib/util/money"
+import { parsePageText } from "@lib/util/page-text"
 import { formatDayRange, StorePolicies } from "@lib/util/store-policies"
 
 export const formatShippingRate = (rate: number, currencyCode: string) =>
@@ -46,4 +47,22 @@ export const PlaceholderNotice = () => (
   <p className="text-ui-fg-subtle" data-testid="policy-placeholder">
     Este es un texto de ejemplo. Reemplazalo por el de tu tienda antes de publicar.
   </p>
+)
+
+export const PageText = ({ text }: { text: string }) => (
+  <>
+    {parsePageText(text).map((block, i) =>
+      block.type === "title" ? (
+        <h2 key={i} className="text-xl-semi">{block.text}</h2>
+      ) : block.type === "list" ? (
+        <ul key={i} className="list-disc pl-5">
+          {block.items.map((item, j) => <li key={j}>{item}</li>)}
+        </ul>
+      ) : block.type === "image" ? (
+        <img key={i} src={block.src} alt={block.alt} loading="lazy" className="h-auto w-full rounded-md" />
+      ) : (
+        <p key={i} className="break-words">{block.text}</p>
+      )
+    )}
+  </>
 )
