@@ -135,6 +135,7 @@ module.exports = defineConfig({
   modules: [
     { resolve: "./src/modules/withdrawal" },
     { resolve: "./src/modules/store-campaign" },
+    { resolve: "./src/modules/price-change" },
     notification,
     file,
     ...redis,

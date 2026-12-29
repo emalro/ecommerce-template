@@ -65,6 +65,12 @@ Al entrar al panel, arriba de Pedidos hay un resumen. Desde **Pendientes** se co
 
 Panel, **Carga masiva**: bajar la plantilla, completar una fila por talle y color, elegir las fotos, revisar y cargar. Acepta el CSV tal como lo guarda Excel. Los productos que ya existen (mismo nombre) no se modifican.
 
+## Actualizar precios en bloque
+
+Productos > Actualizar precios sube o baja un porcentaje por categoría y marca, con vista previa. Cambia el precio normal en pesos; las listas de precios (ofertas y campañas) quedan igual. Cada cambio queda en un historial con usuario, antes y después, descargable en CSV, y el último se puede deshacer. Las ediciones hechas producto por producto no se registran.
+
+Al actualizar el proyecto, correr `npx medusa db:migrate` en `apps/backend`.
+
 ## Portada, ofertas y modo oscuro
 
 - La portada de los ajustes (`hero_*`) es la última imagen del carrusel; sin campañas activas, la única.

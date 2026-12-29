@@ -135,7 +135,7 @@ export function customers(orders: any[], accounts: any[]) {
 
 // Punto y coma, coma decimal y BOM: así lo abre Excel en español. El apóstrofo evita
 // que un texto que empieza con = + - @ se ejecute como fórmula.
-const csv = (header: string, rows: (string | number)[][]) => {
+export const csv = (header: string, rows: (string | number)[][]) => {
   const cell = (value: string | number) => {
     const text =
       typeof value === "number"
