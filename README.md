@@ -67,7 +67,7 @@ Panel, **Carga masiva**: bajar la plantilla, completar una fila por talle y colo
 
 ## Portada, ofertas y modo oscuro
 
-- Sin campañas activas, el carrusel muestra la portada de los ajustes (`hero_*`).
+- La portada de los ajustes (`hero_*`) es la última imagen del carrusel; sin campañas activas, la única.
 - Las ofertas salen de las listas de precios de tipo oferta (panel, **Listas de precios**). La "Oferta del día" es la de mayor descuento.
 - La foto de cada categoría es la de su primer producto.
 - El modo oscuro sigue al dispositivo y se puede cambiar desde el encabezado.
@@ -92,9 +92,11 @@ Panel, **Ajustes > Apariencia y ventas** (se ve en la tienda en un minuto). Se g
 
 Claves, direcciones y base de datos van en variables de entorno (`.env.template` de cada app).
 
-## Campañas de portada
+## Banners y promos
 
-En el panel, "Campañas de portada": cada una tiene título, texto, texto del botón, fechas y, opcionalmente, fotos, una lista de precios y una categoría destacada. Entran y salen solas según las fechas. Si usan una lista de precios, esta toma las fechas de la campaña y el botón lleva a una página con sus productos. Sin campañas activas se muestra la portada de los ajustes.
+En el panel, "Banners y promos". Las del carrusel de portada: cada una tiene título, texto, texto del botón, fechas y, opcionalmente, fotos, una lista de precios y una categoría destacada. Entran y salen solas según las fechas. Si usan una lista de precios, esta toma las fechas de la campaña y el botón lleva a una página con sus productos. La portada de los ajustes va siempre al final del carrusel.
+
+Las de "Entre los productos" son tarjetas del tamaño de un producto que aparecen al azar (una cada 8) en Todos los productos, categorías, marcas y Ofertas. Pueden ser un aviso (foto o color, texto y enlace, o solo la imagen) o un producto marcado como Destacado.
 
 Fotos: JPG, PNG o WebP de hasta 10 MB; el panel permite elegir el recorte y las guarda en 1920 × 500 (escritorio) y 780 × 560 (celular, opcional).
 
@@ -122,6 +124,10 @@ Panel, **Carritos abandonados**: compradores que dejaron su email y no terminaro
 ## Páginas
 
 Panel, **Páginas**: textos de Quiénes somos, Preguntas frecuentes (ocultas hasta activarlas), envíos, devoluciones, términos, privacidad y contacto. Admite `## subtítulo`, `- lista`, párrafos e imágenes. Los textos de ejemplo de términos y privacidad hay que reemplazarlos antes de publicar.
+
+## Portada
+
+Panel, **Portada**: qué secciones se ven en el inicio y en qué orden (ofertas temporales, ofertas, categorías y productos por categoría). El carrusel y los accesos rápidos quedan fijos.
 
 ## Estado
 

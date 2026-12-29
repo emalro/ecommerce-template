@@ -89,6 +89,6 @@ const WithdrawalsPage = () => {
   )
 }
 
-export const config = defineRouteConfig({ label: "Arrepentimientos", icon: ArrowUturnLeft, rank: 5 })
+export const config = defineRouteConfig({ label: "Arrepentimientos", icon: ArrowUturnLeft, nested: "/orders", rank: 2 })
 
 export default WithdrawalsPage

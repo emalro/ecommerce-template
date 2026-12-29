@@ -11,20 +11,21 @@ import TemporaryOffers from "@modules/home/components/temporary-offers"
 import Panel from "@modules/home/components/panel"
 import ProductPreview from "@modules/products/components/product-preview"
 import Thumbnail from "@modules/products/components/thumbnail"
+import { Fragment } from "react"
 
 const grid = "grid grid-cols-2 small:grid-cols-5 gap-3"
 
 export default async function HomeTemplate({ region }: { region: HttpTypes.StoreRegion }) {
-  const { hero, heroButton } = await getStoreConfig()
+  const { hero, heroButton, homeLayout } = await getStoreConfig()
   const [campaigns, offers, temporaryLists, categories] = await Promise.all([
     listCampaigns(),
     listOffers(region.id),
     listTemporaryOffers(),
     listCategories({ fields: "id,name,handle,parent_category_id" }),
   ])
-  // Sin campañas activas se muestra la portada de los ajustes.
-  const banners = campaigns.length
-    ? campaigns.map((c) => ({
+  // La portada de los ajustes es la más estable: va siempre al final del carrusel.
+  const banners = [
+    ...campaigns.map((c) => ({
         title: c.title,
         text: c.text ?? "",
         image: c.image ?? "",
@@ -32,8 +33,9 @@ export default async function HomeTemplate({ region }: { region: HttpTypes.Store
         link: c.price_list_id || c.category_id ? `/campaigns/${c.id}` : c.link || "/store",
         button: c.button_text ?? undefined,
         endsAt: (c.show_countdown && c.ends_at) || undefined,
-      }))
-    : [hero]
+      })),
+    hero,
+  ]
   const rows = await Promise.all(
     categories
       .filter((c) => !c.parent_category_id)
@@ -64,6 +66,61 @@ export default async function HomeTemplate({ region }: { region: HttpTypes.Store
     { title: "Devolución", text: "Cómo devolver tu compra.", icon: ArrowUturnLeft, href: "/returns" },
   ]
 
+  const sections = {
+    temporary: temporary.length > 0 && (
+      <TemporaryOffers
+        items={temporary.map(({ product, endsAt }) => ({
+          id: product.id,
+          endsAt,
+          card: <ProductPreview product={product} region={region} />,
+        }))}
+      />
+    ),
+    offers: moreOffers.length > 0 && (
+      <Panel title="Ofertas" href="/offers" link="Ver todas las ofertas">
+        <div className={grid}>
+          {moreOffers.slice(0, 5).map((product) => (
+            <ProductPreview key={product.id} product={product} region={region} />
+          ))}
+        </div>
+      </Panel>
+    ),
+    categories: withProducts.length > 0 && (
+      <Panel title="Categorías" href="/store" link="Ver todos los productos">
+        <ul className="grid grid-cols-2 small:grid-cols-4 gap-3">
+          {withProducts.map(({ category, products }) => (
+            <li key={category.id}>
+              <LocalizedClientLink
+                href={`/categories/${category.handle}`}
+                className="flex items-center gap-3 overflow-hidden rounded-base border border-ui-border-base"
+              >
+                {/* La foto del primer producto representa a la categoría. */}
+                <span className="w-12 small:w-24 shrink-0">
+                  <Thumbnail thumbnail={products[0].thumbnail} size="square" className="!rounded-none !p-0 !shadow-none" />
+                </span>
+                <span className="min-w-0 truncate txt-small small:text-base font-semibold text-ui-fg-base">{category.name}</span>
+              </LocalizedClientLink>
+            </li>
+          ))}
+        </ul>
+      </Panel>
+    ),
+    rows: withProducts.slice(0, 3).map(({ category, products }) => (
+      <Panel
+        key={category.id}
+        title={category.name}
+        href={`/categories/${category.handle}`}
+        link="Ver todo"
+      >
+        <div className={grid}>
+          {products.map((product) => (
+            <ProductPreview key={product.id} product={product} region={region} />
+          ))}
+        </div>
+      </Panel>
+    )),
+  }
+
   return (
     <>
       <h1 className="sr-only">{banners[0].title}</h1>
@@ -87,61 +144,11 @@ export default async function HomeTemplate({ region }: { region: HttpTypes.Store
           ))}
         </ul>
 
-        {temporary.length > 0 && (
-          <TemporaryOffers
-            items={temporary.map(({ product, endsAt }) => ({
-              id: product.id,
-              endsAt,
-              card: <ProductPreview product={product} region={region} />,
-            }))}
-          />
-        )}
-
-        {moreOffers.length > 0 && (
-          <Panel title="Ofertas" href="/offers" link="Ver todas las ofertas">
-            <div className={grid}>
-              {moreOffers.slice(0, 5).map((product) => (
-                <ProductPreview key={product.id} product={product} region={region} />
-              ))}
-            </div>
-          </Panel>
-        )}
-
-        {withProducts.length > 0 && (
-          <Panel title="Categorías" href="/store" link="Ver todos los productos">
-            <ul className="grid grid-cols-2 small:grid-cols-4 gap-3">
-              {withProducts.map(({ category, products }) => (
-                <li key={category.id}>
-                  <LocalizedClientLink
-                    href={`/categories/${category.handle}`}
-                    className="flex items-center gap-3 overflow-hidden rounded-base border border-ui-border-base"
-                  >
-                    {/* La foto del primer producto representa a la categoría. */}
-                    <span className="w-12 small:w-24 shrink-0">
-                      <Thumbnail thumbnail={products[0].thumbnail} size="square" className="!rounded-none !p-0 !shadow-none" />
-                    </span>
-                    <span className="min-w-0 truncate txt-small small:text-base font-semibold text-ui-fg-base">{category.name}</span>
-                  </LocalizedClientLink>
-                </li>
-              ))}
-            </ul>
-          </Panel>
-        )}
-
-        {withProducts.slice(0, 3).map(({ category, products }) => (
-          <Panel
-            key={category.id}
-            title={category.name}
-            href={`/categories/${category.handle}`}
-            link="Ver todo"
-          >
-            <div className={grid}>
-              {products.map((product) => (
-                <ProductPreview key={product.id} product={product} region={region} />
-              ))}
-            </div>
-          </Panel>
-        ))}
+        {homeLayout
+          .filter((section) => section.visible)
+          .map((section) => (
+            <Fragment key={section.id}>{sections[section.id]}</Fragment>
+          ))}
       </div>
     </>
   )

@@ -267,7 +267,7 @@ const PagesPage = () => {
 export const config = defineRouteConfig({
   label: "Páginas",
   icon: DocumentText,
-  rank: 7,
+  rank: 4,
 })
 
 export default PagesPage

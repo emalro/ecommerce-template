@@ -8,10 +8,13 @@ import StoreHits from "@modules/store/components/store-hits"
 import StoreRefinements from "@modules/store/components/store-refinements"
 import { Perks } from "@lib/util/perks"
 import StoreSearchBox from "@modules/store/components/store-search-box"
+import type { PromoCard } from "@modules/products/components/promo-cards"
 
 const PRODUCT_LIMIT = 12
 
-const StoreTemplate = ({ currencyCode, perks }: { currencyCode: string; perks: Perks }) => {
+type Props = { currencyCode: string; perks: Perks; promos: PromoCard[] }
+
+const StoreTemplate = ({ currencyCode, perks, promos }: Props) => {
   return (
     <div className="py-6 content-container" data-testid="category-container">
       <div className="mb-8 text-2xl-semi">
@@ -33,6 +36,7 @@ const StoreTemplate = ({ currencyCode, perks }: { currencyCode: string; perks: P
               hitsPerPage={PRODUCT_LIMIT}
               currencyCode={currencyCode}
               perks={perks}
+              promos={promos}
             />
           </div>
         </InstantSearch>

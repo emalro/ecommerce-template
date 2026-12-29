@@ -1,6 +1,6 @@
 import { model } from "@medusajs/framework/utils"
 
-// Campaña de portada. No confundir con las campañas de Promociones de Medusa.
+// Campaña de la tienda (portada o listados). No confundir con las campañas de Promociones de Medusa.
 export const StoreCampaign = model.define("store_campaign", {
   id: model.id().primaryKey(),
   title: model.text(),
@@ -17,4 +17,9 @@ export const StoreCampaign = model.define("store_campaign", {
   paused: model.boolean().default(false),
   show_countdown: model.boolean().default(true),
   price_list_id: model.text().nullable(),
+  // "carousel" (portada) o "listing" (tarjeta entre los productos).
+  placement: model.text().default("carousel"),
+  // Solo en listados: con producto, la tarjeta es ese producto marcado como destacado.
+  product_id: model.text().nullable(),
+  image_only: model.boolean().default(false),
 })

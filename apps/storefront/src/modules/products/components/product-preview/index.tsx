@@ -6,15 +6,18 @@ import ProductCard from "../product-card"
 export default async function ProductPreview({
   product,
   region,
+  badge,
 }: {
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
+  badge?: string
 }) {
   const { cheapestPrice } = getProductPrice({ product })
   const perks = await getStoreConfig()
 
   return (
     <ProductCard
+      badge={badge}
       handle={product.handle!}
       title={product.title}
       brand={product.collection?.title}

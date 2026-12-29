@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 
 import { getRegion } from "@lib/data/regions"
 import { getStoreConfig } from "@lib/data/store"
+import { getPromoCards } from "@modules/products/components/promo-cards"
 import StoreTemplate from "@modules/store/templates"
 
 export const metadata: Metadata = {
@@ -22,8 +23,11 @@ export default async function StorePage(props: {
 
   const { installments, freeShippingFrom } = await getStoreConfig()
 
+  const promos = await getPromoCards(region)
+
   return (
     <StoreTemplate
+      promos={promos}
       currencyCode={region.currency_code}
       perks={{ installments, freeShippingFrom }}
     />
