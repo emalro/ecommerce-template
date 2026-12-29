@@ -20,6 +20,13 @@ const BulkImportSchema = z.object({
   photos: z.record(z.string().max(200), z.string().max(2000)),
   confirm: z.boolean(),
 })
+const BulkPriceSchema = z.object({
+  category_id: z.string().max(100).nullish(),
+  collection_id: z.string().max(100).nullish(),
+  percent: z.number().min(-90).max(500).refine((n) => n !== 0, 'El porcentaje no puede ser 0'),
+  round: z.boolean(),
+  token: z.string().max(1_000_000).optional(),
+})
 // Solo rutas propias o https: nada de javascript: en un enlace de la portada.
 const url = z.string().trim().max(2000).regex(/^(https?:\/\/|\/)\S*$/, 'Tiene que empezar con https:// o /').nullish()
 const date = z.string().datetime({ offset: true }).nullish()
@@ -73,6 +80,12 @@ export default defineMiddlewares({
       matcher: '/admin/bulk-import',
       bodyParser: { sizeLimit: '1mb' },
       middlewares: [validateAndTransformBody(BulkImportSchema)],
+    },
+    {
+      method: ['POST'],
+      matcher: '/admin/bulk-prices',
+      bodyParser: { sizeLimit: '2mb' },
+      middlewares: [validateAndTransformBody(BulkPriceSchema)],
     },
     {
       method: ['POST'],
