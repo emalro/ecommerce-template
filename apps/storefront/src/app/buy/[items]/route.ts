@@ -53,20 +53,20 @@ export async function GET(
 
   const missing = await findMissingVariantIds(items.map((item) => item.variant_id))
   if (missing.length) {
-    return textResponse(`Unknown items: ${missing.join(", ")}`, 404)
+    return textResponse(`Algunos productos ya no están disponibles: ${missing.join(", ")}`, 404)
   }
 
   let cartId: string
   try {
     cartId = await createCartWithItems(resolved.region.id, items)
   } catch {
-    return textResponse("One or more items in this link can't be purchased", 400)
+    return textResponse("Alguno de los productos de este enlace ya no se puede comprar", 400)
   }
 
   await activateCart(cartId)
 
   return NextResponse.redirect(
-    `${getRequestOrigin(request)}/${resolved.countryCode}/checkout`,
+    `${getRequestOrigin(request)}/${resolved.countryCode}/checkout?step=address`,
     { status: 303, headers: NO_STORE }
   )
 }
