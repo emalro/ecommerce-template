@@ -1,4 +1,4 @@
-import { statistics, toCsv } from "../statistics"
+import { statistics, toCsv, customers, customersCsv } from "../statistics"
 
 const order = (display_id: number, created_at: string, amount: number, extra = {}) => ({
   display_id,
@@ -44,4 +44,22 @@ describe("statistics", () => {
     expect(csv).toContain("\"'=1+1\"")
     expect(csv).toContain('"10,5"')
   })
+})
+
+it("lista clientes por email, con lo cobrado, y escapa fórmulas", () => {
+  const order = (email: string, amount: number, name: string, status = "pending") => ({
+    email,
+    status,
+    shipping_address: { first_name: name, phone: "11 5555" },
+    payment_collections: [{ captured_amount: amount }],
+  })
+  const rows = customers(
+    [order("A@x.test", 100, "Ana"), order("a@x.test", 50, "Vieja"), order("b@x.test", 0, "Sin cobro"), order("c@x.test", 9, "Anulado", "canceled")],
+    [{ email: "d@x.test", first_name: "=Dani" }]
+  )
+  expect(rows.map((r) => [r.email, r.name, r.orders, r.total])).toEqual([
+    ["a@x.test", "Ana", 2, 150],
+    ["d@x.test", "=Dani", 0, 0],
+  ])
+  expect(customersCsv(rows)).toContain(`"'=Dani"`)
 })

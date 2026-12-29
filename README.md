@@ -53,7 +53,7 @@ Si la factura se emite desde la web de ARCA o la hace un contador, se anota en e
 
 ## Estadísticas
 
-Panel, **Estadísticas**: ventas cobradas de hoy, 7, 30 o 90 días comparadas con el período anterior, medios de pago, envíos, productos que más facturan y descarga de los pedidos para Excel. Cada venta cuenta el día en que se hizo el pedido (hora de Argentina). No mide visitas.
+Panel, **Estadísticas**: ventas cobradas de hoy, 7, 30 o 90 días comparadas con el período anterior, medios de pago, envíos, productos que más facturan y descarga para Excel de los pedidos del período y de todos los clientes. Cada venta cuenta el día en que se hizo el pedido (hora de Argentina). No mide visitas.
 
 ## Pendientes del día
 
