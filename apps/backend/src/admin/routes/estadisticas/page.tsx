@@ -1,9 +1,9 @@
 import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { ChartBar } from "@medusajs/icons"
-import { Button, Container, Heading, Text } from "@medusajs/ui"
+import { Button, Container, Heading, Text, toast } from "@medusajs/ui"
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import { PERIODS, statistics, toCsv } from "../../../lib/statistics"
+import { customers, customersCsv, PERIODS, statistics, toCsv } from "../../../lib/statistics"
 
 type Stats = ReturnType<typeof statistics> & { truncated: boolean }
 
@@ -65,14 +65,34 @@ const Ranking = (props: { title: string; rows: Stats["payments"]; format: (n: nu
   </Container>
 )
 
-const download = (stats: Stats, days: number) => {
-  const url = URL.createObjectURL(new Blob([toCsv(stats.rows)], { type: "text/csv;charset=utf-8" }))
+const save = (content: string, name: string) => {
+  const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }))
   const link = document.createElement("a")
   link.href = url
-  link.download = `pedidos-cobrados-${days}-dias.csv`
+  link.download = name
   link.click()
   URL.revokeObjectURL(url)
 }
+
+const download = (stats: Stats, days: number) => save(toCsv(stats.rows), `pedidos-cobrados-${days}-dias.csv`)
+
+const downloadCustomers = async () => {
+  try {
+    const res = await fetch("/admin/statistics/customers", { credentials: "include" })
+    if (!res.ok) throw new Error()
+    const data: { customers: ReturnType<typeof customers>; truncated: boolean } = await res.json()
+    save(customersCsv(data.customers), "clientes.csv")
+    if (data.truncated) toast.warning("La lista puede estar incompleta: solo cuenta los últimos 2000 registros.")
+  } catch {
+    toast.error("No se pudo descargar la lista de clientes")
+  }
+}
+
+const CustomersButton = () => (
+  <Button size="small" variant="secondary" onClick={downloadCustomers}>
+    Descargar clientes (Excel)
+  </Button>
+)
 
 const StatisticsPage = () => {
   const [days, setDays] = useState(30)
@@ -155,7 +175,10 @@ const StatisticsPage = () => {
           )}
 
           {!stats.orders ? (
-            <Container>No hay ventas cobradas en este período.</Container>
+            <Container className="flex flex-wrap items-center justify-between gap-3">
+              <Text size="small">No hay ventas cobradas en este período.</Text>
+              <CustomersButton />
+            </Container>
           ) : (
             <>
               {days > 1 && (
@@ -223,10 +246,11 @@ const StatisticsPage = () => {
                     </Text>
                   </div>
                 ))}
-                <div className="px-6 py-3">
+                <div className="flex flex-wrap gap-2 px-6 py-3">
                   <Button size="small" variant="secondary" onClick={() => download(stats, days)}>
                     Descargar pedidos del período (Excel)
                   </Button>
+                  <CustomersButton />
                 </div>
               </Container>
             </>

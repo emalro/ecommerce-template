@@ -106,9 +106,36 @@ export function statistics(orders: any[], days: number, now = new Date()) {
   }
 }
 
+/** Una fila por email: quienes compraron y quienes crearon cuenta sin comprar todavía. */
+export function customers(orders: any[], accounts: any[]) {
+  const byEmail = new Map<string, { email: string; name: string; phone: string; orders: number; total: number }>()
+  const get = (email: unknown) => {
+    const key = String(email ?? "").toLowerCase()
+    const row = byEmail.get(key) ?? { email: key, name: "", phone: "", orders: 0, total: 0 }
+    byEmail.set(key, row)
+    return row
+  }
+  const fill = (row: { name: string; phone: string }, from: any) => {
+    row.name ||= [from?.first_name, from?.last_name].filter(Boolean).join(" ")
+    row.phone ||= from?.phone ?? ""
+  }
+  // Los pedidos llegan del más nuevo al más viejo: quedan el nombre y el teléfono más recientes.
+  for (const o of orders) {
+    if (o.status === "canceled" || !o.email || collected(o) <= 0) continue
+    const row = get(o.email)
+    fill(row, o.shipping_address)
+    row.orders += 1
+    row.total += collected(o)
+  }
+  for (const account of accounts) {
+    if (account.email) fill(get(account.email), account)
+  }
+  return [...byEmail.values()].sort((a, b) => b.total - a.total || a.email.localeCompare(b.email))
+}
+
 // Punto y coma, coma decimal y BOM: así lo abre Excel en español. El apóstrofo evita
-// que un email que empieza con = + - @ se ejecute como fórmula.
-export function toCsv(rows: Row[]) {
+// que un texto que empieza con = + - @ se ejecute como fórmula.
+const csv = (header: string, rows: (string | number)[][]) => {
   const cell = (value: string | number) => {
     const text =
       typeof value === "number"
@@ -116,8 +143,17 @@ export function toCsv(rows: Row[]) {
         : value.replace(/^[=+\-@\t\r]/, "'$&")
     return `"${text.replace(/"/g, '""')}"`
   }
-  const lines = rows.map((r) =>
-    [r.number, r.date, r.email, r.payment, r.shipping, r.collected].map(cell).join(";")
-  )
-  return "\ufeff" + ["Pedido;Fecha;Email;Pago;Envío;Cobrado", ...lines].join("\r\n")
+  return "\ufeff" + [header, ...rows.map((r) => r.map(cell).join(";"))].join("\r\n")
 }
+
+export const toCsv = (rows: Row[]) =>
+  csv(
+    "Pedido;Fecha;Email;Pago;Envío;Cobrado",
+    rows.map((r) => [r.number, r.date, r.email, r.payment, r.shipping, r.collected])
+  )
+
+export const customersCsv = (rows: ReturnType<typeof customers>) =>
+  csv(
+    "Nombre;Email;Teléfono;Compras;Total gastado",
+    rows.map((r) => [r.name, r.email, r.phone, r.orders, r.total])
+  )
