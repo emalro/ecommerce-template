@@ -52,7 +52,7 @@ export default async function initial_data_seed({
     input: {
       salesChannelsData: [
         {
-          name: "Default Sales Channel",
+          name: "Tienda online",
           description: "Tienda online",
         },
       ],

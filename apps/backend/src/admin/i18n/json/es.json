@@ -1,0 +1,47 @@
+{
+  "orders": {
+    "fulfillment": {
+      "status": {
+        "notFulfilled": "Sin preparar",
+        "partiallyFulfilled": "Preparado en parte",
+        "fulfilled": "Preparado"
+      },
+      "unfulfilledItems": "Artículos sin preparar",
+      "statusLabel": "Estado de la preparación",
+      "statusTitle": "Estado de la preparación",
+      "fulfillItems": "Preparar artículos",
+      "awaitingFulfillmentBadge": "Por preparar",
+      "number": "Preparación #{{number}}",
+      "itemsToFulfill": "Artículos a preparar",
+      "create": "Preparar pedido",
+      "itemsToFulfillDesc": "Elegí los artículos y las cantidades a preparar",
+      "locationDescription": "Elegí desde qué depósito salen los artículos.",
+      "sendNotificationHint": "Avisar al cliente que su pedido está preparado.",
+      "cancelWarning": "Vas a cancelar una preparación. No se puede deshacer.",
+      "markAsDeliveredWarning": "Vas a marcar el envío como entregado. No se puede deshacer.",
+      "toast": {
+        "created": "Pedido preparado",
+        "canceled": "Preparación cancelada",
+        "fulfillmentShipped": "No se puede cancelar un envío ya despachado",
+        "fulfillmentDelivered": "Marcado como entregado"
+      }
+    },
+    "shipment": {
+      "title": "Marcar como enviado"
+    },
+    "activity": {
+      "events": {
+        "fulfillment": {
+          "created": "Artículos preparados",
+          "canceled": "Preparación cancelada"
+        }
+      }
+    }
+  },
+  "fields": {
+    "fulfillment": "Preparación"
+  },
+  "draftOrders": {
+    "domain": "Borradores de pedido"
+  }
+}
