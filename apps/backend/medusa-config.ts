@@ -36,25 +36,29 @@ const notification = {
 
 // Se registra solo el proveedor: el modulo "conexion" del paquete pasa las llaves por un servidor de terceros.
 const mercadoPago = {
+  resolve: "@ia-erp/medusa-payment-mercadopago/providers/mercadopago",
+  id: "ar",
+  options: {
+    country: "AR",
+    access_token: MERCADOPAGO_ACCESS_TOKEN,
+    webhook_secret: MERCADOPAGO_WEBHOOK_SECRET,
+    return_url: `${STOREFRONT_URL}/api/mercadopago-return`,
+    // Mercado Pago solo puede avisar a una URL publica https.
+    notification_url: MEDUSA_BACKEND_URL.startsWith("https://")
+      ? `${MEDUSA_BACKEND_URL}/hooks/payment/mercadopago_ar`
+      : undefined,
+    // Sin esto el paquete manda su propio ID de integrador en cada cobro.
+    integrator_id: process.env.MERCADOPAGO_INTEGRATOR_ID,
+  },
+}
+
+// Efectivo está siempre registrado; se ofrece solo si la región lo tiene y el pedido se retira.
+const payment = {
   resolve: "@medusajs/medusa/payment",
   options: {
     providers: [
-      {
-        resolve: "@ia-erp/medusa-payment-mercadopago/providers/mercadopago",
-        id: "ar",
-        options: {
-          country: "AR",
-          access_token: MERCADOPAGO_ACCESS_TOKEN,
-          webhook_secret: MERCADOPAGO_WEBHOOK_SECRET,
-          return_url: `${STOREFRONT_URL}/api/mercadopago-return`,
-          // Mercado Pago solo puede avisar a una URL publica https.
-          notification_url: MEDUSA_BACKEND_URL.startsWith("https://")
-            ? `${MEDUSA_BACKEND_URL}/hooks/payment/mercadopago_ar`
-            : undefined,
-          // Sin esto el paquete manda su propio ID de integrador en cada cobro.
-          integrator_id: process.env.MERCADOPAGO_INTEGRATOR_ID,
-        },
-      },
+      { resolve: "./src/modules/cash-payment", id: "local" },
+      ...(MERCADOPAGO_ACCESS_TOKEN ? [mercadoPago] : []),
     ],
   },
 }
@@ -142,7 +146,7 @@ module.exports = defineConfig({
     notification,
     file,
     ...redis,
-    ...(MERCADOPAGO_ACCESS_TOKEN ? [mercadoPago] : []),
+    payment,
     ...(process.env.MICORREO_USER ? [correo] : []),
   ],
 })

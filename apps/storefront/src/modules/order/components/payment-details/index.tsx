@@ -1,6 +1,6 @@
 import { Container, Heading, Text } from "@modules/common/components/ui"
 
-import { getPaymentInfo, isManual, isStripeLike } from "@lib/constants"
+import { getPaymentInfo, isCash, isManual, isStripeLike } from "@lib/constants"
 import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 
@@ -41,6 +41,11 @@ const PaymentDetails = ({ order }: PaymentDetailsProps) => {
                 <Text data-testid="payment-amount">
                   {isStripeLike(payment.provider_id) && payment.data?.card_last4
                     ? `**** **** **** ${payment.data.card_last4}`
+                    : isCash(payment.provider_id) && !payment.captured_at
+                    ? `${convertToLocale({
+                        amount: payment.amount,
+                        currency_code: order.currency_code,
+                      })} a pagar en efectivo al retirar`
                     : isManual(payment.provider_id) && !payment.captured_at
                     ? `${convertToLocale({
                         amount: payment.amount,

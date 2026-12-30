@@ -8,6 +8,7 @@ import {
 import { z } from '@medusajs/framework/zod'
 import { rateLimit } from '../lib/rate-limit'
 import { requireDataToComplete, requireDataToPay } from '../lib/require-buyer-data'
+import { cashCartNeedsPickup, cashSessionNeedsPickup } from '../lib/require-pickup-for-cash'
 import { requireDeliveryProof } from '../lib/require-delivery-proof'
 import { requireOrderReview } from '../lib/require-order-review'
 import { refreshExpiredPrices } from '../lib/refresh-expired-prices'
@@ -156,8 +157,8 @@ export default defineMiddlewares({
     { method: ['POST'], matcher: '/admin/chargebacks/:id', middlewares: [validateAndTransformBody(ChargebackResultSchema)] },
     { method: ['POST'], matcher: '/admin/order-reviews', middlewares: [validateAndTransformBody(RiskRulesSchema)] },
     { method: ['POST'], matcher: '/admin/order-reviews/:order_id', middlewares: [validateAndTransformBody(ReviewSchema)] },
-    { method: ['POST'], matcher: '/store/payment-collections/:id/payment-sessions', middlewares: [requireDataToPay] },
-    { method: ['POST'], matcher: '/store/carts/:id/complete', middlewares: [requireDataToComplete] },
+    { method: ['POST'], matcher: '/store/payment-collections/:id/payment-sessions', middlewares: [requireDataToPay, cashSessionNeedsPickup] },
+    { method: ['POST'], matcher: '/store/carts/:id/complete', middlewares: [requireDataToComplete, cashCartNeedsPickup] },
     {
       method: ['POST'],
       matcher: '/store/customers/me/claim-orders',

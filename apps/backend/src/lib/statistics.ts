@@ -25,6 +25,7 @@ const paymentName = (o: any) => {
   const payments = (o.payment_collections ?? []).flatMap((c: any) => c.payments ?? [])
   const id: string = (payments.find((p: any) => p.captured_at) ?? payments[0])?.provider_id ?? ""
   if (id.startsWith("pp_system_default")) return "Transferencia"
+  if (id.startsWith("pp_cash_")) return "Efectivo"
   if (id.startsWith("pp_mercadopago")) return "Mercado Pago"
   if (id.startsWith("pp_stripe")) return "Stripe"
   return "Otro"

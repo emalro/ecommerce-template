@@ -13,6 +13,8 @@ export type OrderEmail = {
   currency: string
   total: number
   items: { title: string; variant?: string | null; quantity: number }[]
+  /** Se paga en efectivo al retirar. */
+  cash?: boolean
   /** Solo para pedidos por transferencia. */
   transfer?: { alias?: string; cbu?: string; holder?: string }
   contactEmail?: string
@@ -42,7 +44,7 @@ export function orderEmail(order: OrderEmail) {
 
   return {
     subject: `${order.storeName}: recibimos tu pedido #${order.displayId}`,
-    html: `<p>¡Gracias por tu compra!</p><p>Pedido #${escapeHtml(order.displayId)}</p><ul>${items}</ul><p>Total: <strong>${money(order.total, order.currency)}</strong></p>${transfer}`,
+    html: `<p>¡Gracias por tu compra!</p><p>Pedido #${escapeHtml(order.displayId)}</p><ul>${items}</ul><p>Total: <strong>${money(order.total, order.currency)}</strong></p>${transfer}${order.cash ? "<p>Pagás en efectivo cuando retirás el pedido.</p>" : ""}`,
   }
 }
 

@@ -1,6 +1,6 @@
 "use client"
 import { RadioGroup } from "@headlessui/react"
-import { getPaymentInfo, isStripeLike, isManual } from "@lib/constants"
+import { getPaymentInfo, isStripeLike, isManual, isCash } from "@lib/constants"
 import { initiatePaymentSession } from "@lib/data/cart"
 import { CheckCircleSolid, CreditCard } from "@medusajs/icons"
 import ErrorMessage from "@modules/checkout/components/error-message"
@@ -234,6 +234,8 @@ const Payment = ({
                   <Text>
                     {isManual(activeSession?.provider_id)
                       ? "Vas a ver los datos para transferir al confirmar"
+                      : isCash(activeSession?.provider_id)
+                      ? "Pagás cuando retirás el pedido"
                       : "Aparecerá otro paso"}
                   </Text>
                 </div>
