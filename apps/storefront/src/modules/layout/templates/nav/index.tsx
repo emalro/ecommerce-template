@@ -15,9 +15,10 @@ import Search from "@modules/layout/components/search"
 import SideMenu from "@modules/layout/components/side-menu"
 import AccountLink from "@modules/layout/components/account-link"
 import ThemeToggle from "@modules/layout/components/theme-toggle"
+import MenuLink from "@modules/layout/components/menu-link"
 
 export default async function Nav() {
-  const { name } = await getStoreConfig()
+  const { name, menu } = await getStoreConfig()
   const [regions, locales, currentLocale, categories, customer] = await Promise.all([
     listRegions().then((regions: StoreRegion[]) => regions),
     listLocales(),
@@ -58,23 +59,25 @@ export default async function Nav() {
           </div>
         </nav>
         <div className="content-container flex gap-x-6 overflow-x-auto no-scrollbar whitespace-nowrap pb-2 txt-small text-ui-fg-subtle">
-          <LocalizedClientLink href="/store" className="py-1 hover:text-ui-fg-base">
-            Todos los productos
-          </LocalizedClientLink>
-          <LocalizedClientLink href="/offers" className="py-1 hover:text-ui-fg-base">
-            Ofertas
-          </LocalizedClientLink>
-          <span aria-hidden className="my-1 border-l border-ui-border-base" />
-          <CategoryMenu categories={allTopCategories} />
-          {topCategories.map((c) => (
-            <LocalizedClientLink
-              key={c.id}
-              href={`/categories/${c.handle}`}
-              className="py-1 hover:text-ui-fg-base"
-            >
-              {c.name}
-            </LocalizedClientLink>
-          ))}
+          {menu.top
+            .filter((item) => item.show)
+            .map((item) => {
+              if (item.id === "category-button") {
+                return <CategoryMenu key={item.id} categories={allTopCategories} />
+              }
+              if (item.id === "categories") {
+                return topCategories.map((c) => (
+                  <LocalizedClientLink
+                    key={c.id}
+                    href={`/categories/${c.handle}`}
+                    className="py-1 hover:text-ui-fg-base"
+                  >
+                    {c.name}
+                  </LocalizedClientLink>
+                ))
+              }
+              return <MenuLink key={item.id} item={item} className="py-1 hover:text-ui-fg-base" />
+            })}
         </div>
       </header>
     </div>

@@ -6,9 +6,13 @@ import { Text, clx } from "@modules/common/components/ui";
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link";
 import DeveloperCredit from "@modules/layout/components/developer-credit";
+import MenuLink from "@modules/layout/components/menu-link";
+import CookiePreferences from "@modules/layout/components/tracking/preferences";
 
 export default async function Footer() {
-  const { name, email, whatsapp, showAbout, showFaq } = await getStoreConfig()
+  const { name, email, whatsapp, showAbout, showFaq, menu, social, gaId, pixelId } = await getStoreConfig()
+  const hidden = [!showAbout && "about", !showFaq && "faq"]
+  const links = menu.footer.filter((item) => item.show && !hidden.includes(item.id))
   const [{ collections }, productCategories] = await Promise.all([
     listCollections({ fields: "id,handle,title" }),
     listCategories({
@@ -43,9 +47,20 @@ export default async function Footer() {
                 WhatsApp
               </a>
             )}
+            {social.length > 0 && (
+              <ul className="mt-3 flex flex-wrap gap-4 txt-small">
+                {social.map((s) => (
+                  <li key={s.label}>
+                    <a href={s.href} target="_blank" rel="noreferrer" className="underline">
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
-            {productCategories && productCategories?.length > 0 && (
+            {menu.showCategories && productCategories && productCategories?.length > 0 && (
               <div className="flex flex-col gap-y-2">
                 <span className="txt-small-plus txt-ui-fg-base">
                   Categorías
@@ -92,7 +107,7 @@ export default async function Footer() {
                 </ul>
               </div>
             )}
-            {collections && collections.length > 0 && (
+            {menu.showBrands && collections && collections.length > 0 && (
               <div className="flex flex-col gap-y-2">
                 <span className="txt-small-plus txt-ui-fg-base">
                   Colecciones
@@ -123,74 +138,16 @@ export default async function Footer() {
                 Atención al cliente
               </span>
               <ul className="grid grid-cols-1 gap-y-2 text-ui-fg-subtle txt-small">
-                {showAbout && (
+                {links.map((item) => (
+                  <li key={item.id}>
+                    <MenuLink item={item} className="hover:text-ui-fg-base" />
+                  </li>
+                ))}
+                {(gaId || pixelId) && (
                   <li>
-                    <LocalizedClientLink
-                      className="hover:text-ui-fg-base"
-                      href="/quienes-somos"
-                    >
-                      Quiénes somos
-                    </LocalizedClientLink>
+                    <CookiePreferences />
                   </li>
                 )}
-                {showFaq && (
-                  <li>
-                    <LocalizedClientLink
-                      className="hover:text-ui-fg-base"
-                      href="/preguntas-frecuentes"
-                    >
-                      Preguntas frecuentes
-                    </LocalizedClientLink>
-                  </li>
-                )}
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/shipping"
-                  >
-                    Información de envíos
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/returns"
-                  >
-                    Política de devoluciones
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/terms"
-                  >
-                    Términos y condiciones
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/privacy"
-                  >
-                    Política de privacidad
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/contact"
-                  >
-                    Contacto
-                  </LocalizedClientLink>
-                </li>
-                <li>
-                  <LocalizedClientLink
-                    className="hover:text-ui-fg-base"
-                    href="/search"
-                  >
-                    Buscar
-                  </LocalizedClientLink>
-                </li>
               </ul>
             </div>
           </div>
