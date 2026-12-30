@@ -1,3 +1,5 @@
+import { deliveryMethod } from "./delivery-proof"
+
 // Lo que el vendedor tiene que atender, a partir de pedidos y variantes.
 export const LOW_STOCK = 3
 
@@ -40,6 +42,9 @@ const fulfill = (o: any): PendingAction | undefined => {
   return { type: "fulfill", orderId: o.id, items }
 }
 
+const isPickup = (o: any) =>
+  o.fulfillments?.some((f: any) => !f.canceled_at && deliveryMethod(f) === "pickup")
+
 export function pendingOrders(orders: any[]) {
   const open = orders.filter((o) => o.status !== "canceled")
   const paid = open.filter((o) => o.payment_status === "captured")
@@ -50,7 +55,8 @@ export function pendingOrders(orders: any[]) {
     toPrepare: paid
       .filter((o) => ["not_fulfilled", "partially_fulfilled"].includes(o.fulfillment_status))
       .map((o) => ({ ...orderItem(o), action: fulfill(o) })),
-    toShip: paid.filter((o) => o.fulfillment_status === "fulfilled").map(orderItem),
+    toShip: paid.filter((o) => o.fulfillment_status === "fulfilled" && !isPickup(o)).map(orderItem),
+    toPickup: paid.filter((o) => o.fulfillment_status === "fulfilled" && isPickup(o)).map(orderItem),
   }
 }
 

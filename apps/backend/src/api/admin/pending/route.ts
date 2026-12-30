@@ -1,8 +1,11 @@
 import { getOrdersListWorkflow } from "@medusajs/medusa/core-flows"
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
+import { deliveryMethod, missingProofs } from "../../../lib/delivery-proof"
 import { correoOrders } from "../../../lib/correo/orders"
 import { lowStock, pendingOrders } from "../../../lib/pending"
+import { DELIVERY_PROOF_MODULE } from "../../../modules/delivery-proof"
+import DeliveryProofModuleService from "../../../modules/delivery-proof/service"
 import { WITHDRAWAL_MODULE } from "../../../modules/withdrawal"
 import WithdrawalModuleService from "../../../modules/withdrawal/service"
 
@@ -10,7 +13,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   // shortcut: mira los últimos 200 pedidos y hasta 1000 variantes; paginar si la tienda los supera.
   const { result } = await getOrdersListWorkflow(req.scope).run({
     input: {
-      fields: ["id", "display_id", "email", "status", "created_at", "total", "currency_code", "payment_collections.*", "payment_collections.payments.*", "fulfillments.*", "items.*"],
+      fields: ["id", "display_id", "email", "status", "created_at", "total", "currency_code", "payment_collections.*", "payment_collections.payments.*", "fulfillments.*", "fulfillments.labels.*", "fulfillments.shipping_option.service_zone.fulfillment_set.type", "items.*"],
       variables: {
         filters: { is_draft_order: false },
         skip: 0,
@@ -42,11 +45,28 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     : []
 
   const orders = pendingOrders((result as any).rows)
+  // Despachados que todavía no se pueden marcar entregados porque falta algún archivo.
+  const shipped = (result as any).rows.filter((o: any) => o.status !== "canceled" && o.fulfillment_status === "shipped")
+  const proofs: DeliveryProofModuleService = req.scope.resolve(DELIVERY_PROOF_MODULE)
+  const loaded = shipped.length
+    ? await proofs.listDeliveryProofs({ order_id: shipped.map((o: any) => o.id) }, { select: ["order_id", "kind"], take: 1000 })
+    : []
+  const noProof = shipped.filter((o: any) =>
+    missingProofs(
+      deliveryMethod(o.fulfillments.find((f: any) => !f.canceled_at) ?? {}),
+      loaded.filter((p) => p.order_id === o.id).map((p) => p.kind)
+    ).length
+  )
   res.json({
     sections: [
       { title: "Cobros por confirmar", items: orders.toConfirm },
       { title: "Pedidos por preparar", items: orders.toPrepare },
       { title: "Preparados sin despachar", items: orders.toShip },
+      { title: "Listos para retirar", items: orders.toPickup },
+      {
+        title: "Despachados sin comprobante",
+        items: noProof.map((o: any) => ({ label: `Pedido #${o.display_id}`, href: `/orders/${o.id}` })),
+      },
       {
         title: "Por cargar en MiCorreo",
         items: toImport.map((o) => ({ label: `Pedido #${o.display_id}`, href: "/envios" })),

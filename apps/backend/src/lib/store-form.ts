@@ -1,5 +1,5 @@
 // Campos de Ajustes > Apariencia y ventas. Se guardan en la metadata de la región Argentina.
-type Kind = "text" | "email" | "phone" | "color" | "image" | "cbu" | "number" | "boolean" | "textarea"
+type Kind = "text" | "email" | "phone" | "color" | "image" | "logo" | "cuit" | "cbu" | "number" | "boolean" | "textarea"
 
 export type Field = { key: string; label: string; kind?: Kind; hint?: string }
 
@@ -11,6 +11,7 @@ export const SECTIONS: { tab: (typeof TABS)[number]; title: string; hint?: strin
     title: "Marca",
     fields: [
       { key: "store_name", label: "Nombre de la tienda" },
+      { key: "store_logo", label: "Logo", kind: "logo", hint: "PNG, JPG o WebP. Sale en el recibo de entrega." },
       { key: "accent_color", label: "Color de los botones", kind: "color", hint: "Ej: #7a1f4d. También se usa en enlaces y contadores." },
     ],
   },
@@ -60,6 +61,15 @@ export const SECTIONS: { tab: (typeof TABS)[number]; title: string; hint?: strin
   },
   {
     tab: "Cobros y contacto",
+    title: "Datos fiscales",
+    hint: "Salen en el recibo de entrega.",
+    fields: [
+      { key: "legal_name", label: "Razón social" },
+      { key: "cuit", label: "CUIT", kind: "cuit" },
+    ],
+  },
+  {
+    tab: "Cobros y contacto",
     title: "Transferencia bancaria",
     fields: [
       { key: "transfer_alias", label: "Alias" },
@@ -88,6 +98,8 @@ const RULES: Partial<Record<Kind, [(value: string) => boolean, string]>> = {
   phone: [(v) => /^\+?[\d\s()-]{8,}$/.test(v), "Solo números, con código de país"],
   color: [(v) => /^#[0-9a-f]{6}$/i.test(v), "Usá el formato #7a1f4d"],
   image: [(v) => /^(https?:\/\/|\/)\S+$/.test(v), "Tiene que empezar con https:// o /"],
+  logo: [(v) => /^https?:\/\/\S+$/.test(v), "Volvé a subir el logo"],
+  cuit: [(v) => /^\d{2}-?\d{8}-?\d$/.test(v), "Tienen que ser 11 números"],
   cbu: [(v) => /^\d{22}$/.test(v), "Tienen que ser 22 números"],
   number: [(v) => /^\d+$/.test(v), "Un número entero, sin puntos"],
 }

@@ -7,12 +7,18 @@ import {
 } from '@medusajs/framework/http'
 import { z } from '@medusajs/framework/zod'
 import { rateLimit } from '../lib/rate-limit'
+import { requireDeliveryProof } from '../lib/require-delivery-proof'
 import { refreshExpiredPrices } from '../lib/refresh-expired-prices'
 
 const text = (max: number) => z.string().trim().min(1).max(max)
 const TrackingSchema = z.object({
   fulfillment_id: z.string().min(1),
   tracking_number: text(100),
+})
+const DeliveryProofSchema = z.object({
+  kind: z.enum(['receipt', 'slip', 'screenshot']),
+  filename: text(200),
+  content: z.string().min(1).max(7_000_000),
 })
 const CorreoImportSchema = z.object({ order_ids: z.array(z.string().min(1)).min(1).max(100) })
 const BulkImportSchema = z.object({
@@ -112,6 +118,17 @@ export default defineMiddlewares({
       method: ['POST'],
       matcher: '/admin/orders/:id/tracking',
       middlewares: [validateAndTransformBody(TrackingSchema)],
+    },
+    {
+      method: ['POST'],
+      matcher: '/admin/orders/:id/delivery-proofs',
+      bodyParser: { sizeLimit: '8mb' },
+      middlewares: [validateAndTransformBody(DeliveryProofSchema)],
+    },
+    {
+      method: ['POST'],
+      matcher: '/admin/orders/:id/fulfillments/:fulfillment_id/mark-as-delivered',
+      middlewares: [requireDeliveryProof],
     },
     {
       method: ['POST'],

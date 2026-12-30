@@ -6,6 +6,7 @@ type Shipment = {
   id: string
   canceled_at: string | null
   labels?: { tracking_number: string }[]
+  shipping_option?: { service_zone?: { fulfillment_set?: { type?: string } } }
 }
 
 // El panel solo pide el número al marcar como enviado, y se puede entregar sin ese paso:
@@ -16,13 +17,16 @@ const TrackingWidget = ({ data }: DetailWidgetProps<AdminOrder>) => {
   const [saving, setSaving] = useState("")
 
   useEffect(() => {
-    fetch(`/admin/orders/${data.id}?fields=id,*fulfillments,*fulfillments.labels`, {
+    fetch(`/admin/orders/${data.id}?fields=id,*fulfillments,*fulfillments.labels,fulfillments.shipping_option.service_zone.fulfillment_set.type`, {
       credentials: "include",
     })
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then(({ order }) =>
         setShipments(
-          (order.fulfillments ?? []).filter((f: Shipment) => !f.canceled_at)
+          (order.fulfillments ?? []).filter(
+            // Lo que se retira en el local no tiene seguimiento.
+            (f: Shipment) => !f.canceled_at && f.shipping_option?.service_zone?.fulfillment_set?.type !== "pickup"
+          )
         )
       )
       .catch(() => toast.error("No se pudo leer el seguimiento"))
