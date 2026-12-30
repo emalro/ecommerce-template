@@ -3,6 +3,7 @@ import { Photo } from "@medusajs/icons"
 import { Badge, Button, Checkbox, Container, Heading, Input, Label, Text, toast, usePrompt } from "@medusajs/ui"
 import { FormEvent, ReactNode, useEffect, useState } from "react"
 import { CampaignState, campaignState, timeLeft } from "../../../lib/campaigns"
+import { LinkBuilder } from "../../components/link-builder"
 import ImageField, { Pending, uploadPhoto } from "./image-field"
 
 type Campaign = {
@@ -191,6 +192,7 @@ const CampaignsPage = () => {
         maxLength={key === "title" ? 100 : key === "button_text" ? 30 : 200}
       />
       {hint && <Text size="small" className="text-ui-fg-subtle">{hint}</Text>}
+      {key === "link" && <LinkBuilder onUse={(link) => set({ link })} />}
     </div>
   )
 

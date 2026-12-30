@@ -1,3 +1,4 @@
+// Copia en backend/src/lib/color-swatch.ts; un test compara que coincidan.
 import { slugify } from "./catalog-filters"
 
 // Un color que no esté acá se muestra con su nombre, sin círculo.

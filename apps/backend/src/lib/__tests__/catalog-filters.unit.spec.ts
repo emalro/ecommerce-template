@@ -53,6 +53,8 @@ describe("filtros del catálogo", () => {
   it("la tienda y el panel usan el mismo código", () => {
     const read = (file: string) =>
       fs.readFileSync(path.resolve(__dirname, file), "utf8").split("\n").slice(1).join("\n")
-    expect(read("../catalog-filters.ts")).toBe(read("../../../../storefront/src/lib/util/catalog-filters.ts"))
+    for (const file of ["catalog-filters.ts", "color-swatch.ts"]) {
+      expect(read(`../${file}`)).toBe(read(`../../../../storefront/src/lib/util/${file}`))
+    }
   })
 })
