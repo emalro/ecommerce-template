@@ -22,7 +22,7 @@ export default async function PrivacyPage() {
         <>
           <PlaceholderNotice />
           <p>
-            {name} recopila los datos que cargás al comprar, como nombre, email y dirección de envío, para procesar y entregar tu pedido. El DNI y el teléfono se usan para coordinar la entrega y acreditarla si se reclama el pago.
+            {name} recopila los datos que cargás al comprar, como nombre, email y dirección de envío, para procesar y entregar tu pedido. El DNI y el teléfono se usan para coordinar la entrega y acreditarla si se reclama el pago. Para prevenir fraudes, la tienda puede revisar un pedido antes de despacharlo.
           </p>
           <p>
             Los datos de pago los procesa el proveedor de pagos y la tienda no los guarda. Usamos cookies para mantener tu carrito y tu sesión.

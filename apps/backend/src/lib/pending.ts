@@ -18,7 +18,8 @@ export type PendingItem = {
   left?: number
 }
 
-const orderItem = (o: any): PendingItem => ({
+const orderItem = (o: any): PendingItem & { id: string } => ({
+  id: o.id,
   label: `Pedido #${o.display_id}`,
   href: `/orders/${o.id}`,
   email: o.email,

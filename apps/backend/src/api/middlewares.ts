@@ -9,6 +9,7 @@ import { z } from '@medusajs/framework/zod'
 import { rateLimit } from '../lib/rate-limit'
 import { requireDataToComplete, requireDataToPay } from '../lib/require-buyer-data'
 import { requireDeliveryProof } from '../lib/require-delivery-proof'
+import { requireOrderReview } from '../lib/require-order-review'
 import { refreshExpiredPrices } from '../lib/refresh-expired-prices'
 
 const text = (max: number) => z.string().trim().min(1).max(max)
@@ -20,6 +21,16 @@ const DeliveryProofSchema = z.object({
   kind: z.enum(['receipt', 'slip', 'screenshot']),
   filename: text(200),
   content: z.string().min(1).max(7_000_000),
+})
+const ReviewSchema = z.object({ action: z.enum(['approve', 'dispute', 'undispute']) })
+const RiskRulesSchema = z.object({
+  chargeback: z.boolean(),
+  identity: z.boolean(),
+  frequency: z.boolean(),
+  first_purchase: z.boolean(),
+  max_orders: z.number().int().min(2).max(50),
+  window_minutes: z.number().int().min(1).max(1440),
+  amount_times: z.number().min(2).max(100),
 })
 const CorreoImportSchema = z.object({ order_ids: z.array(z.string().min(1)).min(1).max(100) })
 const BulkImportSchema = z.object({
@@ -131,6 +142,9 @@ export default defineMiddlewares({
       matcher: '/admin/orders/:id/fulfillments/:fulfillment_id/mark-as-delivered',
       middlewares: [requireDeliveryProof],
     },
+    { method: ['POST'], matcher: '/admin/orders/:id/fulfillments', middlewares: [requireOrderReview] },
+    { method: ['POST'], matcher: '/admin/order-reviews', middlewares: [validateAndTransformBody(RiskRulesSchema)] },
+    { method: ['POST'], matcher: '/admin/order-reviews/:order_id', middlewares: [validateAndTransformBody(ReviewSchema)] },
     { method: ['POST'], matcher: '/store/payment-collections/:id/payment-sessions', middlewares: [requireDataToPay] },
     { method: ['POST'], matcher: '/store/carts/:id/complete', middlewares: [requireDataToComplete] },
     {
