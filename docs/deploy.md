@@ -58,6 +58,7 @@ cd /app/apps/backend
 pnpm exec medusa user -e <tu email> -p <contraseña larga>
 pnpm exec medusa exec ./src/scripts/demo-catalog.ts
 pnpm exec medusa exec ./src/scripts/demo-showcase.ts
+pnpm exec medusa exec ./src/scripts/setup-pickup.ts
 ```
 
 Las ofertas temporales de demostración vencen a los 3 días. Volver a correr `demo-showcase.ts` las renueva.
@@ -84,6 +85,7 @@ Las variables `NEXT_PUBLIC_*` se fijan al compilar: después de cambiarlas hay q
 ## 6. Revisar
 
 - La tienda muestra productos con fotos.
+- En el panel, la ubicación tiene dirección: es la que ve quien elige retirar en el local.
 - Una compra con transferencia llega hasta el final y aparece en el panel.
 - Una foto subida en una campaña se ve en la tienda y aparece en el bucket.
 
