@@ -1,5 +1,6 @@
 import { sdk } from "@lib/config"
 import { parseHomeLayout } from "@lib/util/home-layout"
+import { isGaId, isPixelId, parseMenu, socialLinks } from "@lib/util/store-menu"
 import { STORE_NAME } from "@lib/util/site"
 import { HttpTypes } from "@medusajs/types"
 import { cache } from "react"
@@ -40,6 +41,10 @@ export const getStoreConfig = cache(async () => {
       imageMobile: text("hero_image_mobile") || undefined,
       link: "/store",
     },
+    menu: parseMenu(text("menu")),
+    social: socialLinks(metadata ?? {}),
+    gaId: isGaId(text("ga_id")) ? text("ga_id") : "",
+    pixelId: isPixelId(text("meta_pixel_id")) ? text("meta_pixel_id") : "",
     homeLayout: parseHomeLayout(text("home_layout")),
     accentColor: text("accent_color"),
     freeShippingFrom: Number(text("free_shipping_from")) || 0,

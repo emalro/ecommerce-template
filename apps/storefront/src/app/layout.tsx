@@ -2,6 +2,7 @@ import { getBaseURL } from "@lib/util/env"
 import { Metadata } from "next"
 import { getStoreConfig } from "@lib/data/store"
 import { accentColors } from "@lib/util/accent"
+import Tracking from "@modules/layout/components/tracking"
 import "@fontsource-variable/figtree"
 import "styles/globals.css"
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 }
 
 export default async function RootLayout(props: { children: React.ReactNode }) {
-  const { accentColor } = await getStoreConfig()
+  const { accentColor, gaId, pixelId } = await getStoreConfig()
 
   return (
     <html
@@ -29,6 +30,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
       </head>
       <body>
         <main className="relative">{props.children}</main>
+        <Tracking gaId={gaId} pixelId={pixelId} />
       </body>
     </html>
   )

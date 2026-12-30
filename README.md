@@ -71,6 +71,10 @@ Productos > Actualizar precios sube o baja un porcentaje por categoría y marca,
 
 Al actualizar el proyecto, correr `npx medusa db:migrate` en `apps/backend`.
 
+## Menú, redes y medición
+
+"Menú de la tienda" ordena y oculta los enlaces del encabezado y del pie, y permite agregar propios (una ruta de la tienda o https). Términos y privacidad siempre se ven. "Redes y medición" carga las redes del pie, Google Analytics y el Píxel de Meta. Los dos códigos solo se cargan si el comprador acepta el aviso de cookies, y nunca en direcciones con códigos secretos (recuperar contraseña, verificar cuenta, reclamar pedidos). Si los usás, contalo en la Política de privacidad.
+
 ## Portada, ofertas y modo oscuro
 
 - La portada de los ajustes (`hero_*`) es la última imagen del carrusel; sin campañas activas, la única.
