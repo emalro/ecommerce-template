@@ -43,7 +43,7 @@ const Carousel = ({ banners, button }: { banners: Banner[]; button: string }) =>
           <div
             key={i}
             hidden={i !== index}
-            className={`relative h-[280px] small:h-[380px] ${COLORS[i % COLORS.length]}`}
+            className={`relative h-[280px] small:h-[380px] ${i === count - 1 ? COLORS[0] : COLORS[i % COLORS.length]}`}
           >
             {(banner.image || banner.imageMobile) && (
               <>

@@ -99,6 +99,7 @@ const StoreSettingsPage = () => {
         <div key={key} id={key} className="md:col-span-2">
           <ImageField
             size={PHOTOS[photoKey]}
+            background={values.accent_color || "#7a1f4d"}
             label={label}
             content={{
               title: values.hero_title || values.store_name,

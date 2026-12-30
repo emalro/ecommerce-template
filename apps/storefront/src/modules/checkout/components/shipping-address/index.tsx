@@ -186,14 +186,6 @@ const ShippingAddress = ({
           data-testid="shipping-apartment-input"
         />
         <Input
-          label="Empresa"
-          name="shipping_address.company"
-          value={formData["shipping_address.company"]}
-          onChange={handleChange}
-          autoComplete="organization"
-          data-testid="shipping-company-input"
-        />
-        <Input
           label="Código postal"
           name="shipping_address.postal_code"
           autoComplete="postal-code"

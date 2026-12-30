@@ -18,6 +18,11 @@
     --accent-soft: var(--accent-soft-dark);
     --accent-link: var(--accent-link-dark);
   }
+  /* Los enlaces del kit de Medusa usan el color de la tienda (doble :root para ganarle al preset). */
+  :root:root {
+    --fg-interactive: var(--accent-link);
+    --fg-interactive-hover: var(--accent-link);
+  }
   body {
     background-color: var(--page);
   }

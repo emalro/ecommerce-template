@@ -55,6 +55,10 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
       {coupons > 0 &&
         row("Cupones", `- ${format(coupons)}`, "cart-discount", coupons, green)}
       {row("Envío", shippingValue, "cart-shipping", shipping)}
+      <div className="mt-1 flex flex-col gap-y-1 border-t border-ui-border-base pt-3 txt-small">
+        {row("Subtotal sin impuestos", format(subtotal), "cart-subtotal", subtotal)}
+        {row("IVA", `+ ${format(tax)}`, "cart-taxes", tax)}
+      </div>
       <div className="mt-1 flex items-center justify-between border-t border-ui-border-base pt-3 text-ui-fg-base">
         <span className="txt-large-plus">Total</span>
         <span className="text-2xl" data-testid="cart-total" data-value={total}>
@@ -64,11 +68,6 @@ const CartTotals: React.FC<CartTotalsProps> = ({ totals }) => {
       {savings > 0 && (
         <span className={`text-right txt-small-plus ${green}`}>Ahorrás {format(savings)}</span>
       )}
-      <div className="mt-1 flex flex-col gap-y-1 border-t border-ui-border-base pt-3 txt-small">
-        {row("Subtotal sin impuestos", format(subtotal), "cart-subtotal", subtotal)}
-        {row("IVA", `+ ${format(tax)}`, "cart-taxes", tax)}
-        {row("Total con impuestos", format(total), "cart-total-with-tax", total)}
-      </div>
     </div>
   )
 }

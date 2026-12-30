@@ -293,7 +293,7 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
       last_name: field(`${prefix}.last_name`),
       address_1: field(`${prefix}.address_1`),
       address_2: "",
-      company: field(`${prefix}.company`),
+      company: field(`${prefix}.company`) ?? "",
       postal_code: field(`${prefix}.postal_code`),
       city: field(`${prefix}.city`),
       country_code: field(`${prefix}.country_code`),
