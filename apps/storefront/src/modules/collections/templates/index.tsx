@@ -1,51 +1,32 @@
-import { Suspense } from "react"
+import { notFound } from "next/navigation"
 
-import SkeletonProductGrid from "@modules/skeletons/templates/skeleton-product-grid"
-import RefinementList from "@modules/store/components/refinement-list"
-import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
-import PaginatedProducts from "@modules/store/templates/paginated-products"
 import { HttpTypes } from "@medusajs/types"
-import { OptionValueIds } from "@lib/util/product-option-filters"
+import { listCatalog } from "@lib/data/catalog"
+import { getRegion } from "@lib/data/regions"
+import Catalog from "@modules/store/components/catalog"
 
-export default function CollectionTemplate({
-  sortBy,
+export default async function CollectionTemplate({
   collection,
-  page,
   countryCode,
-  optionValueIds,
+  searchParams,
 }: {
-  sortBy?: SortOptions
   collection: HttpTypes.StoreCollection
-  page?: string
   countryCode: string
-  optionValueIds?: OptionValueIds
+  searchParams: Record<string, string | string[] | undefined>
 }) {
-  const pageNumber = page ? parseInt(page) : 1
-  const sort = sortBy || "created_at"
+  const region = await getRegion(countryCode)
+  if (!region) notFound()
 
   return (
-    <div className="flex flex-col small:flex-row small:items-start py-6 content-container">
-      <RefinementList sortBy={sort} hideOptionsPicker />
-      <div className="w-full">
-        <div className="mb-8 text-2xl-semi">
-          <h1>{collection.title}</h1>
-        </div>
-        <Suspense
-          fallback={
-            <SkeletonProductGrid
-              numberOfProducts={collection.products?.length}
-            />
-          }
-        >
-          <PaginatedProducts
-            sortBy={sort}
-            page={pageNumber}
-            collectionId={collection.id}
-            countryCode={countryCode}
-            optionValueIds={optionValueIds}
-          />
-        </Suspense>
-      </div>
+    <div className="content-container py-6">
+      <h1 className="mb-4 text-2xl">{collection.title}</h1>
+      <Catalog
+        products={await listCatalog(region.id, { collection_id: [collection.id] })}
+        region={region}
+        path={`/collections/${collection.handle}`}
+        searchParams={searchParams}
+        hide={["marca"]}
+      />
     </div>
   )
 }
