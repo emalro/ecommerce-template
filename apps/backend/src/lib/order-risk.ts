@@ -1,6 +1,8 @@
 import { MedusaContainer } from "@medusajs/framework/types"
 import { Modules } from "@medusajs/framework/utils"
 import { getOrdersListWorkflow } from "@medusajs/medusa/core-flows"
+import { CHARGEBACK_MODULE } from "../modules/chargeback"
+import ChargebackModuleService from "../modules/chargeback/service"
 import { ORDER_REVIEW_MODULE } from "../modules/order-review"
 import OrderReviewModuleService from "../modules/order-review/service"
 import { DEFAULT_RULES, riskReasons, RiskRules } from "./risk"
@@ -25,7 +27,9 @@ export async function ordersToReview(container: MedusaContainer) {
   const service: OrderReviewModuleService = container.resolve(ORDER_REVIEW_MODULE)
   const reviews = await service.listOrderReviews({}, { take: 10000 })
   const approved = new Set(reviews.filter((r) => r.approved_at).map((r) => r.order_id))
-  const disputed = new Set(reviews.filter((r) => r.disputed_at).map((r) => r.order_id))
+  const chargebacks: ChargebackModuleService = container.resolve(CHARGEBACK_MODULE)
+  const cases = await chargebacks.listChargebacks({ result: ["open", "submitted", "won", "lost"] }, { take: 10000 })
+  const disputed = new Set([...reviews.filter((r) => r.disputed_at), ...cases].map((r) => r.order_id))
   const holders = new Map(reviews.map((r) => [r.order_id, r.card_holder]))
   const reasonsFor = riskReasons(
     orders.map((o) => ({ ...o, card_holder: holders.get(o.id) })),

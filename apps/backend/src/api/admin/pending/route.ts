@@ -4,6 +4,8 @@ import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { deliveryMethod, missingProofs } from "../../../lib/delivery-proof"
 import { correoOrders } from "../../../lib/correo/orders"
 import { ordersToReview } from "../../../lib/order-risk"
+import { CHARGEBACK_MODULE } from "../../../modules/chargeback"
+import ChargebackModuleService from "../../../modules/chargeback/service"
 import { lowStock, pendingOrders } from "../../../lib/pending"
 import { DELIVERY_PROOF_MODULE } from "../../../modules/delivery-proof"
 import DeliveryProofModuleService from "../../../modules/delivery-proof/service"
@@ -45,6 +47,8 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     ? (await correoOrders(req.scope)).filter((o) => !o.metadata?.micorreo_sent_at)
     : []
 
+  const chargebacks: ChargebackModuleService = req.scope.resolve(CHARGEBACK_MODULE)
+  const cases = await chargebacks.listChargebacks({ result: "open" }, { take: 100, order: { due_at: "ASC" } })
   const review = await ordersToReview(req.scope)
   const held = new Set(review.map((o) => o.id))
   const orders = pendingOrders((result as any).rows)
@@ -62,6 +66,13 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   )
   res.json({
     sections: [
+      {
+        title: "Contracargos por responder",
+        items: cases.map((c) => ({
+          label: `Caso ${c.case_number}, vence el ${new Date(c.due_at).toLocaleDateString("es-AR", { day: "2-digit", month: "2-digit", timeZone: "America/Argentina/Buenos_Aires" })}`,
+          href: "/contracargos",
+        })),
+      },
       { title: "Cobros por confirmar", items: orders.toConfirm },
       {
         title: "Pedidos para revisar",
