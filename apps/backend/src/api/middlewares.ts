@@ -22,7 +22,15 @@ const DeliveryProofSchema = z.object({
   filename: text(200),
   content: z.string().min(1).max(7_000_000),
 })
-const ReviewSchema = z.object({ action: z.enum(['approve', 'dispute', 'undispute']) })
+const ReviewSchema = z.object({ action: z.enum(['approve', 'undispute']) })
+const ChargebackSchema = z.object({
+  display_id: z.number().int().positive(),
+  case_number: text(60),
+  reason: z.enum(['not_received', 'unrecognized', 'not_as_described', 'other']),
+  amount: z.number().positive(),
+  due_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((d) => !Number.isNaN(Date.parse(d)), 'La fecha no es válida'),
+})
+const ChargebackResultSchema = z.object({ result: z.enum(['open', 'submitted', 'won', 'lost', 'discarded']) })
 const RiskRulesSchema = z.object({
   chargeback: z.boolean(),
   identity: z.boolean(),
@@ -144,6 +152,8 @@ export default defineMiddlewares({
       middlewares: [requireDeliveryProof],
     },
     { method: ['POST'], matcher: '/admin/orders/:id/fulfillments', middlewares: [requireOrderReview] },
+    { method: ['POST'], matcher: '/admin/chargebacks', middlewares: [validateAndTransformBody(ChargebackSchema)] },
+    { method: ['POST'], matcher: '/admin/chargebacks/:id', middlewares: [validateAndTransformBody(ChargebackResultSchema)] },
     { method: ['POST'], matcher: '/admin/order-reviews', middlewares: [validateAndTransformBody(RiskRulesSchema)] },
     { method: ['POST'], matcher: '/admin/order-reviews/:order_id', middlewares: [validateAndTransformBody(ReviewSchema)] },
     { method: ['POST'], matcher: '/store/payment-collections/:id/payment-sessions', middlewares: [requireDataToPay] },

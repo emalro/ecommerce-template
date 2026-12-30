@@ -10,7 +10,7 @@ type State = {
 
 const day = (value: string) => new Date(value).toLocaleDateString("es-AR")
 
-// Estado de la revisión y marca manual de pago desconocido (hasta que Mercado Pago avise solo).
+// Estado de la revisión del pedido y acceso a cargar un contracargo.
 const Review = ({ data }: DetailWidgetProps<AdminOrder>) => {
   const [state, setState] = useState<State>()
   const prompt = usePrompt()
@@ -33,13 +33,12 @@ const Review = ({ data }: DetailWidgetProps<AdminOrder>) => {
   const { review, reasons } = state
   const disputed = !!review?.disputed_at
 
-  const toggle = async () => {
+  // Marcas cargadas antes de que existiera Contracargos.
+  const unmark = async () => {
     const confirmed = await prompt({
-      title: disputed ? "Quitar la marca de pago desconocido" : "Marcar pago como desconocido",
-      description: disputed
-        ? "Este pedido deja de contar como contracargo."
-        : "Usalo cuando el comprador desconoció el pago. Los próximos pedidos con su DNI, email o dirección van a pedir revisión.",
-      confirmText: "Confirmar",
+      title: "Quitar la marca de pago desconocido",
+      description: "Este pedido deja de contar como contracargo.",
+      confirmText: "Quitar marca",
       cancelText: "Cancelar",
       variant: "confirmation",
     })
@@ -48,7 +47,7 @@ const Review = ({ data }: DetailWidgetProps<AdminOrder>) => {
       method: "POST",
       credentials: "include",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action: disputed ? "undispute" : "dispute" }),
+      body: JSON.stringify({ action: "undispute" }),
     }).catch(() => null)
     if (!res?.ok) toast.error("No se pudo guardar")
     await load()
@@ -66,8 +65,13 @@ const Review = ({ data }: DetailWidgetProps<AdminOrder>) => {
       {review?.approved_at && <Text size="small">Despacho aprobado por {review.approved_by} el {day(review.approved_at)}.</Text>}
       {disputed && <Text size="small">Pago desconocido, marcado por {review!.disputed_by} el {day(review!.disputed_at!)}.</Text>}
       {!reasons.length && !review?.approved_at && !disputed && <Text size="small">Sin señales.</Text>}
-      <Button size="small" variant="secondary" onClick={toggle}>
-        {disputed ? "Quitar marca" : "Marcar como desconocido"}
+      {disputed && (
+        <Button size="small" variant="secondary" onClick={unmark}>
+          Quitar marca
+        </Button>
+      )}
+      <Button size="small" variant="secondary" asChild>
+        <Link to={`/contracargos?order=${data.display_id}`}>Cargar contracargo</Link>
       </Button>
     </div>
   )

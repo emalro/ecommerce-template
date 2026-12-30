@@ -2,7 +2,7 @@ import { createStep, createWorkflow, StepResponse, WorkflowResponse } from "@med
 import { ORDER_REVIEW_MODULE } from "../modules/order-review"
 import OrderReviewModuleService from "../modules/order-review/service"
 
-export type ReviewAction = "approve" | "dispute" | "undispute"
+export type ReviewAction = "approve" | "undispute"
 type Input =
   | { order_id: string; action: ReviewAction; by: string }
   | { order_id: string; action: "card_holder"; card_holder: string }
@@ -11,9 +11,8 @@ const changes = (input: Input) => {
   if (input.action === "card_holder") return { card_holder: input.card_holder }
   const { action, by } = input
   if (action === "approve") return { approved_at: new Date(), approved_by: by }
-  if (action === "undispute") return { disputed_at: null, disputed_by: null }
-  // Un desconocimiento posterior anula la aprobación.
-  return { disputed_at: new Date(), disputed_by: by, approved_at: null, approved_by: null }
+  // Marcas viejas de pago desconocido: ahora se cargan como caso en Contracargos.
+  return { disputed_at: null, disputed_by: null }
 }
 
 type Undo = {
