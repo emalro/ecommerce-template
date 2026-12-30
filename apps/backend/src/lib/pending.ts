@@ -81,36 +81,3 @@ export function lowStock(variants: any[]): PendingItem[] {
   // Lo agotado primero.
   return low.sort((a, b) => a.left - b.left)
 }
-
-export type SetupStep = { label: string; hint: string; href?: string }
-
-/** Lo que falta para vender de verdad; los datos de ejemplo cuentan como faltantes. */
-export function setupSteps(
-  env: Record<string, string | undefined>,
-  store: { email: string; transfer: { alias: string; cbu: string } }
-): SetupStep[] {
-  const { alias, cbu } = store.transfer
-  const inEnv = "Se carga en el .env del backend."
-  const steps: (SetupStep & { done: boolean })[] = [
-    {
-      label: "Email de contacto",
-      hint: "Recibe los avisos y los comprobantes.",
-      href: "/settings/tienda",
-      done: !!store.email && !store.email.endsWith(".example"),
-    },
-    {
-      label: "Datos para transferencias",
-      hint: "Alias o CBU reales.",
-      href: "/settings/tienda",
-      done: !!(alias || cbu) && !alias.includes(".demo.") && !/^0+$/.test(cbu),
-    },
-    { label: "Mercado Pago", hint: inEnv, done: !!env.MERCADOPAGO_ACCESS_TOKEN },
-    {
-      label: "Correo Argentino",
-      hint: inEnv,
-      done: !!env.MICORREO_USER && !env.MICORREO_URL?.includes("localhost"),
-    },
-    { label: "Envío de emails", hint: inEnv, done: !!env.SMTP_URL },
-  ]
-  return steps.filter((s) => !s.done).map(({ done, ...step }) => step)
-}

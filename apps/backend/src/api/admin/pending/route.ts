@@ -2,8 +2,7 @@ import { getOrdersListWorkflow } from "@medusajs/medusa/core-flows"
 import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { correoOrders } from "../../../lib/correo/orders"
-import { lowStock, pendingOrders, setupSteps } from "../../../lib/pending"
-import { getStoreSettings } from "../../../lib/store-settings"
+import { lowStock, pendingOrders } from "../../../lib/pending"
 import { WITHDRAWAL_MODULE } from "../../../modules/withdrawal"
 import WithdrawalModuleService from "../../../modules/withdrawal/service"
 
@@ -44,7 +43,6 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
 
   const orders = pendingOrders((result as any).rows)
   res.json({
-    setup: setupSteps(process.env, await getStoreSettings(req.scope)),
     sections: [
       { title: "Cobros por confirmar", items: orders.toConfirm },
       { title: "Pedidos por preparar", items: orders.toPrepare },

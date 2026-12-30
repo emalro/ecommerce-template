@@ -20,8 +20,19 @@ export default async function ContactPage() {
         ¿Consultas por un pedido, un envío o una devolución? Escribí a {name} e
         incluí tu número de pedido.
       </p>
-      {email && <p>Email: {email}</p>}
-      {whatsapp && <p>WhatsApp: {whatsapp}</p>}
+      {email && (
+        <p>
+          Email: <a className="underline" href={`mailto:${email}`}>{email}</a>
+        </p>
+      )}
+      {whatsapp && (
+        <p>
+          WhatsApp:{" "}
+          <a className="underline" href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">
+            {whatsapp}
+          </a>
+        </p>
+      )}
       <PageText text={pages.contact} />
     </PolicyPage>
   )

@@ -2,6 +2,7 @@ import { HttpTypes } from "@medusajs/types"
 import { XMarkMini } from "@medusajs/icons"
 
 import { toCatalogItems } from "@lib/data/catalog"
+import { listCategories } from "@lib/data/categories"
 import { getStoreConfig } from "@lib/data/store"
 import {
   buildGroups,
@@ -52,6 +53,15 @@ export default async function Catalog({
     return <p className="text-ui-fg-subtle">{empty}</p>
   }
 
+  // En el listado general se ven las categorías principales; las subcategorías quedan plegadas.
+  const subcategories = new Set(
+    within
+      ? []
+      : (await listCategories({ fields: "handle,parent_category_id", limit: 200 }))
+          .filter((c) => c.parent_category_id)
+          .map((c) => c.handle)
+  )
+
   const all = buildGroups(items)
     .filter((g) => !hide.includes(g.key))
     .map((g) => (g.key === "categoria" ? { ...g, options: g.options.filter((o) => !within?.includes(o.slug)) } : g))
@@ -97,7 +107,7 @@ export default async function Catalog({
     const body = color ? (
       <>
         <span
-          className={`h-7 w-7 rounded-full ${on ? "ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-ui-bg-base" : "border border-black/20"}`}
+          className={`h-7 w-7 rounded-full ${on ? "ring-2 ring-[var(--accent)] ring-offset-2 ring-offset-ui-bg-base" : "border border-black/20 dark:border-white/40"}`}
           style={{ background: color }}
         />
         <span className="text-ui-fg-base">{o.label}</span>
@@ -190,14 +200,36 @@ export default async function Catalog({
             ))}
           </div>
         )}
-        {groups.map((g) =>
-          section(
+        {groups.map((g) => {
+          const list = g.key === "categoria" || g.key === "marca"
+          const box = list ? "flex flex-col" : "flex flex-wrap gap-2"
+          const picked = filters.selected[g.key] ?? []
+          // Con un talle en letras a la vista, las otras medidas (número, largo) arrancan cerradas.
+          const extraSize = !list && !["color", "talle"].includes(g.key) && groups.some((o) => o.key === "talle")
+
+          if (extraSize) {
+            return (
+              <details key={g.key} open={!!picked.length} className="border-t border-ui-border-base py-2">
+                <summary className="cursor-pointer py-2 txt-compact-small-plus">{g.label}</summary>
+                <div className={`${box} pt-1`}>{g.options.map((o) => option(g, o))}</div>
+              </details>
+            )
+          }
+
+          const folded = g.key === "categoria" ? g.options.filter((o) => subcategories.has(o.slug)) : []
+          return section(
             g.label,
-            <div className={g.key === "categoria" || g.key === "marca" ? "flex flex-col" : "flex flex-wrap gap-2"}>
-              {g.options.map((o) => option(g, o))}
-            </div>
+            <>
+              <div className={box}>{g.options.filter((o) => !folded.includes(o)).map((o) => option(g, o))}</div>
+              {folded.length > 0 && (
+                <details open={folded.some((o) => picked.includes(o.slug))}>
+                  <summary className="cursor-pointer py-2 text-small-regular underline">Ver subcategorías</summary>
+                  <div className={box}>{folded.map((o) => option(g, o))}</div>
+                </details>
+              )}
+            </>
           )
-        )}
+        })}
         {section(
           "Precio",
           // Formulario común: funciona sin JavaScript y conserva los demás filtros.

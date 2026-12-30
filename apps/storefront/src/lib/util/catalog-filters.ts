@@ -63,7 +63,7 @@ export function buildGroups(items: CatalogItem[]): FilterGroup[] {
     if (item.brand) add("marca", "Marca", slugify(item.brand), item.brand)
   }
 
-  const order = (key: string) => (key === "categoria" ? 0 : key === "color" ? 1 : key === "marca" ? 3 : 2)
+  const order = (key: string) => (key === "categoria" ? 0 : key === "color" ? 1 : key === "talle" ? 1.5 : key === "marca" ? 3 : 2)
 
   return [...groups.entries()]
     .map(([key, { label, options }]) => ({
