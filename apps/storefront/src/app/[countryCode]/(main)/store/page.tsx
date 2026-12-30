@@ -1,10 +1,9 @@
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
+import { listCatalog } from "@lib/data/catalog"
 import { getRegion } from "@lib/data/regions"
-import { getStoreConfig } from "@lib/data/store"
-import { getPromoCards } from "@modules/products/components/promo-cards"
-import StoreTemplate from "@modules/store/templates"
+import Catalog from "@modules/store/components/catalog"
 
 export const metadata: Metadata = {
   title: "Tienda",
@@ -13,23 +12,18 @@ export const metadata: Metadata = {
 
 export default async function StorePage(props: {
   params: Promise<{ countryCode: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const { countryCode } = await props.params
-  const region = await getRegion(countryCode)
+  const region = await getRegion((await props.params).countryCode)
 
   if (!region) {
     notFound()
   }
 
-  const { installments, freeShippingFrom } = await getStoreConfig()
-
-  const promos = await getPromoCards(region)
-
   return (
-    <StoreTemplate
-      promos={promos}
-      currencyCode={region.currency_code}
-      perks={{ installments, freeShippingFrom }}
-    />
+    <div className="content-container py-6" data-testid="category-container">
+      <h1 className="mb-4 text-2xl" data-testid="store-page-title">Todos los productos</h1>
+      <Catalog products={await listCatalog(region.id)} region={region} path="/store" searchParams={await props.searchParams} />
+    </div>
   )
 }

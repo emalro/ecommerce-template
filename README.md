@@ -75,6 +75,14 @@ Al actualizar el proyecto, correr `npx medusa db:migrate` en `apps/backend`.
 
 "Menú de la tienda" ordena y oculta los enlaces del encabezado y del pie, y permite agregar propios (una ruta de la tienda o https). Términos y privacidad siempre se ven. "Redes y medición" carga las redes del pie, Google Analytics y el Píxel de Meta. Los dos códigos solo se cargan si el comprador acepta el aviso de cookies, y nunca en direcciones con códigos secretos (recuperar contraseña, verificar cuenta, reclamar pedidos). Si los usás, contalo en la Política de privacidad.
 
+## Filtros y direcciones
+
+Todos los listados (tienda, categorías, marcas, ofertas, campañas y búsqueda) tienen los mismos filtros, que salen de los productos de esa página. El estado queda en la dirección y se puede compartir o usar en un banner:
+
+`/store?categoria=buzos&color=negro,bordo&talle=m&desde=10000&hasta=40000&oferta=1&envio=gratis&orden=menor-precio`
+
+Los nombres de las opciones del producto son los de los filtros (`talle`, `color`, `numero`). El círculo de cada color sale de `apps/storefront/src/lib/util/color-swatch.ts`; un color que no esté ahí se muestra con su nombre. Se filtra en la tienda, pensado para hasta 1000 productos por página.
+
 ## Portada, ofertas y modo oscuro
 
 - La portada de los ajustes (`hero_*`) es la última imagen del carrusel; sin campañas activas, la única.
