@@ -1,7 +1,7 @@
 // Campos de Ajustes > Apariencia y ventas. Se guardan en la metadata de la región Argentina.
 type Kind = "text" | "email" | "phone" | "color" | "image" | "logo" | "cuit" | "cbu" | "number" | "boolean" | "textarea"
 
-export type Field = { key: string; label: string; kind?: Kind; hint?: string }
+export type Field = { key: string; label: string; kind?: Kind; hint?: string; defaultOn?: boolean }
 
 export const TABS = ["Marca", "Ventas", "Cobros y contacto", "Envíos y devoluciones"] as const
 
@@ -57,6 +57,16 @@ export const SECTIONS: { tab: (typeof TABS)[number]; title: string; hint?: strin
     fields: [
       { key: "contact_email", label: "Email", kind: "email", hint: "También recibe los avisos." },
       { key: "contact_whatsapp", label: "WhatsApp", kind: "phone", hint: "Con código de país." },
+    ],
+  },
+  {
+    tab: "Ventas",
+    title: "Datos que se piden al comprar",
+    hint: "Nombre y apellido se piden siempre.",
+    fields: [
+      { key: "require_dni", label: "Exigir DNI", kind: "boolean", defaultOn: true },
+      { key: "require_phone", label: "Exigir teléfono", kind: "boolean", defaultOn: true },
+      { key: "require_terms", label: "Pedir que acepte los términos antes de pagar", kind: "boolean", defaultOn: true },
     ],
   },
   {
