@@ -1,4 +1,5 @@
-import { ChevronDownMini } from "@medusajs/icons"
+import { ArrowUturnLeft, ChevronDownMini } from "@medusajs/icons"
+import { siFacebook, siInstagram, siTiktok, siWhatsapp, siYoutube } from "simple-icons"
 import { getStoreConfig } from "@lib/data/store"
 import { listCategories } from "@lib/data/categories";
 import { listCollections } from "@lib/data/collections";
@@ -9,10 +10,22 @@ import DeveloperCredit from "@modules/layout/components/developer-credit";
 import MenuLink from "@modules/layout/components/menu-link";
 import CookiePreferences from "@modules/layout/components/tracking/preferences";
 
+const ICONS: Record<string, { path: string }> = {
+  WhatsApp: siWhatsapp,
+  Instagram: siInstagram,
+  Facebook: siFacebook,
+  TikTok: siTiktok,
+  YouTube: siYoutube,
+}
+
 export default async function Footer() {
   const { name, email, whatsapp, showAbout, showFaq, menu, social, gaId, pixelId } = await getStoreConfig()
   const hidden = [!showAbout && "about", !showFaq && "faq"]
   const links = menu.footer.filter((item) => item.show && !hidden.includes(item.id))
+  const contacts = [
+    ...(whatsapp ? [{ label: "WhatsApp", href: `https://wa.me/${whatsapp.replace(/\D/g, "")}` }] : []),
+    ...social,
+  ]
   const [{ collections }, productCategories] = await Promise.all([
     listCollections({ fields: "id,handle,title" }),
     listCategories({
@@ -37,27 +50,35 @@ export default async function Footer() {
                 {email}
               </a>
             )}
-            {whatsapp && (
-              <a
-                href={`https://wa.me/${whatsapp.replace(/\D/g, "")}`}
-                target="_blank"
-                rel="noreferrer"
-                className="block mt-2 txt-small"
-              >
-                WhatsApp
-              </a>
-            )}
-            {social.length > 0 && (
-              <ul className="mt-3 flex flex-wrap gap-4 txt-small">
-                {social.map((s) => (
-                  <li key={s.label}>
-                    <a href={s.href} target="_blank" rel="noreferrer" className="underline">
-                      {s.label}
+            {contacts.length > 0 && (
+              <ul className="mt-3 -ml-2 flex flex-wrap">
+                {contacts.map((c) => (
+                  <li key={c.label}>
+                    <a
+                      href={c.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={c.label}
+                      title={c.label}
+                      className="flex h-10 w-10 items-center justify-center rounded-full text-ui-fg-subtle hover:bg-ui-bg-subtle hover:text-ui-fg-base"
+                    >
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+                        <path d={ICONS[c.label].path} />
+                      </svg>
                     </a>
                   </li>
                 ))}
               </ul>
             )}
+            {/* Disposición 954/2025: en la portada además está la primera tarjeta. */}
+            <LocalizedClientLink
+              href="/arrepentimiento"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-ui-border-base px-4 txt-small-plus text-ui-fg-base hover:bg-ui-bg-subtle"
+              data-testid="withdrawal-link"
+            >
+              <ArrowUturnLeft />
+              Botón de arrepentimiento
+            </LocalizedClientLink>
           </div>
           <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
             {menu.showCategories && productCategories && productCategories?.length > 0 && (
