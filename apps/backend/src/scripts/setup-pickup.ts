@@ -25,34 +25,61 @@ export default async function setupPickup({ container }: ExecArgs) {
 
   const { data: locations } = await query.graph({
     entity: "stock_location",
-    fields: ["id", "fulfillment_sets.type"],
+    fields: [
+      "id",
+      "name",
+      "fulfillment_providers.id",
+      "fulfillment_sets.id",
+      "fulfillment_sets.type",
+      "fulfillment_sets.service_zones.id",
+      "fulfillment_sets.service_zones.shipping_options.id",
+    ],
   })
-  if (locations.some((l) => l.fulfillment_sets?.some((s) => s?.type === "pickup"))) {
-    logger.info("El retiro en el local ya estaba creado.")
-    return
-  }
-  const location = locations[0]
+  // La tienda muestra solo lo de su depósito: el mismo que ya tiene los envíos.
+  const location = locations.find((l: any) => l.fulfillment_sets?.some((s: any) => s?.type === "shipping")) as any
   const { data: profiles } = await query.graph({ entity: "shipping_profile", fields: ["id"] })
   if (!location || !profiles[0]) {
-    throw new Error("No hay un depósito: corré primero las migraciones")
+    throw new Error("No hay un depósito con envíos: corré primero las migraciones")
   }
 
-  const set = await container.resolve(Modules.FULFILLMENT).createFulfillmentSets({
-    name: "Retiro en el local",
-    type: "pickup",
-    service_zones: [{ name: "Retiro en Argentina", geo_zones: [{ country_code: "ar", type: "country" }] }],
-  })
-  await link.create({
-    [Modules.STOCK_LOCATION]: { stock_location_id: location.id },
-    [Modules.FULFILLMENT]: { fulfillment_set_id: set.id },
-  })
+  if (!location.fulfillment_providers?.some((p: any) => p?.id === "manual_manual")) {
+    await link.create({
+      [Modules.STOCK_LOCATION]: { stock_location_id: location.id },
+      [Modules.FULFILLMENT]: { fulfillment_provider_id: "manual_manual" },
+    })
+  }
+
+  // Una corrida anterior pudo dejarlo en otro depósito o sin la opción de envío: se completa.
+  const owner = locations.find((l: any) => l.fulfillment_sets?.some((s: any) => s?.type === "pickup")) as any
+  let set = owner?.fulfillment_sets.find((s: any) => s?.type === "pickup")
+  if (!set) {
+    set = await container.resolve(Modules.FULFILLMENT).createFulfillmentSets({
+      name: "Retiro en el local",
+      type: "pickup",
+      service_zones: [{ name: "Retiro en Argentina", geo_zones: [{ country_code: "ar", type: "country" }] }],
+    })
+  }
+  if (owner?.id !== location.id) {
+    const at = (id: string) => ({
+      [Modules.STOCK_LOCATION]: { stock_location_id: id },
+      [Modules.FULFILLMENT]: { fulfillment_set_id: set.id },
+    })
+    if (owner) await link.dismiss(at(owner.id))
+    await link.create(at(location.id))
+  }
+
+  const zone = set.service_zones[0]
+  if (zone.shipping_options?.length) {
+    logger.info(`Listo: el retiro en el local está en "${location.name}".`)
+    return
+  }
   await createShippingOptionsWorkflow(container).run({
     input: [
       {
         name: "Retiro en el local",
         price_type: "flat",
         provider_id: "manual_manual",
-        service_zone_id: set.service_zones[0].id,
+        service_zone_id: zone.id,
         shipping_profile_id: profiles[0].id,
         type: { label: "Retiro", description: "Sin costo.", code: "pickup" },
         prices: [{ currency_code: "ars", amount: 0 }],
@@ -63,5 +90,5 @@ export default async function setupPickup({ container }: ExecArgs) {
       },
     ],
   })
-  logger.info("Listo: retiro en el local creado.")
+  logger.info(`Listo: retiro en el local creado en "${location.name}".`)
 }
