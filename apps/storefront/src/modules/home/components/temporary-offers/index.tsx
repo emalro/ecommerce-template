@@ -26,6 +26,17 @@ const TemporaryOffers = ({
   const active = items.filter((i) => !now || Date.parse(i.endsAt) > now)
   if (!active.length) return null
 
+  // Si todas vencen juntas, el contador va una sola vez en el título.
+  const shared = active.every((i) => i.endsAt === active[0].endsAt)
+  const countdown = (endsAt: string) => (
+    <p className="txt-small-plus text-ui-fg-subtle">
+      Termina en{" "}
+      <span className="tabular-nums text-ui-fg-base" data-testid="offer-countdown">
+        {now ? clock(Date.parse(endsAt) - now) : "--:--:--"}
+      </span>
+    </p>
+  )
+
   const move = (direction: number) =>
     track.current?.scrollBy({
       left: direction * track.current.clientWidth,
@@ -38,7 +49,10 @@ const TemporaryOffers = ({
       data-testid="temporary-offers"
     >
       <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 className="text-xl small:text-2xl">Ofertas temporales</h2>
+        <div className="flex flex-wrap items-baseline gap-x-3">
+          <h2 className="text-xl small:text-2xl">Ofertas temporales</h2>
+          {shared && countdown(active[0].endsAt)}
+        </div>
         <div className="hidden gap-2 small:flex">
           <button type="button" className={arrow} onClick={() => move(-1)} aria-label="Ofertas anteriores">
             <ChevronLeft />
@@ -51,12 +65,7 @@ const TemporaryOffers = ({
       <ul ref={track} className="flex snap-x snap-mandatory gap-3 overflow-x-auto no-scrollbar">
         {active.map((item) => (
           <li key={item.id} className="flex w-[46%] shrink-0 snap-start flex-col small:w-[calc((100%-3rem)/5)]">
-            <p className="mb-2 txt-small-plus text-ui-fg-subtle">
-              Termina en{" "}
-              <span className="tabular-nums text-ui-fg-base" data-testid="offer-countdown">
-                {now ? clock(Date.parse(item.endsAt) - now) : "--:--:--"}
-              </span>
-            </p>
+            {!shared && <div className="mb-2">{countdown(item.endsAt)}</div>}
             <div className="flex-1">{item.card}</div>
           </li>
         ))}

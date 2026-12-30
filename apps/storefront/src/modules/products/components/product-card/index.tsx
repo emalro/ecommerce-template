@@ -55,7 +55,7 @@ const ProductCard = ({
             </span>
           )}
           {onSale && (
-            <span className="rounded-soft bg-[#2968c8] px-2 txt-compact-small-plus uppercase text-[#ffffff]">
+            <span className="rounded-soft bg-accent px-2 txt-compact-small-plus uppercase text-accent-text">
               Oferta
             </span>
           )}

@@ -88,11 +88,13 @@ type Props = {
   /** La foto de escritorio, para mostrar cómo la usa el celular cuando no tiene una propia. */
   fallback?: { photo?: Pending; value?: string | null }
   empty: string
+  /** Fondo cuando no hay foto, igual al que usa la tienda. */
+  background?: string
   onPhoto: (photo?: Pending) => void
   onRemove: () => void
 }
 
-const ImageField = ({ size, label, content, photo, value, fallback, empty, onPhoto, onRemove }: Props) => {
+const ImageField = ({ size, label, content, photo, value, fallback, empty, background = "#1f355c", onPhoto, onRemove }: Props) => {
   const out = SIZES[size]
   const layout = LAYOUT[size]
   const drag = useRef<{ x: number; y: number } | null>(null)
@@ -150,7 +152,7 @@ const ImageField = ({ size, label, content, photo, value, fallback, empty, onPho
         className={`relative w-full select-none overflow-hidden rounded-md text-white ${
           photo ? "cursor-grab touch-none active:cursor-grabbing" : ""
         } ${over ? "outline outline-2 outline-offset-2 outline-ui-fg-interactive" : ""}`}
-        style={{ aspectRatio: layout.ratio, background: "#1f355c", containerType: "inline-size" }}
+        style={{ aspectRatio: layout.ratio, background, containerType: "inline-size" }}
         onPointerDown={(e) => {
           if (!photo) return
           e.currentTarget.setPointerCapture(e.pointerId)

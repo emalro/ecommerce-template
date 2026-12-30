@@ -29,6 +29,11 @@ const CountrySelect = forwardRef<
     }))
   }, [region])
 
+  // Con un solo país no hay nada que elegir: viaja oculto.
+  if (countryOptions?.length === 1) {
+    return <input type="hidden" name={props.name} value={countryOptions[0].value} data-testid={(props as Record<string, string>)["data-testid"]} />
+  }
+
   return (
     <NativeSelect
       ref={innerRef}
