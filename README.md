@@ -63,6 +63,10 @@ Marca los pedidos sin preparar con alguna señal: contracargo anterior (DNI, ema
 
 En **Pedidos > Contracargos** se carga cada caso a mano (número, motivo, monto y fecha límite). El panel junta la evidencia guardada, la ordena según el motivo, marca lo que falta y genera un informe para imprimir o guardar como PDF; los comprobantes en PDF se adjuntan aparte en Mercado Pago. Los casos abiertos aparecen en Pendientes. Todavía no recibe ni envía nada a Mercado Pago. Al actualizar, correr `npx medusa db:migrate`.
 
+## Efectivo al retirar
+
+Se ofrece solo cuando el comprador elige retirar en el local; con envío quedan transferencia y Mercado Pago. Se activa junto con el retiro: `npx medusa exec ./src/scripts/setup-pickup.ts` (se puede repetir). El pedido se prepara sin estar cobrado, el cobro se confirma desde Pendientes o el pedido y no se puede marcar entregado sin confirmarlo.
+
 ## Datos que se piden al comprar
 
 DNI, teléfono y aceptación de términos son obligatorios; cada uno se apaga en Ajustes > Apariencia y ventas > Ventas. La hora de la aceptación queda en los metadatos del pedido (`terms_accepted_at`). Si la tienda tiene su propia política de privacidad, tiene que explicar para qué pide el DNI y el teléfono.

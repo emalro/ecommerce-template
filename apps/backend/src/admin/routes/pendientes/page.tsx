@@ -5,7 +5,7 @@ import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 
 type Action =
-  | { type: "capture"; paymentId: string }
+  | { type: "capture" | "cash"; paymentId: string }
   | { type: "fulfill"; orderId: string; items: { id: string; quantity: number }[] }
 type Item = {
   label: string
@@ -25,6 +25,11 @@ const ACTIONS = {
     ask: "Confirmalo solo si ya viste la transferencia acreditada. No se puede deshacer.",
     done: "Cobro confirmado",
   },
+  cash: {
+    button: "Confirmar cobro",
+    ask: "Confirmalo solo si ya recibiste el efectivo. No se puede deshacer.",
+    done: "Cobro confirmado",
+  },
   fulfill: {
     button: "Marcar preparado",
     ask: "Se preparan todos los productos del pedido.",
@@ -33,9 +38,9 @@ const ACTIONS = {
 }
 
 const request = (action: Action) =>
-  action.type === "capture"
-    ? { url: `/admin/payments/${action.paymentId}/capture`, body: {} }
-    : { url: `/admin/orders/${action.orderId}/fulfillments`, body: { items: action.items } }
+  action.type === "fulfill"
+    ? { url: `/admin/orders/${action.orderId}/fulfillments`, body: { items: action.items } }
+    : { url: `/admin/payments/${action.paymentId}/capture`, body: {} }
 
 const SHOWN = 3
 // En esta sección la acción es cargar el seguimiento, que se hace dentro del pedido.

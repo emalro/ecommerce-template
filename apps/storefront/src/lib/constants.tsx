@@ -33,6 +33,10 @@ export const paymentInfoMap: Record<
     title: "Transferencia bancaria",
     icon: <CreditCard />,
   },
+  pp_cash_local: {
+    title: "Efectivo al retirar",
+    icon: <CreditCard />,
+  },
   // Add more payment providers here
 }
 
@@ -107,6 +111,10 @@ export const isMercadoPago = (providerId?: string) => {
 export const isPaypal = (providerId?: string) => {
   return providerId?.startsWith("pp_paypal")
 }
+export const isCash = (providerId?: string) => {
+  return !!providerId?.startsWith("pp_cash_")
+}
+
 export const isManual = (providerId?: string) => {
   return providerId?.startsWith("pp_system_default")
 }

@@ -1,3 +1,4 @@
+import { isCash } from "@lib/constants"
 import { listCartShippingMethods } from "@lib/data/fulfillment"
 import { listCartPaymentMethods } from "@lib/data/payment"
 import { HttpTypes } from "@medusajs/types"
@@ -24,13 +25,21 @@ export default async function CheckoutForm({
     return null
   }
 
+  // El efectivo se ofrece solo si el pedido se retira; el backend lo vuelve a controlar.
+  const chosen = cart.shipping_methods?.at(-1)?.shipping_option_id
+  const pickup = shippingMethods.some(
+    (option) =>
+      option.id === chosen &&
+      (option as { service_zone?: { fulfillment_set?: { type?: string } } }).service_zone?.fulfillment_set?.type === "pickup"
+  )
+
   return (
     <div className="w-full grid grid-cols-1 gap-y-8">
       <Addresses cart={cart} customer={customer} />
 
       <Shipping cart={cart} availableShippingMethods={shippingMethods} />
 
-      <Payment cart={cart} availablePaymentMethods={paymentMethods} />
+      <Payment cart={cart} availablePaymentMethods={paymentMethods.filter((m) => pickup || !isCash(m.id))} />
 
       <Review cart={cart} />
     </div>

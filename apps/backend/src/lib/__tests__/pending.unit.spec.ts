@@ -54,3 +54,25 @@ test("solo las transferencias se confirman desde la lista", () => {
   })
   expect(pendingOrders([order("pp_mercadopago_mp")]).toConfirm[0].action).toBeUndefined()
 })
+
+describe("efectivo al retirar", () => {
+  const order = (fulfillment_status: string) => ({
+    id: "o1",
+    display_id: 1,
+    payment_status: "authorized",
+    fulfillment_status,
+    fulfillments: [{ shipping_option: { service_zone: { fulfillment_set: { type: "pickup" } } } }],
+    items: [{ id: "i1", quantity: 1 }],
+    payment_collections: [{ payments: [{ id: "pay_1", provider_id: "pp_cash_local" }] }],
+  })
+
+  it("se prepara sin estar cobrado", () => {
+    const result = pendingOrders([order("not_fulfilled")])
+    expect(result.toConfirm).toEqual([])
+    expect(result.toPrepare).toHaveLength(1)
+  })
+
+  it("se cobra al retirar", () => {
+    expect(pendingOrders([order("fulfilled")]).toPickup[0].action).toEqual({ type: "cash", paymentId: "pay_1" })
+  })
+})

@@ -1,6 +1,7 @@
 import { ExecArgs } from "@medusajs/framework/types"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
-import { createShippingOptionsWorkflow } from "@medusajs/medusa/core-flows"
+import { createShippingOptionsWorkflow, updateRegionsWorkflow } from "@medusajs/medusa/core-flows"
+import { CASH_PROVIDER } from "../lib/cash"
 
 // Alta de "Retiro en el local": npx medusa exec ./src/scripts/setup-pickup.ts (se puede repetir).
 // La dirección que ve el comprador es la del depósito: Ajustes > Ubicaciones.
@@ -8,6 +9,19 @@ export default async function setupPickup({ container }: ExecArgs) {
   const logger = container.resolve(ContainerRegistrationKeys.LOGGER)
   const query = container.resolve(ContainerRegistrationKeys.QUERY)
   const link = container.resolve(ContainerRegistrationKeys.LINK)
+
+  const { data: regions } = await query.graph({
+    entity: "region",
+    fields: ["id", "countries.iso_2", "payment_providers.id"],
+  })
+  const region = regions.find((r: any) => r.countries?.some((c: any) => c.iso_2 === "ar")) as any
+  const providers: string[] = (region?.payment_providers ?? []).map((p: any) => p.id)
+  if (region && !providers.includes(CASH_PROVIDER)) {
+    await updateRegionsWorkflow(container).run({
+      input: { selector: { id: region.id }, update: { payment_providers: [...providers, CASH_PROVIDER] } },
+    })
+    logger.info("Listo: efectivo habilitado para retiro en el local.")
+  }
 
   const { data: locations } = await query.graph({
     entity: "stock_location",

@@ -1,10 +1,11 @@
+import { uncollectedCash } from "./cash"
 import { deliveryMethod } from "./delivery-proof"
 
 // Lo que el vendedor tiene que atender, a partir de pedidos y variantes.
 export const LOW_STOCK = 3
 
 export type PendingAction =
-  | { type: "capture"; paymentId: string }
+  | { type: "capture" | "cash"; paymentId: string }
   | { type: "fulfill"; orderId: string; items: { id: string; quantity: number }[] }
 
 export type PendingItem = {
@@ -48,16 +49,23 @@ const isPickup = (o: any) =>
 
 export function pendingOrders(orders: any[]) {
   const open = orders.filter((o) => o.status !== "canceled")
-  const paid = open.filter((o) => o.payment_status === "captured")
+  // El efectivo se cobra al retirar: se prepara igual, antes de estar cobrado.
+  const paid = open.filter((o) => o.payment_status === "captured" || uncollectedCash(o))
+  const collect = (o: any): PendingAction | undefined => {
+    const payment = uncollectedCash(o)
+    return payment && { type: "cash", paymentId: payment.id }
+  }
   return {
     toConfirm: open
-      .filter((o) => o.payment_status === "authorized")
+      .filter((o) => o.payment_status === "authorized" && !uncollectedCash(o))
       .map((o) => ({ ...orderItem(o), action: capture(o) })),
     toPrepare: paid
       .filter((o) => ["not_fulfilled", "partially_fulfilled"].includes(o.fulfillment_status))
       .map((o) => ({ ...orderItem(o), action: fulfill(o) })),
     toShip: paid.filter((o) => o.fulfillment_status === "fulfilled" && !isPickup(o)).map(orderItem),
-    toPickup: paid.filter((o) => o.fulfillment_status === "fulfilled" && isPickup(o)).map(orderItem),
+    toPickup: paid
+      .filter((o) => o.fulfillment_status === "fulfilled" && isPickup(o))
+      .map((o) => ({ ...orderItem(o), action: collect(o) })),
   }
 }
 

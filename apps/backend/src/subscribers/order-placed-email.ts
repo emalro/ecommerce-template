@@ -1,5 +1,6 @@
 import { SubscriberArgs, SubscriberConfig } from "@medusajs/framework"
 import { ContainerRegistrationKeys, Modules } from "@medusajs/framework/utils"
+import { isCash } from "../lib/cash"
 import { orderEmail } from "../lib/emails"
 import { getStoreSettings } from "../lib/store-settings"
 
@@ -46,6 +47,7 @@ export default async function orderPlacedEmail({
         quantity: Number(item!.quantity),
       })),
       transfer: byTransfer ? store.transfer : undefined,
+      cash: isCash(order.payment_collections?.[0]?.payments?.[0]?.provider_id),
       contactEmail: store.email,
     }),
   })
