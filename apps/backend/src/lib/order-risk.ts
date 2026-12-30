@@ -26,7 +26,12 @@ export async function ordersToReview(container: MedusaContainer) {
   const reviews = await service.listOrderReviews({}, { take: 10000 })
   const approved = new Set(reviews.filter((r) => r.approved_at).map((r) => r.order_id))
   const disputed = new Set(reviews.filter((r) => r.disputed_at).map((r) => r.order_id))
-  const reasonsFor = riskReasons(orders, disputed, (await riskRules(container)).rules)
+  const holders = new Map(reviews.map((r) => [r.order_id, r.card_holder]))
+  const reasonsFor = riskReasons(
+    orders.map((o) => ({ ...o, card_holder: holders.get(o.id) })),
+    disputed,
+    (await riskRules(container)).rules
+  )
   return orders
     .filter(
       (o) =>

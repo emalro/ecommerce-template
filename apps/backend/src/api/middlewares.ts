@@ -28,6 +28,7 @@ const RiskRulesSchema = z.object({
   identity: z.boolean(),
   frequency: z.boolean(),
   first_purchase: z.boolean(),
+  card_holder: z.boolean(),
   max_orders: z.number().int().min(2).max(50),
   window_minutes: z.number().int().min(1).max(1440),
   amount_times: z.number().min(2).max(100),

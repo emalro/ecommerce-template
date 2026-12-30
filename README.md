@@ -57,7 +57,7 @@ En cada pedido preparado, el bloque **Entrega** imprime el recibo y guarda los a
 
 ## Revisión de riesgo
 
-Marca los pedidos sin preparar con alguna señal: contracargo anterior (DNI, email o dirección), un DNI con otro nombre o varios emails, varios pedidos seguidos o una primera compra muy por encima del promedio (desde 5 ventas previas). No se pueden preparar ni cargar en MiCorreo hasta aprobarlos en **Pedidos > Para revisar**, donde también se ajustan las reglas. El pago desconocido se marca a mano desde el pedido. No reemplaza al antifraude del medio de pago. Al actualizar, correr `npx medusa db:migrate`.
+Marca los pedidos sin preparar con alguna señal: contracargo anterior (DNI, email o dirección), un DNI con otro nombre o varios emails, varios pedidos seguidos, un titular de tarjeta distinto del comprador (Mercado Pago) o una primera compra muy por encima del promedio (desde 5 ventas previas). No se pueden preparar ni cargar en MiCorreo hasta aprobarlos en **Pedidos > Para revisar**, donde también se ajustan las reglas. El pago desconocido se marca a mano desde el pedido. No reemplaza al antifraude del medio de pago. Al actualizar, correr `npx medusa db:migrate`.
 
 ## Datos que se piden al comprar
 
