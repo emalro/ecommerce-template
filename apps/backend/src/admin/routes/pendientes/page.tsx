@@ -18,7 +18,6 @@ type Item = {
   left?: number
 }
 type Section = { title: string; items: Item[] }
-type Step = { label: string; hint: string; href?: string }
 
 const ACTIONS = {
   capture: {
@@ -54,7 +53,7 @@ const PendingPage = () => {
   const [sections, setSections] = useState<Section[]>()
   const [failed, setFailed] = useState(false)
 
-  const [setup, setSetup] = useState<Step[]>([])
+  const [missing, setMissing] = useState(0)
   const [busy, setBusy] = useState(false)
   const [expanded, setExpanded] = useState<string[]>([])
   const prompt = usePrompt()
@@ -64,12 +63,15 @@ const PendingPage = () => {
       .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
       .then((data) => {
         setSections(data.sections.filter((s: Section) => s.items.length))
-        setSetup(data.setup)
       })
       .catch(() => setFailed(true))
 
   useEffect(() => {
     load()
+    fetch("/admin/setup", { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : Promise.reject()))
+      .then((body) => setMissing(Object.values(body.steps).filter((done) => !done).length))
+      .catch(() => {})
   }, [])
 
   const run = async (item: Item, action: Action) => {
@@ -129,27 +131,11 @@ const PendingPage = () => {
         </ul>
       )}
 
-      {setup.length > 0 && (
+      {missing > 0 && (
         <Container className="px-6 py-4">
-          <details>
-            <summary className="txt-compact-medium-plus cursor-pointer">
-              Puesta en marcha: {setup.length === 1 ? "falta 1 paso" : `faltan ${setup.length} pasos`}
-            </summary>
-            <ul className="mt-3 flex flex-col gap-1">
-              {setup.map((step) => (
-                <li key={step.label} className="txt-small">
-                  {step.href ? (
-                    <Link className="text-ui-fg-interactive hover:underline" to={step.href}>
-                      {step.label}
-                    </Link>
-                  ) : (
-                    <span className="font-medium">{step.label}</span>
-                  )}
-                  <span className="text-ui-fg-subtle">. {step.hint}</span>
-                </li>
-              ))}
-            </ul>
-          </details>
+          <Link className="txt-compact-medium-plus text-ui-fg-interactive hover:underline" to="/puesta-en-marcha">
+            Puesta en marcha: {missing === 1 ? "falta 1 paso" : `faltan ${missing} pasos`}
+          </Link>
         </Container>
       )}
 

@@ -52,6 +52,7 @@ const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(
           <select
             ref={innerRef}
             defaultValue={defaultValue}
+            aria-label={placeholder}
             {...props}
             className="appearance-none flex-1 min-w-0 text-ellipsis bg-transparent border-none pl-4 pr-12 py-2.5 transition-colors duration-150 outline-none "
           >

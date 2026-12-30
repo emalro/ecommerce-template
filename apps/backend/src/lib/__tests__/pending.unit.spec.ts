@@ -1,4 +1,4 @@
-import { lowStock, pendingOrders, setupSteps } from "../pending"
+import { lowStock, pendingOrders } from "../pending"
 
 test("reparte los pedidos según pago y preparación", () => {
   const order = (id: number, payment_status: string, fulfillment_status: string, status = "pending") =>
@@ -48,11 +48,4 @@ test("solo las transferencias se confirman desde la lista", () => {
     paymentId: "pay",
   })
   expect(pendingOrders([order("pp_mercadopago_mp")]).toConfirm[0].action).toBeUndefined()
-})
-
-test("los datos de ejemplo no cuentan como configurados", () => {
-  const demo = { email: "v@nimbo.example", transfer: { alias: "nimbo.demo.alias", cbu: "0".repeat(22) } }
-  expect(setupSteps({}, demo)).toHaveLength(5)
-  const env = { MERCADOPAGO_ACCESS_TOKEN: "t", MICORREO_USER: "u", SMTP_URL: "smtp://x" }
-  expect(setupSteps(env, { email: "a@tienda.com", transfer: { alias: "mi.alias", cbu: "" } })).toEqual([])
 })
