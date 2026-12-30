@@ -16,6 +16,7 @@ import SideMenu from "@modules/layout/components/side-menu"
 import AccountLink from "@modules/layout/components/account-link"
 import ThemeToggle from "@modules/layout/components/theme-toggle"
 import MenuLink from "@modules/layout/components/menu-link"
+import WithdrawalLink from "@modules/layout/components/withdrawal-link"
 
 export default async function Nav() {
   const { name, menu } = await getStoreConfig()
@@ -58,7 +59,8 @@ export default async function Nav() {
             <ThemeToggle />
           </div>
         </nav>
-        <div className="content-container flex gap-x-6 overflow-x-auto no-scrollbar whitespace-nowrap pb-2 txt-small text-ui-fg-subtle">
+        <div className="content-container flex flex-col small:flex-row small:items-center small:gap-x-6 pb-2 txt-small text-ui-fg-subtle">
+        <div className="flex min-w-0 gap-x-6 overflow-x-auto no-scrollbar whitespace-nowrap">
           {menu.top
             .filter((item) => item.show)
             .map((item) => {
@@ -78,6 +80,11 @@ export default async function Nav() {
               }
               return <MenuLink key={item.id} item={item} className="py-1 hover:text-ui-fg-base" />
             })}
+        </div>
+          {/* Fuera de la fila que se desliza, para que en el celular no quede escondido. */}
+          <div className="self-center small:ml-auto empty:hidden">
+            <WithdrawalLink />
+          </div>
         </div>
       </header>
     </div>
