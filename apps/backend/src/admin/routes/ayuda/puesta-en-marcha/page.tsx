@@ -3,7 +3,7 @@ import { CheckCircleSolid, RocketLaunch } from "@medusajs/icons"
 import { Button, Container, Heading, StatusBadge, Text } from "@medusajs/ui"
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
-import type { SetupStepId } from "../../../lib/setup"
+import type { SetupStepId } from "../../../../lib/setup"
 
 type Step = {
   id: SetupStepId
@@ -20,7 +20,7 @@ const GROUPS: [string, Step[]][] = [
     { id: "contact", title: "Nombre y contacto", done: "Aparecen en la tienda y en los correos.", missing: "Cargá el nombre y un email real.", to: "/settings/tienda", action: "Completar" },
     { id: "cover", title: "Portada y color", done: "La imagen y el color de tu marca.", missing: "Todavía está la portada de ejemplo.", to: "/settings/tienda", action: "Elegir" },
     { id: "products", title: "Productos propios", done: "Ya no quedan productos de ejemplo.", missing: "Cargá los tuyos y sacá los de ejemplo.", to: "/carga", action: "Cargar productos" },
-    { id: "legal", title: "Términos y privacidad", done: "Textos propios guardados.", missing: "Reemplazá los textos de ejemplo por los tuyos.", to: "/paginas", action: "Editar páginas" },
+    { id: "legal", title: "Términos y privacidad", done: "Textos propios guardados.", missing: "Reemplazá los textos de ejemplo por los tuyos.", to: "/tienda/paginas", action: "Editar páginas" },
   ]],
   ["Cobros y entregas", [
     { id: "transfer", title: "Transferencia bancaria", done: "Alias o CBU cargado.", missing: "Cargá tu alias o CBU.", to: "/settings/tienda", action: "Cargar" },
@@ -96,6 +96,6 @@ const SetupPage = () => {
   )
 }
 
-export const config = defineRouteConfig({ label: "Puesta en marcha", icon: RocketLaunch, rank: 5 })
+export const config = defineRouteConfig({ label: "Puesta en marcha", icon: RocketLaunch, rank: 1 })
 
 export default SetupPage

@@ -2,9 +2,9 @@ import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { ArrowDownMini, ArrowUpMini, ListBullet } from "@medusajs/icons"
 import { Button, Checkbox, Container, Heading, IconButton, Input, Label, Select, Text, toast } from "@medusajs/ui"
 import { useEffect, useState } from "react"
-import { LinkBuilder } from "../../components/link-builder"
-import { ALWAYS_SHOWN, isSafeLink, MenuItem, parseMenu, StoreMenu } from "../../../lib/store-menu"
-import { useRegionMetadata } from "../../lib/region-metadata"
+import { LinkBuilder } from "../../../components/link-builder"
+import { ALWAYS_SHOWN, isSafeLink, MenuItem, parseMenu, StoreMenu } from "../../../../lib/store-menu"
+import { useRegionMetadata } from "../../../lib/region-metadata"
 
 type Option = { label: string; href: string }
 type Where = "top" | "footer"

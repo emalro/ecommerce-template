@@ -3,7 +3,7 @@ import { DocumentText } from "@medusajs/icons"
 import { Button, Checkbox, Container, Heading, Label, StatusBadge, Text, Textarea, toast, usePrompt } from "@medusajs/ui"
 import { useEffect, useRef, useState } from "react"
 import { useSearchParams } from "react-router-dom"
-import { parsePageText } from "../../../lib/page-text"
+import { parsePageText } from "../../../../lib/page-text"
 
 const MAX_MB = 5
 const TYPES = ["image/jpeg", "image/png", "image/webp"]
