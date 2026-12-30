@@ -4,6 +4,7 @@ export type RiskRules = {
   identity: boolean
   frequency: boolean
   first_purchase: boolean
+  card_holder: boolean
   max_orders: number
   window_minutes: number
   amount_times: number
@@ -14,6 +15,7 @@ export const DEFAULT_RULES: RiskRules = {
   identity: true,
   frequency: true,
   first_purchase: true,
+  card_holder: true,
   max_orders: 3,
   window_minutes: 10,
   amount_times: 4,
@@ -26,6 +28,7 @@ export type RiskOrder = {
   status?: string
   created_at: string | Date
   total?: unknown
+  card_holder?: string | null
   shipping_address?: {
     first_name?: string | null
     last_name?: string | null
@@ -61,7 +64,8 @@ const identify = (o: RiskOrder) => {
 // "Ana Pérez" y "Ana María Pérez" son la misma persona.
 const sameName = (a: string, b: string) => {
   const [short, long] = [a.split(" "), b.split(" ")].sort((x, y) => x.length - y.length)
-  return short.every((word) => long.includes(word))
+  // La tarjeta puede traer una inicial: "ANA M PEREZ".
+  return short.every((word) => long.some((w) => w === word || ((w.length === 1 || word.length === 1) && w[0] === word[0])))
 }
 
 export function riskReasons(orders: RiskOrder[], disputed: Set<string>, rules: RiskRules) {
@@ -84,6 +88,11 @@ export function riskReasons(orders: RiskOrder[], disputed: Set<string>, rules: R
           detail: `Pedido #${past.order.display_id}.`,
         })
       }
+    }
+
+    const holder = me.order.card_holder
+    if (rules.card_holder && holder && me.name && !sameName(plain(holder), me.name)) {
+      reasons.push({ title: "Titular de la tarjeta distinto del comprador", detail: `La tarjeta está a nombre de ${holder}.` })
     }
 
     if (rules.identity && me.dni) {

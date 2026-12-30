@@ -3,9 +3,13 @@ import { ORDER_REVIEW_MODULE } from "../modules/order-review"
 import OrderReviewModuleService from "../modules/order-review/service"
 
 export type ReviewAction = "approve" | "dispute" | "undispute"
-type Input = { order_id: string; action: ReviewAction; by: string }
+type Input =
+  | { order_id: string; action: ReviewAction; by: string }
+  | { order_id: string; action: "card_holder"; card_holder: string }
 
-const changes = ({ action, by }: Input) => {
+const changes = (input: Input) => {
+  if (input.action === "card_holder") return { card_holder: input.card_holder }
+  const { action, by } = input
   if (action === "approve") return { approved_at: new Date(), approved_by: by }
   if (action === "undispute") return { disputed_at: null, disputed_by: null }
   // Un desconocimiento posterior anula la aprobación.
@@ -14,7 +18,7 @@ const changes = ({ action, by }: Input) => {
 
 type Undo = {
   created?: string
-  previous?: { id: string; approved_at: Date | null; approved_by: string | null; disputed_at: Date | null; disputed_by: string | null }
+  previous?: { id: string; approved_at: Date | null; approved_by: string | null; disputed_at: Date | null; disputed_by: string | null; card_holder: string | null }
 }
 
 const saveStep = createStep(
@@ -33,8 +37,8 @@ const saveStep = createStep(
     if (!undo) return
     const service: OrderReviewModuleService = container.resolve(ORDER_REVIEW_MODULE)
     if (undo.previous) {
-      const { id, approved_at, approved_by, disputed_at, disputed_by } = undo.previous
-      await service.updateOrderReviews({ id, approved_at, approved_by, disputed_at, disputed_by })
+      const { id, approved_at, approved_by, disputed_at, disputed_by, card_holder } = undo.previous
+      await service.updateOrderReviews({ id, approved_at, approved_by, disputed_at, disputed_by, card_holder })
     } else {
       await service.deleteOrderReviews(undo.created!)
     }

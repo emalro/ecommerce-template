@@ -23,6 +23,7 @@ const SIGNALS = [
   ["identity", "Un DNI con otro nombre o con varios emails"],
   ["frequency", "Varios pedidos en poco tiempo"],
   ["first_purchase", "Primera compra muy por encima del promedio"],
+  ["card_holder", "Titular de la tarjeta distinto del comprador (Mercado Pago)"],
 ] as const
 
 const NUMBERS = [

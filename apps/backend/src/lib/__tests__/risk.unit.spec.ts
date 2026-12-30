@@ -37,6 +37,13 @@ describe("riskReasons", () => {
     expect(titles([first, order(2, { dni: "20111222", name: "Luis Gómez" })], "o2")).toEqual(["El mismo DNI con otro nombre"])
   })
 
+  it("compara el titular de la tarjeta con el comprador", () => {
+    const paid = (card_holder: string) => titles([order(1, { card_holder, name: "Ana María Pérez" })], "o1")
+    expect(paid("PEREZ ANA")).toEqual([])
+    expect(paid("ANA M PEREZ")).toEqual([])
+    expect(paid("LUIS PEREZ")).toEqual(["Titular de la tarjeta distinto del comprador"])
+  })
+
   it("marca varios pedidos seguidos", () => {
     const at = (min: number) => ({ email: "x@example.test", created_at: new Date(2026, 0, 1, 10, min) })
     const orders = [order(1, at(0)), order(2, at(3)), order(3, at(6))]
