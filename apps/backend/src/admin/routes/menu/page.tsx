@@ -2,6 +2,7 @@ import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { ArrowDownMini, ArrowUpMini, ListBullet } from "@medusajs/icons"
 import { Button, Checkbox, Container, Heading, IconButton, Input, Label, Select, Text, toast } from "@medusajs/ui"
 import { useEffect, useState } from "react"
+import { LinkBuilder } from "../../components/link-builder"
 import { ALWAYS_SHOWN, isSafeLink, MenuItem, parseMenu, StoreMenu } from "../../../lib/store-menu"
 import { useRegionMetadata } from "../../lib/region-metadata"
 
@@ -17,7 +18,7 @@ const PAGES: Option[] = [
   ["Ofertas", "/offers"],
 ].map(([label, href]) => ({ label, href }))
 
-const TYPES = { category: "Una categoría", brand: "Una marca", page: "Una página", custom: "Una dirección propia (https)" }
+const TYPES = { category: "Una categoría", brand: "Una marca", page: "Una página", custom: "Una dirección propia o con filtros" }
 type Type = keyof typeof TYPES
 
 const describe = (item: MenuItem, categories: string[]) =>
@@ -223,6 +224,7 @@ const MenuPage = () => {
             <div className="flex min-w-[200px] flex-1 flex-col gap-1">
               <Label htmlFor="url" size="small" weight="plus">Dirección</Label>
               <Input id="url" placeholder="https://..." value={target} onChange={(e) => setTarget(e.target.value)} />
+              <LinkBuilder onUse={setTarget} />
             </div>
           ) : (
             <Pick id="target" label="Cuál" value={target} onChange={setTarget} options={options.map((o) => [o.href, o.label])} />
