@@ -110,7 +110,7 @@ const StoreSettingsPage = () => {
     else toast.error("No se pudo guardar")
   }
 
-  const input = ({ key, label, kind, hint }: Field) => {
+  const input = ({ key, label, kind, hint, defaultOn }: Field) => {
     if (kind === "image") {
       const photoKey = key as PhotoKey
       return (
@@ -163,8 +163,8 @@ const StoreSettingsPage = () => {
         <div key={key} className="flex items-center gap-2">
           <Checkbox
             id={key}
-            checked={values[key] === "true"}
-            onCheckedChange={(on) => set(key, on === true ? "true" : "")}
+            checked={defaultOn ? values[key] !== "false" : values[key] === "true"}
+            onCheckedChange={(on) => set(key, on === true ? "true" : "false")}
           />
           <Label htmlFor={key}>{label}</Label>
         </div>

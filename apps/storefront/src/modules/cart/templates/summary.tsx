@@ -7,13 +7,14 @@ import Divider from "@modules/common/components/divider"
 import DiscountCode from "@modules/checkout/components/discount-code"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import { HttpTypes } from "@medusajs/types"
+import { missingBuyerData } from "@lib/util/checkout-rules"
 
 type SummaryProps = {
   cart: HttpTypes.StoreCart
 }
 
 function getCheckoutStep(cart: HttpTypes.StoreCart) {
-  if (!cart?.shipping_address?.address_1 || !cart.email) {
+  if (!cart?.shipping_address?.address_1 || !cart.email || missingBuyerData(cart)) {
     return "address"
   } else if (cart?.shipping_methods?.length === 0) {
     return "delivery"

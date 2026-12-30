@@ -4,17 +4,30 @@ import PaymentWrapper from "@modules/checkout/components/payment-wrapper"
 import CheckoutForm from "@modules/checkout/templates/checkout-form"
 import CheckoutSummary from "@modules/checkout/templates/checkout-summary"
 import { Metadata } from "next"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
+import { missingBuyerData } from "@lib/util/checkout-rules"
 
 export const metadata: Metadata = {
   title: "Finalizar compra",
 }
 
-export default async function Checkout() {
+export default async function Checkout({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ countryCode: string }>
+  searchParams: Promise<{ step?: string }>
+}) {
   const cart = await retrieveCart()
 
   if (!cart) {
     return notFound()
+  }
+
+  // Un carrito con la dirección cargada de antes puede no tener DNI o teléfono.
+  const { step } = await searchParams
+  if (step && step !== "address" && missingBuyerData(cart)) {
+    redirect(`/${(await params).countryCode}/checkout?step=address`)
   }
 
   const customer = await retrieveCustomer()

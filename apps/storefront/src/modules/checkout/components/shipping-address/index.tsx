@@ -4,6 +4,7 @@ import NativeSelect from "@modules/common/components/native-select"
 import { Container } from "@modules/common/components/ui"
 import Checkbox from "@modules/common/components/checkbox"
 import Input from "@modules/common/components/input"
+import { checkoutRules } from "@lib/util/checkout-rules"
 import { mapKeys } from "lodash"
 import React, { useEffect, useMemo, useState } from "react"
 import AddressSelect from "../address-select"
@@ -39,6 +40,7 @@ const ShippingAddress = ({
   checked: boolean
   onChange: () => void
 }) => {
+  const rules = checkoutRules(cart)
   const countriesInRegion = useMemo(
     () => cart?.region?.countries?.map((c) => c.iso_2),
     [cart?.region]
@@ -250,15 +252,20 @@ const ShippingAddress = ({
           data-testid="shipping-email-input"
         />
         <Input
-          label="Teléfono"
+          label={rules.phone ? "Teléfono" : "Teléfono (opcional)"}
           name="shipping_address.phone"
+          type="tel"
+          required={rules.phone}
+          minLength={8}
+          title="Ingresá el teléfono con código de área."
           autoComplete="tel"
           value={formData["shipping_address.phone"]}
           onChange={handleChange}
           data-testid="shipping-phone-input"
         />
         <Input
-          label="DNI (opcional)"
+          label={rules.dni ? "DNI" : "DNI (opcional)"}
+          required={rules.dni}
           name="shipping_address.dni"
           inputMode="numeric"
           pattern="[0-9.]{7,10}"

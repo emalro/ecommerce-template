@@ -7,6 +7,7 @@ import {
 } from '@medusajs/framework/http'
 import { z } from '@medusajs/framework/zod'
 import { rateLimit } from '../lib/rate-limit'
+import { requireDataToComplete, requireDataToPay } from '../lib/require-buyer-data'
 import { requireDeliveryProof } from '../lib/require-delivery-proof'
 import { refreshExpiredPrices } from '../lib/refresh-expired-prices'
 
@@ -130,6 +131,8 @@ export default defineMiddlewares({
       matcher: '/admin/orders/:id/fulfillments/:fulfillment_id/mark-as-delivered',
       middlewares: [requireDeliveryProof],
     },
+    { method: ['POST'], matcher: '/store/payment-collections/:id/payment-sessions', middlewares: [requireDataToPay] },
+    { method: ['POST'], matcher: '/store/carts/:id/complete', middlewares: [requireDataToComplete] },
     {
       method: ['POST'],
       matcher: '/store/customers/me/claim-orders',

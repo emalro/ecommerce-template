@@ -335,6 +335,11 @@ export async function setAddresses(currentState: unknown, formData: FormData) {
   )
 }
 
+/** Deja en el pedido cuándo el comprador aceptó los términos. La hora la pone el servidor. */
+export async function setTermsAccepted(accepted: boolean) {
+  await updateCart({ metadata: { terms_accepted_at: accepted ? new Date().toISOString() : "" } })
+}
+
 /**
  * Places an order for a cart. If no cart ID is provided, it will use the cart ID from the cookies.
  * @param cartId - optional - The ID of the cart to place an order for.
