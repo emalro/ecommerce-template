@@ -1,4 +1,4 @@
-import { ChevronDownMini } from "@medusajs/icons"
+import { ArrowUturnLeft, ChevronDownMini } from "@medusajs/icons"
 import { siFacebook, siInstagram, siTiktok, siWhatsapp, siYoutube } from "simple-icons"
 import { getStoreConfig } from "@lib/data/store"
 import { listCategories } from "@lib/data/categories";
@@ -70,6 +70,15 @@ export default async function Footer() {
                 ))}
               </ul>
             )}
+            {/* Disposición 954/2025: en la portada además está la primera tarjeta. */}
+            <LocalizedClientLink
+              href="/arrepentimiento"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-ui-border-base px-4 txt-small-plus text-ui-fg-base hover:bg-ui-bg-subtle"
+              data-testid="withdrawal-link"
+            >
+              <ArrowUturnLeft />
+              Botón de arrepentimiento
+            </LocalizedClientLink>
           </div>
           <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
             {menu.showCategories && productCategories && productCategories?.length > 0 && (
