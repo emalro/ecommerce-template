@@ -2,7 +2,7 @@ import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { SquaresPlus } from "@medusajs/icons"
 import { Button, Checkbox, Container, Heading, Label, Text, toast } from "@medusajs/ui"
 import { useEffect, useState } from "react"
-import { HomeSection, parseHomeLayout } from "../../../lib/home-layout"
+import { HomeSection, parseHomeLayout } from "../../../../lib/home-layout"
 
 const INFO: Record<HomeSection["id"], [string, string]> = {
   temporary: ["Ofertas temporales", "Las ofertas con fecha de fin."],

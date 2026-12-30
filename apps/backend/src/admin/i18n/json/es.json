@@ -36,6 +36,10 @@
           "canceled": "Preparación cancelada"
         }
       }
+    },
+    "payment": {
+      "capture": "Confirmar cobro",
+      "capture_short": "Cobrar"
     }
   },
   "fields": {

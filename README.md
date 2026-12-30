@@ -97,7 +97,7 @@ Al actualizar el proyecto, correr `npx medusa db:migrate` en `apps/backend`.
 
 ## Menú, redes y medición
 
-"Menú de la tienda" ordena y oculta los enlaces del encabezado y del pie, y permite agregar propios (una ruta de la tienda o https). Términos y privacidad siempre se ven. "Redes y medición" carga las redes del pie, Google Analytics y el Píxel de Meta. Los dos códigos solo se cargan si el comprador acepta el aviso de cookies, y nunca en direcciones con códigos secretos (recuperar contraseña, verificar cuenta, reclamar pedidos). Si los usás, contalo en la Política de privacidad.
+En **Tienda online**, "Menú de la tienda" ordena y oculta los enlaces del encabezado y del pie, y permite agregar propios (una ruta de la tienda o https). Términos y privacidad siempre se ven. "Redes y medición" carga las redes del pie, Google Analytics y el Píxel de Meta. Los dos códigos solo se cargan si el comprador acepta el aviso de cookies, y nunca en direcciones con códigos secretos (recuperar contraseña, verificar cuenta, reclamar pedidos). Si los usás, contalo en la Política de privacidad.
 
 ## Filtros y direcciones
 
@@ -136,7 +136,7 @@ Claves, direcciones y base de datos van en variables de entorno (`.env.template`
 
 ## Banners y promos
 
-En el panel, "Banners y promos". Las del carrusel de portada: cada una tiene título, texto, texto del botón, fechas y, opcionalmente, fotos, una lista de precios y una categoría destacada. Entran y salen solas según las fechas. Si usan una lista de precios, esta toma las fechas de la campaña y el botón lleva a una página con sus productos. La portada de los ajustes va siempre al final del carrusel.
+En el panel, **Tienda online > Banners y promos**. Las del carrusel de portada: cada una tiene título, texto, texto del botón, fechas y, opcionalmente, fotos, una lista de precios y una categoría destacada. Entran y salen solas según las fechas. Si usan una lista de precios, esta toma las fechas de la campaña y el botón lleva a una página con sus productos. La portada de los ajustes va siempre al final del carrusel.
 
 Las de "Entre los productos" son tarjetas del tamaño de un producto que aparecen al azar (una cada 8) en Todos los productos, categorías, marcas y Ofertas. Pueden ser un aviso (foto o color, texto y enlace, o solo la imagen) o un producto marcado como Destacado.
 
@@ -152,9 +152,13 @@ Obligatorio (Disposición 954/2025). En la portada lleva a `/arrepentimiento` la
 
 Salen al confirmar un pedido y al usar el botón de arrepentimiento. En `apps/backend/.env`: `SMTP_URL` (la da cualquier proveedor de correo) y `EMAIL_FROM` (una dirección que ese proveedor te deje usar). Sin `SMTP_URL` no se envía nada: solo queda en el log.
 
+## Guía de uso
+
+**Ayuda > Guía de uso** explica en el panel cada tarea diaria, con un botón a la pantalla. Al cambiar un flujo, actualizá `apps/backend/src/admin/routes/ayuda/guia/page.tsx`.
+
 ## Puesta en marcha
 
-El panel tiene una pantalla "Puesta en marcha" con lo que falta para vender: datos de la tienda, productos propios, cobros, envíos y correos. Los datos de la demo no cuentan como propios. De las variables del servidor solo muestra si están cargadas, nunca su valor.
+El panel tiene una pantalla **Ayuda > Puesta en marcha** con lo que falta para vender: datos de la tienda, productos propios, cobros, envíos y correos. Los datos de la demo no cuentan como propios. De las variables del servidor solo muestra si están cargadas, nunca su valor.
 
 ## Para un proyecto nuevo
 
@@ -173,7 +177,7 @@ Panel, **Páginas**: textos de Quiénes somos, Preguntas frecuentes (ocultas has
 
 ## Portada
 
-Panel, **Portada**: qué secciones se ven en el inicio y en qué orden (ofertas temporales, ofertas, categorías y productos por categoría). El carrusel y los accesos rápidos quedan fijos.
+Panel, **Tienda online > Portada**: qué secciones se ven en el inicio y en qué orden (ofertas temporales, ofertas, categorías y productos por categoría). El carrusel y los accesos rápidos quedan fijos.
 
 ## Estado
 

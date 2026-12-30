@@ -17,6 +17,10 @@ type Case = {
 }
 type File = { chargeback: { id: string }; order: { id: string }; sections: Section[]; proofs: { id: string; filename: string }[]; bytes: number }
 
+// Un campo vacío no se marca en rojo hasta que la persona lo toca.
+const UNTOUCHED =
+  "[&:invalid:not(:user-invalid)]:!shadow-borders-base [&:invalid:not(:user-invalid):focus-visible]:!shadow-borders-interactive-with-active"
+
 const money = (n: number) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ars" }).format(n)
 const day = (d: string) => new Date(d).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" })
 const select = "bg-ui-bg-field shadow-borders-base txt-compact-small h-8 rounded-md px-2"
@@ -98,7 +102,7 @@ const ChargebacksPage = () => {
   const field = (key: keyof typeof form, label: string, props: React.ComponentProps<typeof Input>) => (
     <div className="flex flex-col gap-1">
       <Label htmlFor={key} size="small" weight="plus">{label}</Label>
-      <Input id={key} required value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} {...props} />
+      <Input id={key} required value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })} className={UNTOUCHED} {...props} />
     </div>
   )
 

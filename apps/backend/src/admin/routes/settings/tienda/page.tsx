@@ -2,7 +2,7 @@ import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Button, Checkbox, Container, Heading, Input, Label, Tabs, Text, Textarea, toast } from "@medusajs/ui"
 import { FormEvent, useEffect, useState } from "react"
 import { Field, SECTIONS, TABS, validateStore } from "../../../../lib/store-form"
-import ImageField, { Pending, uploadPhoto } from "../../campanas/image-field"
+import ImageField, { Pending, uploadPhoto } from "../../tienda/campanas/image-field"
 
 const FIELDS = SECTIONS.flatMap((section) => section.fields)
 const PHOTOS = { hero_image: "desktop", hero_image_mobile: "mobile" } as const

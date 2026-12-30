@@ -1,6 +1,6 @@
 import { Button, Text, toast } from "@medusajs/ui"
 import { DragEvent, PointerEvent, useRef, useState } from "react"
-import { cropRect, MAX_UPLOAD_MB, SIZES } from "../../../lib/crop"
+import { cropRect, MAX_UPLOAD_MB, SIZES } from "../../../../lib/crop"
 
 type Size = keyof typeof SIZES
 

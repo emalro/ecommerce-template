@@ -2,8 +2,8 @@ import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Share } from "@medusajs/icons"
 import { Button, Container, Heading, Input, Label, Text, toast } from "@medusajs/ui"
 import { FormEvent, useEffect, useState } from "react"
-import { isGaId, isPixelId, isUsername, SOCIAL, socialLinks } from "../../../lib/store-menu"
-import { useRegionMetadata } from "../../lib/region-metadata"
+import { isGaId, isPixelId, isUsername, SOCIAL, socialLinks } from "../../../../lib/store-menu"
+import { useRegionMetadata } from "../../../lib/region-metadata"
 
 type Field = { key: string; label: string; hint?: string; placeholder: string; valid: (v: string) => boolean; error: string }
 

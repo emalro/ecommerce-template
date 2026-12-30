@@ -138,7 +138,7 @@ const PendingPage = () => {
 
       {missing > 0 && (
         <Container className="px-6 py-4">
-          <Link className="txt-compact-medium-plus text-ui-fg-interactive hover:underline" to="/puesta-en-marcha">
+          <Link className="txt-compact-medium-plus text-ui-fg-interactive hover:underline" to="/ayuda/puesta-en-marcha">
             Puesta en marcha: {missing === 1 ? "falta 1 paso" : `faltan ${missing} pasos`}
           </Link>
         </Container>

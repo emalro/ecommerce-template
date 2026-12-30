@@ -2,8 +2,8 @@ import { defineRouteConfig } from "@medusajs/admin-sdk"
 import { Photo } from "@medusajs/icons"
 import { Badge, Button, Checkbox, Container, Heading, Input, Label, Text, toast, usePrompt } from "@medusajs/ui"
 import { FormEvent, ReactNode, useEffect, useState } from "react"
-import { CampaignState, campaignState, timeLeft } from "../../../lib/campaigns"
-import { LinkBuilder } from "../../components/link-builder"
+import { CampaignState, campaignState, timeLeft } from "../../../../lib/campaigns"
+import { LinkBuilder } from "../../../components/link-builder"
 import ImageField, { Pending, uploadPhoto } from "./image-field"
 
 type Campaign = {
