@@ -26,25 +26,9 @@ function formatAddress(address: HttpTypes.StoreCartAddress) {
     return ""
   }
 
-  let ret = ""
-
-  if (address.address_1) {
-    ret += ` ${address.address_1}`
-  }
-
-  if (address.address_2) {
-    ret += `, ${address.address_2}`
-  }
-
-  if (address.postal_code) {
-    ret += `, ${address.postal_code} ${address.city}`
-  }
-
-  if (address.country_code) {
-    ret += `, ${address.country_code.toUpperCase()}`
-  }
-
-  return ret
+  return [address.address_1, address.address_2, [address.postal_code, address.city].filter(Boolean).join(" ")]
+    .filter(Boolean)
+    .join(", ")
 }
 
 const Shipping: React.FC<ShippingProps> = ({

@@ -48,6 +48,24 @@ const StoreSettingsPage = () => {
       return { ...all, [key]: photo }
     })
 
+  // Sin recorte: un logo cortado no sirve.
+  const uploadLogo = async (file?: File) => {
+    if (!file) return
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 2 * 1024 * 1024) {
+      toast.error("Usá un PNG, JPG o WebP de hasta 2 MB")
+      return
+    }
+    const form = new FormData()
+    form.append("files", file)
+    const res = await fetch("/admin/uploads", { method: "POST", credentials: "include", body: form }).catch(() => null)
+    if (!res?.ok) {
+      toast.error("No se pudo subir el logo")
+      return
+    }
+    set("store_logo", (await res.json()).files[0].url)
+    toast.success("Logo subido. Falta guardar los cambios.")
+  }
+
   // Las rutas como /portada.jpg están en la tienda, no en el panel.
   const shown = (url?: string) => (url?.startsWith("/") ? storefront + url : url)
 
@@ -122,6 +140,21 @@ const StoreSettingsPage = () => {
             onRemove={() => set(key, "")}
           />
           {errors[key] && <Text size="small" className="text-ui-fg-error">{errors[key]}</Text>}
+        </div>
+      )
+    }
+    if (kind === "logo") {
+      return (
+        <div key={key} className="flex flex-col gap-2 md:col-span-2">
+          <Label htmlFor={key} size="small">{label}</Label>
+          {values[key] && <img src={values[key]} alt="Logo actual" className="max-h-16 max-w-64 self-start" />}
+          <input id={key} type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => uploadLogo(e.target.files?.[0])} />
+          {values[key] && (
+            <Button type="button" size="small" variant="secondary" className="self-start" onClick={() => set(key, "")}>
+              Quitar logo
+            </Button>
+          )}
+          <Text size="small" className={errors[key] ? "text-ui-fg-error" : "text-ui-fg-subtle"}>{errors[key] || hint}</Text>
         </div>
       )
     }

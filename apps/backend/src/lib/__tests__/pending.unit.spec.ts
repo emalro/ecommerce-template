@@ -9,11 +9,16 @@ test("reparte los pedidos según pago y preparación", () => {
     order(3, "captured", "fulfilled"),
     order(4, "captured", "shipped"),
     order(5, "authorized", "not_fulfilled", "canceled"),
+    {
+      ...order(6, "captured", "fulfilled"),
+      fulfillments: [{ shipping_option: { service_zone: { fulfillment_set: { type: "pickup" } } } }],
+    },
   ])
   expect(Object.values(result).map((list) => list.map((i) => i.href))).toEqual([
     ["/orders/1"],
     ["/orders/2"],
     ["/orders/3"],
+    ["/orders/6"],
   ])
 })
 

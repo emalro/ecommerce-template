@@ -47,6 +47,14 @@ Usa el pago manual de Medusa (`pp_system_default`). En el panel, habilitarlo com
 
 Prueba sin tocar la API real: ver las instrucciones en `scripts/mp_test.py`.
 
+## Retiro en el local y comprobantes de entrega
+
+1. Crear la forma de retiro, una sola vez: `cd apps/backend && npx medusa exec ./src/scripts/setup-pickup.ts`
+2. Cargar la dirección del local en el panel, en la ubicación (Ajustes > Ubicaciones).
+3. Cargar logo, razón social y CUIT en Ajustes > Apariencia y ventas.
+
+En cada pedido preparado, el bloque **Entrega** imprime el recibo y guarda los archivos. No se puede marcar como entregado sin ellos: recibo firmado para retiro o entrega propia; guía y captura de la entrega para envíos por correo o con número de seguimiento. Los archivos quedan en la base de datos, solo visibles con sesión del panel, y no se borran (Mercado Pago pide conservarlos al menos un año).
+
 ## Ventas facturadas por fuera
 
 Si la factura se emite desde la web de ARCA o la hace un contador, se anota en el pedido (panel, caja **Facturacion**) con letra, punto de venta y numero. El numero no se valida contra ARCA.

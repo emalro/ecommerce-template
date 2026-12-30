@@ -1,6 +1,7 @@
 import { defineWidgetConfig } from "@medusajs/admin-sdk"
 import { AdminOrder, DetailWidgetProps } from "@medusajs/framework/types"
 import { Container } from "@medusajs/ui"
+import DeliveryProofs from "../components/order/delivery-proofs"
 import ExternalInvoice from "../components/order/external-invoice"
 import RecipientDocument from "../components/order/recipient-document"
 import Tracking from "../components/order/tracking"
@@ -10,6 +11,7 @@ const OrderPanelWidget = (props: DetailWidgetProps<AdminOrder>) => (
   <Container className="divide-y p-0">
     <RecipientDocument {...props} />
     <Tracking {...props} />
+    <DeliveryProofs {...props} />
     <ExternalInvoice {...props} />
   </Container>
 )
