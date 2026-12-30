@@ -3,6 +3,7 @@ import { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
 import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { deliveryMethod, missingProofs } from "../../../lib/delivery-proof"
 import { correoOrders } from "../../../lib/correo/orders"
+import { ordersToReview } from "../../../lib/order-risk"
 import { lowStock, pendingOrders } from "../../../lib/pending"
 import { DELIVERY_PROOF_MODULE } from "../../../modules/delivery-proof"
 import DeliveryProofModuleService from "../../../modules/delivery-proof/service"
@@ -44,6 +45,8 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
     ? (await correoOrders(req.scope)).filter((o) => !o.metadata?.micorreo_sent_at)
     : []
 
+  const review = await ordersToReview(req.scope)
+  const held = new Set(review.map((o) => o.id))
   const orders = pendingOrders((result as any).rows)
   // Despachados que todavía no se pueden marcar entregados porque falta algún archivo.
   const shipped = (result as any).rows.filter((o: any) => o.status !== "canceled" && o.fulfillment_status === "shipped")
@@ -60,7 +63,11 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
   res.json({
     sections: [
       { title: "Cobros por confirmar", items: orders.toConfirm },
-      { title: "Pedidos por preparar", items: orders.toPrepare },
+      {
+        title: "Pedidos para revisar",
+        items: review.map((o) => ({ label: `Pedido #${o.display_id}`, href: "/riesgo", email: o.email, total: o.total, currency: o.currency })),
+      },
+      { title: "Pedidos por preparar", items: orders.toPrepare.filter((o) => !held.has(o.id)) },
       { title: "Preparados sin despachar", items: orders.toShip },
       { title: "Listos para retirar", items: orders.toPickup },
       {
@@ -69,7 +76,7 @@ export async function GET(req: MedusaRequest, res: MedusaResponse) {
       },
       {
         title: "Por cargar en MiCorreo",
-        items: toImport.map((o) => ({ label: `Pedido #${o.display_id}`, href: "/envios" })),
+        items: toImport.filter((o) => !held.has(o.id)).map((o) => ({ label: `Pedido #${o.display_id}`, href: "/envios" })),
       },
       {
         title: "Arrepentimientos sin resolver",

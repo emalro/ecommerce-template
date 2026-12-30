@@ -55,6 +55,10 @@ Prueba sin tocar la API real: ver las instrucciones en `scripts/mp_test.py`.
 
 En cada pedido preparado, el bloque **Entrega** imprime el recibo y guarda los archivos. No se puede marcar como entregado sin ellos: recibo firmado para retiro o entrega propia; guía y captura de la entrega para envíos por correo o con número de seguimiento. Los archivos quedan en la base de datos, solo visibles con sesión del panel, y no se borran (Mercado Pago pide conservarlos al menos un año).
 
+## Revisión de riesgo
+
+Marca los pedidos sin preparar con alguna señal: contracargo anterior (DNI, email o dirección), un DNI con otro nombre o varios emails, varios pedidos seguidos o una primera compra muy por encima del promedio (desde 5 ventas previas). No se pueden preparar ni cargar en MiCorreo hasta aprobarlos en **Pedidos > Para revisar**, donde también se ajustan las reglas. El pago desconocido se marca a mano desde el pedido. No reemplaza al antifraude del medio de pago. Al actualizar, correr `npx medusa db:migrate`.
+
 ## Datos que se piden al comprar
 
 DNI, teléfono y aceptación de términos son obligatorios; cada uno se apaga en Ajustes > Apariencia y ventas > Ventas. La hora de la aceptación queda en los metadatos del pedido (`terms_accepted_at`). Si la tienda tiene su propia política de privacidad, tiene que explicar para qué pide el DNI y el teléfono.
